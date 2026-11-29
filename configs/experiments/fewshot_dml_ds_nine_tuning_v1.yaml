@@ -1,0 +1,42 @@
+experiment_id: dml_ds_nine_fewshot_tuning_100_v1
+epochs: 100
+seeds: [666, 667, 668]
+calibration_fraction: 0.3
+test_fraction: 0.7
+inner_validation_fraction: 0.2
+inner_seed_offset: 81013
+temperature: 2.0
+cases:
+  - {pair: cbramod_ifnet, dataset: BNCI2014001, subjects: 9}
+  - {pair: cbramod_ifnet, dataset: BNCI2014001-4, subjects: 9}
+  - {pair: mirepnet_adfcnn, dataset: BNCI2014004, subjects: 9}
+  - {pair: mirepnet_ifnet, dataset: BNCI2014004, subjects: 9}
+  - {pair: neurogpt_ifnet, dataset: BNCI2014004, subjects: 9}
+  - {pair: neurogpt_ifnet, dataset: BNCI2014001, subjects: 9}
+  - {pair: neurogpt_ifnet, dataset: BNCI2014001-4, subjects: 9}
+  - {pair: neurogpt_ifnet, dataset: BNCI2015001, subjects: 12}
+  - {pair: neurogpt_ifnet, dataset: AlexMI, subjects: 8}
+profiles:
+  CE:       {alpha: 0.0, lambda: 0.0, selectable: false}
+  DS:       {alpha: 0.5, lambda: 0.0, selectable: false}
+  DML:      {alpha: 0.0, lambda: 0.25, selectable: false}
+  BASE:     {alpha: 0.5, lambda: 0.25, selectable: true}
+  KL_LOW:   {alpha: 0.5, lambda: 0.05, selectable: true}
+  DS_LOW:   {alpha: 0.1, lambda: 0.25, selectable: true}
+  BOTH_MID: {alpha: 0.25, lambda: 0.1, selectable: true}
+  BOTH_LOW: {alpha: 0.1, lambda: 0.05, selectable: true}
+teacher_training:
+  cbramod: {optimizer: adamw, lr: 0.0003, weight_decay: 0.1, batch_size: 16}
+  mirepnet: {optimizer: adam, lr: 0.001, weight_decay: 0.000001, batch_size: 8}
+  neurogpt: {optimizer: adamw, lr: 0.0001, weight_decay: 0.1, batch_size: 32}
+student_training:
+  ifnet: {optimizer: adamw, lr: 0.001, weight_decay: 0.01}
+  adfcnn: {optimizer: adamw, lr: 0.001, weight_decay: 0.0001}
+workers: 4
+shared_workers_limit: 10
+gpu_process_limit: 3
+min_free_gpu_mb: 8192
+checkpoint_interval: 5
+gradient_probe_epochs: [1, 10, 50, 100]
+output_root: /data1/llx/BigSmallcollab/results/bidir/dml_ds_nine_fewshot_tuning_100_v1
+report_root: results/dml_ds_nine_fewshot_tuning_100_v1
