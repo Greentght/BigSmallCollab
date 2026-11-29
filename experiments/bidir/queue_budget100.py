@@ -24,7 +24,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--workers', type=int, default=6)
     parser.add_argument('--poll-seconds', type=int, default=5)
-    parser.add_argument('--skip-tuning', action='store_true', help='only for resuming an already completed primary replay')
+    tuning = parser.add_mutually_exclusive_group()
+    tuning.add_argument('--run-tuning', action='store_true',
+                        help='explicitly start the separate exhaustive tuning search after the primary replay')
+    tuning.add_argument('--skip-tuning', action='store_true',
+                        help='compatibility flag; the primary replay now excludes tuning by default')
     args = parser.parse_args()
     if args.workers < 1 or args.poll_seconds < 1: parser.error('Invalid scheduling budget')
     manifest_path = REPORT / 'manifest.json'
@@ -53,7 +57,7 @@ def main():
                 'family_completed': dict(counts), 'family_expected': manifest['family_counts'],
                 'workers_limit': args.workers, 'gpu_process_limit': 3, 'fixed_gpu_per_training': True,
                 'active': list(active.values()), 'failures': list(failed.values()), 'error': fatal,
-                'tuning_after_primary': not args.skip_tuning})
+                'tuning_after_primary': args.run_tuning})
         def summarize():
             subprocess.run([sys.executable, '-B', '-m', 'experiments.bidir.summarize_budget100'], cwd=ROOT, check=True)
         def launch(job, gpu, uuid):
@@ -109,7 +113,7 @@ def main():
             time.sleep(args.poll_seconds)
         summarize()
         complete = len(done) == len(jobs) and not failed and not fatal
-        if complete and not args.skip_tuning:
+        if complete and args.run_tuning:
             update('tuning_100epoch')
             code = subprocess.call([sys.executable, '-u', '-B', '-m',
                                     'experiments.bidir.budget100_tuning_queue'], cwd=ROOT)
