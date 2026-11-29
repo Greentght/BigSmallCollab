@@ -170,3 +170,52 @@ are exploratory and unadjusted for multiple comparisons. The overall gain
 is a descriptive equal-setting mean; the 45 settings are not treated as
 independent statistical observations, especially since 001 and 001-4 share
 source data. No outcome changes the completed experiment selection.
+
+## Requested AT expansion (separate fixed-scope experiment)
+
+`configs/experiments/fewshot_dml_ds_at_all_100_v1.yaml` expands DML-DS+AT to
+CBraMod/MIRepNet/NeuroGPT × IFNet/EEGNet/ADFCNN, five existing tasks and seeds
+666–668. There are 1,269 paired subject/seed units: reuse the 54 completed
+CBraMod–EEGNet AT units on 004/001 and train 1,215 new units. All matched
+100-epoch DML-DS and CE baselines are reused. No weight grid, extra baseline
+search or SemCKD/HFD experiment is appended.
+
+AT weight is 1, with the same five-epoch warmup and five-epoch ramp. The existing
+`AttentionDirection` is reused unchanged: pool both feature-map axes to their
+minimum native extents, square/average channels, L2 normalize, then sum the
+three squared-distance terms. Targets are detached independently in both
+directions. Classifiers still receive one complete four-second trial and
+produce one main classification per model. All AT views are training-only.
+
+The fixed shallow/middle/deep layer views are:
+
+| Model | Three views |
+| --- | --- |
+| CBraMod | patch embedding, encoder block 4, encoder block 8; exactly the existing AT taps |
+| EEGNet | batchnorm1, pooling2, pooling3; exactly the existing AT taps |
+| MIRepNet | embedding.pool, transformer block 2, transformer block 4 |
+| NeuroGPT | patch embedding, transformer block 2, transformer block 4; concatenate the two native chunk token sequences back in full-trial time order |
+| IFNet | stem.sconv, stem.interFre, stem.power |
+| ADFCNN | both spectral branches; both spatial branches; fused backbone output. Branches are pooled to the shorter native time extent and joined along feature channels, retaining the complete trial |
+
+MIRepNet uses the corrected 8–30 Hz calibration-only EA recipe and its existing
+independent model/head dropout streams. The other pairs retain their existing
+native input and joint RNG recipe. Source manifests, UID order, pretrained
+weights, initialization, optimizer settings and baseline predictions are
+validated. In particular, the corrected MIRepNet inputs are not compared with
+the old broadband-teacher control. The raw source data remain broadband.
+
+Before formal launch, GPU smokes cover all nine pairs at 3- and 22-channel
+settings, check both AT gradient directions and native logits, compare the
+original CBraMod–EEGNet smoke trajectory, and verify exact interrupted resume.
+Smoke scores use calibration data only and are excluded from reports.
+
+Run `python -B -m experiments.bidir.queue_at_all_fewshot` with the CUDA Python.
+Each training unit stays on its selected GPU; at most six workers, fewer than
+three processes/reservations per GPU, minimum 8 GiB free memory, one CPU thread
+and no loader workers. Metrics, predictions and diagnostics are retained;
+temporary five-epoch resume states are retired only after valid completion.
+Training artifacts are under `/data1/llx/BigSmallcollab/results/bidir/dml_ds_at_fewshot_all_100_v1/`;
+reports are under `results/dml_ds_at_fewshot_all_100_v1/`. Only full subject and
+three-seed cohorts receive final mean and paired 95% interval cells. The reused
+004/001 observations are labelled as previously observed development results.
