@@ -65,6 +65,12 @@ def method_name(alpha, weight):
     return 'none' if not alpha and not weight else 'ds_only' if not weight else 'dml_kl' if not alpha else 'dml_ds'
 
 
+def directional_losses(outputs, labels, temperature, alphas, weights):
+    """Independent positive or zero DS/KL coefficients for each receiving model."""
+    return [mutual_losses(outputs, labels, 'dml_ds', temperature, alphas[i], weights[i])[i]
+            for i in range(2)]
+
+
 def ifnet_probe(model, outputs, labels, alpha, weight, temperature, branch_outputs):
     """Unweighted component gradients; ratios use the actual scheduled weights."""
     own, peer = outputs[1], outputs[0]
@@ -129,8 +135,13 @@ def run(spec, cfg, frozen, gpu, out, smoke=False, stop_after=None, reference_ce=
     split = inner_split(outer, seed, cfg, spec['phase'])
     classes = int(config.load_dataset_config(spec['dataset'])['num_classes'])
     channels = split['x_cal_raw'].shape[1]
-    bt, st = cfg['teacher_training'][big], cfg['student_training'][small]
-    batch = int(bt['batch_size'])
+    bt, st = dict(cfg['teacher_training'][big]), dict(cfg['student_training'][small])
+    batch = int(bt['batch_size']) if spec.get('batch_size', 'native') == 'native' else int(spec['batch_size'])
+    bt['batch_size'] = batch
+    st['lr'] = float(spec.get('student_lr', st['lr']))
+    st['weight_decay'] *= float(spec.get('student_wd_scale', 1.))
+    alphas = (spec.get('alpha_big', spec['alpha']), spec['alpha'])
+    weights = (spec.get('weight_big', spec['weight']), spec['weight'])
     names = (big, small)
     models, adapters, heads, model_rng, head_rng, inputs, evaluation, preprocessing = [], [], [], [], [], [], [], []
     handles = []
@@ -169,6 +180,8 @@ def run(spec, cfg, frozen, gpu, out, smoke=False, stop_after=None, reference_ce=
             'train_count': len(split['y_cal']), 'evaluation_count': len(split['y_test']),
             'channels': channels, 'classes': classes, 'batch_size': batch,
             'big_training': bt, 'small_training': st, 'preprocessing': preprocessing,
+            'directional_loss_parameters': {'big_DS': alphas[0], 'small_DS': alphas[1],
+                'big_from_small_KL': weights[0], 'small_from_big_KL': weights[1], 'temperature': spec['temperature']},
             'initial_model_sha256': [state_hash(m) for m in models],
             'initial_head_sha256': [state_hash(h) for h in heads],
             'resolved_model_config': [json.loads(json.dumps(a.cfg, default=str)) for a in adapters],
@@ -220,21 +233,21 @@ def run(spec, cfg, frozen, gpu, out, smoke=False, stop_after=None, reference_ce=
                 if any(len(side)!=3 or any(z.shape!=(len(rows),classes) for z in side) for side in outputs):
                     raise ValueError('Main/DS classifiers must output one prediction per full trial')
                 losses = ([F.cross_entropy(side[0], y) for side in outputs] if reference_ce else
-                          mutual_losses(outputs, y, 'dml_ds', spec['temperature'], spec['alpha'], spec['weight']))
+                          directional_losses(outputs, y, spec['temperature'], alphas, weights))
                 if smoke and epoch == 0 and index == 0 and spec['weight']:
                     for i in range(2):
                         grad = torch.autograd.grad(losses[i], outputs[1-i][0], retain_graph=True, allow_unused=True)[0]
                         if grad is not None: raise RuntimeError('Peer prediction target was not detached')
                 if capture['enabled']:
-                    probes.append({'epoch': epoch+1, **ifnet_probe(models[1], outputs, y, spec['alpha'],
-                        spec['weight'], spec['temperature'], [capture['outputs'][i] for i in range(2)])})
+                    probes.append({'epoch': epoch+1, **ifnet_probe(models[1], outputs, y, alphas[1],
+                        weights[1], spec['temperature'], [capture['outputs'][i] for i in range(2)])})
                 loss = sum(losses)
                 if not torch.isfinite(loss): raise FloatingPointError('Nonfinite DML-DS loss')
                 loss.backward()
-                if not spec['alpha']:
+                for head, alpha in zip(heads, alphas):
                     # Unused zero-weight heads must not change clipping reductions or
                     # accumulate optimizer state compared with direct supervised CE.
-                    for head in heads:
+                    if not alpha:
                         for parameter in head.parameters(): parameter.grad = None
                 for opt in opts:
                     norm = torch.nn.utils.clip_grad_norm_(opt.param_groups[0]['params'], 1.)
