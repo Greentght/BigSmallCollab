@@ -29,7 +29,7 @@ def available(cfg):
 def drain(pid,root):
     from pathlib import Path
     command=Path(f'/proc/{pid}/cmdline').read_bytes().split(b'\0')
-    if b'experiments.bidir.tune_fewshot_queue' not in command:
+    if not {b'experiments.bidir.tune_fewshot_queue',b'experiments.bidir.balanced_tuning_dispatch'}.intersection(command):
         raise ValueError('Takeover PID does not belong to this experiment controller')
     os.kill(pid,signal.SIGSTOP)
     stopped=True
@@ -54,10 +54,11 @@ def main():
     if args.takeover_pid:drain(args.takeover_pid,root)
     from pathlib import Path
     report_json(report,'resource_dispatch.json',{'policy':'least_compute_processes_then_gpu_index',
-        'process_limit':cfg['gpu_process_limit'],'max_workers':cfg['max_workers'],
+        'process_limit':cfg['gpu_process_limit'],'max_workers_global':10,'cpu_threads_per_worker':1,
         'numerical_code_or_configuration_changed':False,'updated_at_unix':time.time(),
         'dispatcher_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()})
-    queue.free_slots=available
+    from experiments.bidir.tuning_resources import install
+    install(queue,cfg)
     queue.main()
 
 
