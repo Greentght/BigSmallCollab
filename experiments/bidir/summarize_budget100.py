@@ -51,10 +51,20 @@ def csv_file(path, rows, fields=None):
 
 def main():
     manifest = json.loads((REPORT / 'manifest.json').read_text())
+    override_path = REPORT / 'reused_100epoch_overrides.json'
+    overrides = json.loads(override_path.read_text()) if override_path.exists() else {}
     rows, progress = [], []
     done = Counter()
+    reviewed = 0
     for job in manifest['jobs']:
         if verify_completion(job):
+            folder = Path(job['output'])
+            completion = json.loads((folder / 'budget100_completion.json').read_text())
+            if 'ea_review_sha256' in completion:
+                certificate = folder / 'budget100_ea_review.json'
+                if sha(certificate) != completion['ea_review_sha256']:
+                    raise ValueError('Reviewed EA completion certificate changed')
+                reviewed += 1
             done[job['family']] += 1
             rows.extend(records_for(Path(job['output']) / 'evaluation.json', job['family'], job))
     seen = set()
@@ -62,6 +72,16 @@ def main():
         path = Path(reused['reuse100'])
         if str(path) in seen: continue
         seen.add(str(path))
+        if str(path) in overrides:
+            override = overrides[str(path)]
+            if sha(path) != override['source_sha256']:
+                raise ValueError('Original replaced CE100 control changed')
+            path = Path(override['replacement'])
+            if sha(path) != override['replacement_sha256']:
+                raise ValueError('Corrected CE100 control changed')
+            identity = json.loads(path.read_text())['identity']
+            if identity['mirepnet_ea_sha256'] != override['canonical_ea_sha256']:
+                raise ValueError('Corrected CE100 preprocessing differs from the reviewed EA')
         rows.extend(records_for(path, reused['family']))
     for family, expected in manifest['family_counts'].items():
         progress.append({'family': family, 'epochs': 100, 'completed': done[family], 'expected': expected,
@@ -115,7 +135,7 @@ def main():
                 ws.append([note]);ws.cell(ws.max_row,1).fill=PatternFill('solid',fgColor=color)
             for note in (f'Experiment family: {family}', f'Input/normalization profile: {profile}',
                          ('Accuracy (%)' if metric=='accuracy' else 'Balanced Accuracy (%)')+'; all records have exactly 100 epochs.',
-                         'Only complete subject sets and seeds 666,667,668 are averaged. Blank cells are pending.',
+                         'Only complete subject sets and seeds 666,667,668 are averaged. Blank cells are incomplete or outside this family\'s scope.',
                          'Different experiment families and preprocessing profiles are kept in separate sheets.'):
                 ws.append([note]);ws.merge_cells(start_row=ws.max_row,start_column=1,end_row=ws.max_row,end_column=7)
                 ws.cell(ws.max_row,1).alignment=Alignment(horizontal='left',wrap_text=True)
@@ -129,6 +149,7 @@ def main():
                 ('重跑','从相同随机初始化重新训练，余弦调度的周期为100轮。历史20轮训练状态不用于续接。'),
                 ('模型输入','为只改变训练预算，历史输入分支分别重跑并分表；MIRepNet 8–30Hz修正版与旧宽带输入对照不合并。'),
                 ('对照','原有100轮结果保留来源。不同配对、输入、归一化和方法家族分表，未匹配的教师/独立CE不做颜色比较。'),
+                ('EA一致性复核','001-4的MIRepNet–EEGNet、被试8/种子667的两条旧20轮来源存在EA哈希差异；新100轮结果按同一校准集及匹配CE/DML-DS的EA验收，不作为这两条历史记录的严格仅轮数变化比较。见ea_identity_reviews。001的MIRepNet–ADFCNN、被试7/种子668的DS100和CE100已重新运行以匹配相同EA；异常原记录保留。'),
                 ('存储','训练状态在外部存储，CSV/XLSX在真实results目录，历史结果保留。')]:notes.append(row)
     for ws in wb:
         ws.sheet_view.showGridLines=False;ws.freeze_panes='C2'
@@ -140,10 +161,13 @@ def main():
         for col in ws.columns:
             ws.column_dimensions[col[0].column_letter].width=25 if col[0].column<3 else 20
         if ws==notes:ws.column_dimensions['B'].width=105
+    for index,row in enumerate(notes.iter_rows(min_row=2),2):
+        notes.row_dimensions[index].height=105 if row[0].value=='EA一致性复核' else 36
     target=REPORT/'100epoch_统一预算重跑进度与结果.xlsx'
     tmp=REPORT/f'.summary.{os.getpid()}.xlsx';wb.save(tmp);tmp.replace(target)
     write_json(REPORT/'summary.json',{'epochs':100,'completed_new_units':sum(done.values()),
         'expected_new_units':len(manifest['jobs']),'unique_reused_100epoch_records':len(seen),
+        'ea_reviewed_completions':reviewed,'corrected_existing_100epoch_controls':len(overrides),
         'all_records_100epoch':True,'families':progress,'workbook':str(target)})
     print('100-epoch report exported; new completions:',sum(done.values()),flush=True)
 
