@@ -64,8 +64,9 @@ counted again as a separate physical training unit.
 
 ## Additional tuning branch
 
-After the main replay, a separate 100-epoch tuning queue handles the earlier
-MIRepNet/CBraMod tuning work. It replays every completed 20-epoch candidate,
+An optional, separate 100-epoch tuning queue handles the earlier
+MIRepNet/CBraMod tuning work. It requires an explicit `--run-tuning` argument;
+the primary replay does not start it by default. It replays completed 20-epoch candidates,
 reruns the original A/B candidate search at 100 epochs, selects using only
 inner calibration validation, and refits the selected settings on the full
 calibration split. The number of these tasks depends on validation selections
@@ -75,6 +76,14 @@ Old selected settings are also replayed at 100 epochs as fixed candidates;
 they are not presented as settings selected by the new 100-epoch validation.
 Both task specifications and completed epoch history are checked when reading
 the new tuning results. Smoke/resume checks are excluded from reported scores.
+
+On 2026-11-29 the unnecessary automatic continuation into that search was
+stopped after the user questioned the overall runtime. Its current MIRepNet
+replay stage alone contained 11,295 tasks, beyond the completed 5,451-unit
+method comparison. The controller stopped dispatching, existing workers were
+allowed to finish naturally, and their results were retained. The original
+independent tuning jobs were not changed. Further tuning is separate work;
+the completed method report does not depend on it.
 
 ## Execution, storage and reporting
 
