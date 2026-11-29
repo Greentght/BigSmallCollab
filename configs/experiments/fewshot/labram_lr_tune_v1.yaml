@@ -1,0 +1,22 @@
+# Training-side selection; outer 70% tests are evaluated only after selection.
+name: labram_lr_tune_v1
+protocol: within_subject_30_70
+baseline_run: labram_benchmark_aligned_20261124_v1
+datasets: [BNCI2014001-4, BNCI2014004, BNCI2015001]
+learning_rates: [0.001, 0.0003, 0.0001, 0.00003]
+max_epochs: 100
+selection_seeds: [666, 667, 668]
+evaluation_seeds: [666, 667, 668]
+inner_validation_fraction: 0.2
+selection: equal_subject_mean_validation_cross_entropy_common_epoch
+batch_size: 16
+weight_decay: 0.01
+readout: flatten
+dropout_rate: 0.5
+label_smoothing: 0.0
+layer_decay: 1.0
+warmup_epochs: 5
+min_lr: 0.000001
+scheduler: benchmark_warmup_cosine_updated_after_epoch
+cpu_threads: 1
+dataloader_workers: 0
