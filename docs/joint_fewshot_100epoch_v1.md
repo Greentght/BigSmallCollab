@@ -147,3 +147,26 @@ manifest job IDs. Each accepted result receives an immutable-hash review
 certificate with source, prediction, calibration and witness provenance. The
 frozen model, losses and training code remain unchanged. The workbook includes
 a visible note, and the raw records point to the actual evaluated artifacts.
+
+## Matched result comparison report
+
+Run `python -B -m experiments.bidir.report_budget100_comparison` to export
+`results/joint_fewshot_100epoch_v1/100epoch_核心结果_含配对增益与区间.xlsx`.
+The report has paired teacher/CE references, stable method labels, separate
+Accuracy and Balanced Accuracy sheets, all HFD positions, the corrected
+MIRepNet 8–30 Hz branch, signed gains, and standalone-model raw records.
+The accompanying PNG displays all 45 shallow-HFD student gains.
+
+Every reported group requires the complete expected subject set and exactly
+seeds 666, 667 and 668. Paired comparisons check source manifest, calibration
+and test UID order, and matching EA/normalization where applicable. A
+standalone small-model CE run has no teacher EA; its absent teacher field
+does not invalidate the small model's raw-input comparison. Two joint-model
+conditions still require their teacher EA to match.
+
+Each paired confidence interval averages the three seed differences within
+each subject, then uses a two-sided 95% t interval across subjects. Intervals
+are exploratory and unadjusted for multiple comparisons. The overall gain
+is a descriptive equal-setting mean; the 45 settings are not treated as
+independent statistical observations, especially since 001 and 001-4 share
+source data. No outcome changes the completed experiment selection.
