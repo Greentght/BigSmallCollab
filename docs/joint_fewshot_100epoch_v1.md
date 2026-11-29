@@ -107,3 +107,34 @@ already preserved in `docs/dml_ds_cross_hfd_fewshot_all_baseline.patch`; apply
 that patch when reproducing from a clean checkout. This replay does not alter
 those unrelated LOSO settings. All original 20-epoch artifacts are preserved
 as historical records and excluded from the new 100-epoch score tables.
+
+## Isolated EA identity recovery (2026-11-29)
+
+Two completed 100-epoch records initially failed the source identity check,
+leaving one downstream HFD unit pending. The investigation found different EA
+hashes in a few historical records despite identical source manifests and
+calibration/test UID orders. Numerical equivalence of those historical EA
+matrices cannot be established from their hashes alone; no tolerance-based
+exception or blanket removal of the EA check is used.
+
+For BNCI2014001, MIRepNet–ADFCNN, zero-based subject 7, seed 668, the inconsistent
+DS100 result is archived and retrained. Its historical CE100 comparison is
+also replayed into a separate external directory. Both must exactly match
+calibration-only EA recomputation and the completed CE/DML-DS references.
+The original historical CE100 record remains intact; an audited report override
+points to the new matched control, adding one control training beyond 5,451.
+
+For BNCI2014001-4, MIRepNet–EEGNet, zero-based subject 8, seed 667, the old
+DML-DS and HFD source records have an EA hash different from the other matched
+CE/DML-DS conditions. The new 100-epoch results are accepted only with the exact
+fresh calibration EA and independent completed CE/DML-DS witnesses. These two
+records support matched comparisons among the new 100-epoch methods; they are
+not strict epoch-only comparisons with their individual historical 20-epoch
+source records. Trial order, labels, initialization, pretrained weights and
+all other checked identity fields must still match exactly.
+
+`experiments.bidir.recover_budget100_ea` restricts this review to the two exact
+manifest job IDs. Each accepted result receives an immutable-hash review
+certificate with source, prediction, calibration and witness provenance. The
+frozen model, losses and training code remain unchanged. The workbook includes
+a visible note, and the raw records point to the actual evaluated artifacts.
