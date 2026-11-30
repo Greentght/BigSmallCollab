@@ -137,14 +137,21 @@ def tuned_rows():
     return rows,manifest
 
 
-def color(score,teacher,student):
+def color(score,teacher,student,role):
     a,b=score>teacher,score>student
-    return 'FFC7CE' if a and b else 'C6EFCE' if a else 'FFF2CC' if b else None
+    if a and b:return 'FFC7CE'
+    if role=='small' and b:return 'FFF2CC'
+    if role=='big' and a:return 'C6EFCE'
+    return None
 
 
-def notes(ws,lines):
+def notes(ws,lines,role=None):
     ws.append([])
-    for label,fill in [('大于小模型CE','FFF2CC'),('大于大模型CE','C6EFCE'),('大于二者CE','FFC7CE')]:
+    legend=[]
+    if role in (None,'small'):legend.append(('学生高于自身none','FFF2CC'))
+    if role in (None,'big'):legend.append(('教师高于自身none','C6EFCE'))
+    legend.append(('高于二者none（保留红色）','FFC7CE'))
+    for label,fill in legend:
         ws.append([label]);ws.cell(ws.max_row,1).fill=PatternFill('solid',fgColor=fill)
     for line in lines:
         ws.append([line]);ws.merge_cells(start_row=ws.max_row,start_column=1,end_row=ws.max_row,end_column=ws.max_column)
@@ -194,6 +201,7 @@ def main():
         ('最新五组AT','指定五组的调优配方DML-DS与AT各141项，全部完成；与全量默认配方分表。'),
         ('协议','被试内few-shot：30%校准训练、70%测试；100 epoch；种子666/667/668。'),
         ('汇总','每种子内受试者等权平均，再三个种子等权；以正确样本计数的精确分数汇总后转百分比，避免浮点误差把持平误判为提高。'),
+        ('着色规则','学生结果仅突出高于学生自身none的提升（黄色）；教师结果仅突出高于教师自身none的提升（绿色）。原有高于二者none的红色保留；持平或下降不填比较色。'),
         ('教师none参考','MIRepNet用已有独立教师CE；CBraMod/NeuroGPT统一固定使用IFNet配对none中的教师输出，绝不按成绩选参考。'),
         ('历史CE说明','CBraMod/NeuroGPT历史none在不同学生配对中存在差异，不能称作唯一独立教师CE。本表每教师每数据集只展示一个明确的固定历史参考。'),
         ('原配对CE','逐被试原始表保留每次历史配对的原CE来源和值；汇总页首行教师none固定参考与其区分。'),
@@ -221,11 +229,12 @@ def main():
                         values=[index['固定配方全45组',pair,d,role][key+'_'+metric] for d in datasets]
                         ws.append([model,method,*values])
                         for column,value in enumerate(values,3):
-                            fill=color(value,reference[column-3],ce[column-3])
+                            fill=color(value,reference[column-3],ce[column-3],role)
                             if fill:ws.cell(ws.max_row,column).fill=PatternFill('solid',fgColor=fill)
                 notes(ws,[('Accuracy (%)' if title=='Acc' else 'Balanced Accuracy (%)')+'；固定配方；100轮、三种子，逐被试预测复算。',
                     '教师none每数据集统一一份固定参考；CBraMod/NeuroGPT来自IFNet配对历史none，MIRepNet为独立教师CE。',
-                    '颜色严格比较首行教师固定参考与同学生none；原配对CE值另保留在原始表。'])
+                    ('学生只显示高于自身none的提升（黄色），原有红色保留；不再标绿色。' if role=='small' else
+                     '教师只显示高于自身none的提升（绿色），原有红色保留；不再标黄色。')],role=role)
     for number,case in enumerate(tmanifest['config']['cases'],1):
         pair,dataset=case['pair'],case['dataset'];big,small=pair.split('_')
         for metric,title in [('accuracy','Acc'),('balanced_accuracy','BA')]:
@@ -239,10 +248,11 @@ def main():
             for role,model in [('small',NAMES[small]),('big',NAMES[big]+'（配对 '+NAMES[small]+'）')]:
                 for key,method in [('dml_ds','DML-DS'),('dml_ds_at','DML-DS+AT')]:
                     value=index['调优配方五组',pair,dataset,role][key+'_'+metric];ws.append([model,method,value])
-                    fill=color(value,teacher,student)
+                    fill=color(value,teacher,student,role)
                     if fill:ws.cell(ws.max_row,3).fill=PatternFill('solid',fgColor=fill)
             notes(ws,['Accuracy (%)' if title=='Acc' else 'Balanced Accuracy (%)',
                 '本组使用已锁定的局部调参配方，不覆盖全45组固定配方结果；CE为历史固定参考。',
+                '学生只标高于自身none的黄色，教师只标高于自身none的绿色；原有红色保留，持平或下降不填比较色。',
                 '100轮；种子666/667/668；先种子内受试者等权，再种子等权。'])
     raw=wb.create_sheet('全部被试种子与来源');raw.append(list(rows[0]))
     for r in rows:raw.append(list(r.values()))
