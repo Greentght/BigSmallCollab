@@ -69,8 +69,8 @@ def validate(document):
         if min(p[k] for k in ('alpha_teacher', 'alpha_student', 'lambda_teacher_from_student',
                               'lambda_student_from_teacher', 'temperature')) <= 0:
             raise ValueError('Every recipe must retain complete DML-DS')
-    if pending != 5:
-        raise ValueError('The same five settings must remain explicitly under tuning')
+    if pending not in (0, 5):
+        raise ValueError('Local selections must be published together after all five settings complete')
 
 
 def initial_parameters():
@@ -84,6 +84,12 @@ def initial_parameters():
     batch1 = ROOT / 'results/dml_ds_parameter_batch1_fewshot_100_v1/subject_seed_results.csv'
     with batch1.open(encoding='utf-8-sig') as stream:
         final = [r for r in csv.DictReader(stream) if r['phase'] == 'final']
+    local_path = ARTIFACT / 'final_manifest.json'
+    local = json.loads(local_path.read_text()) if local_path.exists() else None
+    finished = False
+    if local:
+        from experiments.bidir.param_batch2_protocol import complete
+        finished = len(local['jobs']) == 141 and all(complete(ARTIFACT, s) for s in local['jobs'])
     for case in cfg['cases']:
         key = case['pair'], case['dataset']
         if key in recipes:
@@ -93,17 +99,29 @@ def initial_parameters():
         expected = {(s, z) for s in range(case['subjects']) for z in cfg['seeds']}
         if len(rows) != len(expected) or {(int(r['subject']), int(r['seed'])) for r in rows} != expected:
             raise ValueError('Pending recipe needs its complete previously selected run')
-        docs = [json.loads(Path(r['source']).read_text()) for r in rows]
+        paths = [Path(r['source']) for r in rows]
+        logical_profile = None
+        if finished:
+            from experiments.bidir.param_batch2_protocol import result_path
+            specs = [s for s in local['jobs'] if (s['pair'], s['dataset']) == key]
+            if len(specs) != len(expected) or {(s['subject'], s['seed']) for s in specs} != expected:
+                raise ValueError('Completed local selection has an incomplete cohort')
+            paths = [result_path(ARTIFACT, s) for s in specs]
+            logical_profile = local['selection']['selected'][key[0] + ':' + key[1]]
+        docs = [json.loads(path.read_text()) for path in paths]
         values = [{k: d['identity'][k] for k in ('big_training', 'small_training', 'batch_size',
                     'directional_loss_parameters', 'resolved_model_config', 'independent_model_and_head_rng')}
                   for d in docs]
         if any(x != values[0] for x in values):
             raise ValueError('A pending setting mixes actual parameters')
         recipes[key] = dict(pair=key[0], dataset=key[1], actual_epochs=100,
-            selected_profile=docs[0]['job']['profile'], preprocessing=docs[0]['identity']['preprocessing'],
-            **values[0], source_kind='first_batch_selection_still_under_local_search')
-        metadata[key] = dict(source_evaluations={r['source']: sha(r['source']) for r in rows},
+            selected_profile=logical_profile or docs[0]['job']['profile'], preprocessing=docs[0]['identity']['preprocessing'],
+            **values[0], source_kind='local_search_completed' if finished else 'first_batch_selection_still_under_local_search')
+        metadata[key] = dict(source_evaluations={str(path): sha(path) for path in paths},
                              candidate_yaml='configs/experiments/fewshot_dml_ds_parameter_batch2_v1.yaml')
+        if finished:
+            metadata[key].update(selection_json='results/dml_ds_parameter_batch2_fewshot_100_v1/selection.json',
+                                 selection_hash=local['selection_hash'])
     return recipes, metadata, source
 
 
@@ -125,6 +143,7 @@ def build():
                     dataloader_workers=0, cpu_threads=1,
                     parameter_status='tuning_in_progress' if pending else 'fixed',
                     parameter_profile=recipe['selected_profile'],
+                    parameter_origin=recipe.get('source_kind', 'first_batch_selected'),
                     use_lr_scheduler=True, lr_scheduler='epoch_cosine', warmup_epochs=0,
                     min_lr=0.0, use_weight_decay_schedule=False, use_grad_clipping=True,
                     clip_grad_norm=1.0, main_ce_weight=1.0, num_auxiliary_heads=2,
@@ -179,7 +198,8 @@ def main():
     write_json(require_report_output('results/dml_ds_parameter_batch2_fewshot_100_v1/parameter_catalog_provenance.json'),
                dict(parameter_file=str(CATALOG.relative_to(ROOT)), parameter_sha256=sha(CATALOG),
                     entries=audit, contains_evaluation_metrics=False))
-    print('Saved parameter-only YAML: 5 datasets × 9 pairs; 40 fixed and 5 explicitly under tuning.')
+    pending = sum(p['parameter_status'] == 'tuning_in_progress' for _, _, p in entries(result))
+    print(f'Saved parameter-only YAML: 5 datasets × 9 pairs; {45-pending} fixed and {pending} under tuning.')
 
 
 if __name__ == '__main__':

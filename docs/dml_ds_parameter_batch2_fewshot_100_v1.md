@@ -88,7 +88,7 @@ only after completed metrics, predictions and provenance exist.
 - Reports: real checkout `results/dml_ds_parameter_batch2_fewshot_100_v1/`.
 - Workbook: `DMLDS_五组局部调参与结果.xlsx`, with both models, explicit teacher/student
   CE references, separate Accuracy/BA, per-case candidate parameters and seed details.
-- Completed local selections are also exported as `selected_recipes.yaml` under
+- Completed local selections are also exported as `selected_recipes.json` under
   the report directory; preserved four-setting source YAML is immutable.
 
 Aggregation requires complete subject/seed cohorts. First average subjects
@@ -126,3 +126,8 @@ experiment. The persistent tmux session remains `dml_ds_param_batch2_v1`.
 Reports read retained `evaluation.json`, completion identities, predictions and
 the verified historical result CSVs. They do not read this parameter catalog as
 a score source. A configuration validator rejects result-like keys recursively.
+
+After all 141 final records are verified, the five pending catalog entries are
+updated together to their validation-selected local recipes and marked fixed.
+This does not imply they beat CE; performance is reported only from artifacts.
+The final selection report is JSON, as required by the report storage policy.

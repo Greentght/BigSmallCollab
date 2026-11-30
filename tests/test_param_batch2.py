@@ -25,9 +25,10 @@ def test_only_five_failed_settings_and_four_preserved_successes():
     saved = yaml.safe_load(protocol.RECIPES.read_text())
     validate(saved)
     fixed = [(ds, p) for ds, _, p in entries(saved) if p['parameter_status'] == 'fixed']
-    assert len(fixed) == 40
-    assert {(c['pair'], c['dataset']) for c in cfg['cases']}.isdisjoint(
-        {(p['teacher_model_name'].lower() + '_' + p['student_model_name'].lower(), ds) for ds, p in fixed})
+    assert len(fixed) in (40, 45)
+    pending = {(p['teacher_model_name'].lower() + '_' + p['student_model_name'].lower(), ds)
+               for ds, _, p in entries(saved) if p['parameter_status'] == 'tuning_in_progress'}
+    assert pending == ({(c['pair'], c['dataset']) for c in cfg['cases']} if len(fixed) == 40 else set())
     for _, _, p in entries(saved):
         assert p['epochs'] == 100 and p['student']['lr'] > 0
     for c in cfg['cases']:

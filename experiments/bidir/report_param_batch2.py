@@ -14,7 +14,6 @@ from statistics import mean, stdev
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from scipy.stats import t
-import yaml
 
 from experiments.bidir.param_batch2_protocol import (
     ROOT, BATCH1, complete, result_path, roots, settings, sha, write_json)
@@ -137,9 +136,9 @@ def main():
             resolved.append(dict(pair=pair, dataset=dataset, selected_profile=chosen,
                                  alpha_big=cfg['alpha_big'], **case['profiles'][chosen]))
     if len(resolved) == len(cfg['cases']):
-        require_report_output(report / 'selected_recipes.yaml').write_text(yaml.safe_dump(
-            dict(method='dml_ds', epochs=100, seeds=cfg['seeds'], selected=resolved,
-                 selection=final['selection']), allow_unicode=True, sort_keys=False))
+        write_json(require_report_output(report / 'selected_recipes.json'),
+                   dict(method='dml_ds', epochs=100, seeds=cfg['seeds'], selected=resolved,
+                        selection=final['selection']))
     for ws in wb:
         ws.sheet_view.showGridLines = False; ws.freeze_panes = 'C2'
         for cell in ws[1]:

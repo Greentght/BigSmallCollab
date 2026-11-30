@@ -39,8 +39,14 @@ def test_result_fields_are_rejected_even_if_nested(field):
 def test_pending_parameters_are_explicitly_not_final():
     actual = yaml.safe_load(catalog.CATALOG.read_text())
     pending = {(ds, pair) for ds, pair, p in catalog.entries(actual) if p['parameter_status'] == 'tuning_in_progress'}
-    assert pending == {('BNCI2014001', 'CBraMod-IFNet'), ('BNCI2014004', 'MIRepNet-ADFCNN'),
-                       ('BNCI2014004', 'NeuroGPT-IFNet'), ('BNCI2015001', 'NeuroGPT-IFNet'), ('AlexMI', 'NeuroGPT-IFNet')}
+    expected = {('BNCI2014001', 'CBraMod-IFNet'), ('BNCI2014004', 'MIRepNet-ADFCNN'),
+                ('BNCI2014004', 'NeuroGPT-IFNet'), ('BNCI2015001', 'NeuroGPT-IFNet'), ('AlexMI', 'NeuroGPT-IFNet')}
+    assert pending == expected or not pending
     for ds, pair in pending:
         p = actual[ds][pair]['dml_ds']
         assert 'search_config' in p and p['current_parameters'].startswith('previously_selected')
+    if not pending:
+        for ds, pair in expected:
+            p = actual[ds][pair]['dml_ds']
+            assert p['parameter_origin'] == 'local_search_completed'
+            assert 'current_parameters' not in p

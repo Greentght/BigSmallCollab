@@ -21,6 +21,7 @@ BNCI2014004:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -84,6 +85,7 @@ BNCI2014004:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -139,6 +141,7 @@ BNCI2014004:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -194,6 +197,7 @@ BNCI2014004:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: P2
+      parameter_origin: first_batch_selected
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -273,6 +277,7 @@ BNCI2014004:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -335,8 +340,9 @@ BNCI2014004:
       batch_size: 8
       dataloader_workers: 0
       cpu_threads: 1
-      parameter_status: tuning_in_progress
-      parameter_profile: P0
+      parameter_status: fixed
+      parameter_profile: L0
+      parameter_origin: local_search_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -386,8 +392,6 @@ BNCI2014004:
         initialization: random
         model_parameters:
           in_channels: 3
-      search_config: configs/experiments/fewshot_dml_ds_parameter_batch2_v1.yaml
-      current_parameters: previously_selected_recipe_until_validation_selection_is_locked
   NeuroGPT-IFNet:
     dml_ds:
       dataset: BNCI2014004
@@ -407,8 +411,9 @@ BNCI2014004:
       batch_size: 16
       dataloader_workers: 0
       cpu_threads: 1
-      parameter_status: tuning_in_progress
-      parameter_profile: P2
+      parameter_status: fixed
+      parameter_profile: L1
+      parameter_origin: local_search_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -420,7 +425,7 @@ BNCI2014004:
       num_auxiliary_heads: 2
       auxiliary_ce_reduction: mean
       alpha_teacher: 0.5
-      alpha_student: 0.1
+      alpha_student: 0.05
       lambda_teacher_from_student: 0.25
       lambda_student_from_teacher: 0.05
       temperature: 4.0
@@ -459,8 +464,6 @@ BNCI2014004:
         model_parameters:
           in_channels: 3
           use_filter_bank: true
-      search_config: configs/experiments/fewshot_dml_ds_parameter_batch2_v1.yaml
-      current_parameters: previously_selected_recipe_until_validation_selection_is_locked
   NeuroGPT-EEGNet:
     dml_ds:
       dataset: BNCI2014004
@@ -482,6 +485,7 @@ BNCI2014004:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -537,6 +541,7 @@ BNCI2014004:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -591,8 +596,9 @@ BNCI2014001:
       batch_size: 8
       dataloader_workers: 0
       cpu_threads: 1
-      parameter_status: tuning_in_progress
-      parameter_profile: P7
+      parameter_status: fixed
+      parameter_profile: L2
+      parameter_origin: local_search_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -606,7 +612,7 @@ BNCI2014001:
       alpha_teacher: 0.5
       alpha_student: 0.5
       lambda_teacher_from_student: 0.1
-      lambda_student_from_teacher: 0.025
+      lambda_student_from_teacher: 0.0125
       temperature: 4.0
       temperature_squared_scaling: true
       peer_target_detach: true
@@ -649,8 +655,6 @@ BNCI2014001:
         model_parameters:
           in_channels: 22
           use_filter_bank: true
-      search_config: configs/experiments/fewshot_dml_ds_parameter_batch2_v1.yaml
-      current_parameters: previously_selected_recipe_until_validation_selection_is_locked
   CBraMod-EEGNet:
     dml_ds:
       dataset: BNCI2014001
@@ -672,6 +676,7 @@ BNCI2014001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -727,6 +732,7 @@ BNCI2014001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -782,6 +788,7 @@ BNCI2014001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -854,6 +861,7 @@ BNCI2014001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -918,6 +926,7 @@ BNCI2014001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -982,6 +991,7 @@ BNCI2014001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: P1
+      parameter_origin: first_batch_selected
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1053,6 +1063,7 @@ BNCI2014001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1108,6 +1119,7 @@ BNCI2014001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1164,6 +1176,7 @@ BNCI2014001-4:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: P5
+      parameter_origin: first_batch_selected
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1241,6 +1254,7 @@ BNCI2014001-4:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1296,6 +1310,7 @@ BNCI2014001-4:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1351,6 +1366,7 @@ BNCI2014001-4:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1423,6 +1439,7 @@ BNCI2014001-4:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1487,6 +1504,7 @@ BNCI2014001-4:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1551,6 +1569,7 @@ BNCI2014001-4:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: P1
+      parameter_origin: first_batch_selected
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1622,6 +1641,7 @@ BNCI2014001-4:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1677,6 +1697,7 @@ BNCI2014001-4:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1733,6 +1754,7 @@ BNCI2015001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1796,6 +1818,7 @@ BNCI2015001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1851,6 +1874,7 @@ BNCI2015001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1906,6 +1930,7 @@ BNCI2015001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -1978,6 +2003,7 @@ BNCI2015001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2042,6 +2068,7 @@ BNCI2015001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2104,8 +2131,9 @@ BNCI2015001:
       batch_size: 16
       dataloader_workers: 0
       cpu_threads: 1
-      parameter_status: tuning_in_progress
-      parameter_profile: P1
+      parameter_status: fixed
+      parameter_profile: L0
+      parameter_origin: local_search_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2156,8 +2184,6 @@ BNCI2015001:
         model_parameters:
           in_channels: 13
           use_filter_bank: true
-      search_config: configs/experiments/fewshot_dml_ds_parameter_batch2_v1.yaml
-      current_parameters: previously_selected_recipe_until_validation_selection_is_locked
   NeuroGPT-EEGNet:
     dml_ds:
       dataset: BNCI2015001
@@ -2179,6 +2205,7 @@ BNCI2015001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2234,6 +2261,7 @@ BNCI2015001:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2290,6 +2318,7 @@ AlexMI:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2353,6 +2382,7 @@ AlexMI:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2408,6 +2438,7 @@ AlexMI:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2463,6 +2494,7 @@ AlexMI:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2535,6 +2567,7 @@ AlexMI:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2599,6 +2632,7 @@ AlexMI:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2661,8 +2695,9 @@ AlexMI:
       batch_size: 32
       dataloader_workers: 0
       cpu_threads: 1
-      parameter_status: tuning_in_progress
-      parameter_profile: P4
+      parameter_status: fixed
+      parameter_profile: L0
+      parameter_origin: local_search_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2713,8 +2748,6 @@ AlexMI:
         model_parameters:
           in_channels: 16
           use_filter_bank: true
-      search_config: configs/experiments/fewshot_dml_ds_parameter_batch2_v1.yaml
-      current_parameters: previously_selected_recipe_until_validation_selection_is_locked
   NeuroGPT-EEGNet:
     dml_ds:
       dataset: AlexMI
@@ -2736,6 +2769,7 @@ AlexMI:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2791,6 +2825,7 @@ AlexMI:
       cpu_threads: 1
       parameter_status: fixed
       parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
