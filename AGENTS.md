@@ -71,6 +71,19 @@
   policy in run/queue provenance. Preserve unrelated running jobs and their
   resource settings.
 
+## GPU dispatch
+
+- User GPU dispatch policy (2026-11-30): inspect GPU compute utilization first.
+  Prefer GPUs below 100% utilization; their process count is not a hard gate.
+  For GPUs at 100%, dispatch only when compute processes plus pending CUDA
+  reservations are fewer than 3. Keep the one-thread CPU budget, shared limit
+  of 10 training workers and 8 GiB free-memory guard. Wait for a just-assigned
+  worker to register CUDA before assigning that GPU again.
+- For the active AT and teacher-direction few-shot queues, use
+  `python -B -m experiments.bidir.launch_gpu_dispatch --queue at` or
+  `--queue teacher`. Resource policy and dispatch decisions are recorded
+  separately from frozen training identities; see `docs/gpu_dispatch_policy.md`.
+
 ## Git publishing
 
 - After completing a project change, commit it and push it to `origin/master`.

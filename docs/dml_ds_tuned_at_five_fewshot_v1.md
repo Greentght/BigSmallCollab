@@ -34,8 +34,10 @@ IFNet 保留两个完整频率分支，NeuroGPT 保留两个原生 chunk。
 通过 `python -B -m experiments.bidir.queue_tuned_at --prepare-only` 冻结任务及生成初始报告。
 使用 tmux 会话 `dml_ds_tuned_at_five_v1` 运行同一命令（去掉 `--prepare-only`）。
 队列以共享锁协调：本队列最多 4 个、共享队列合计最多 10 个训练进程，
-GPU 现有计算进程与未登记 CUDA 的预留进程合计少于 3 才投放，
-另有 8 GiB 空闲显存防溢出检查；不查询 GPU 利用率。
+GPU 投放按 2026-11-30 更新的用户要求：先选计算利用率低于 100% 的卡；
+达到 100% 时再要求计算进程与预留进程少于 3；保留 8 GiB 空闲显存检查。
+活动队列通过 `experiments.bidir.launch_gpu_dispatch --queue at` 启动，
+资源策略与决策另行记录，详见 `docs/gpu_dispatch_policy.md`。
 各数值库线程和 PyTorch intra/inter-op 均为 1，DataLoader worker=0。
 恢复时检查冻结代码、来源文件、参数、预测及完成身份；不要求保留已完成模型权重。
 
