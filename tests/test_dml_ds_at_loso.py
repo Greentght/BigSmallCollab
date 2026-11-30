@@ -321,7 +321,6 @@ def test_dispatch_pins_physical_uuid_and_reaps_owned_worker(setup, monkeypatch):
         launched.append(command)
         return Process()
     monkeypatch.setattr(queue, 'QueueStore', Store)
-    monkeypatch.setattr(queue, 'require_report_output', Path)
     monkeypatch.setattr(queue, 'process_identity', lambda pid=None: {'pid': pid or 1})
     monkeypatch.setattr(queue, 'query_gpus', lambda: {
         3: {'total_mb': 24000, 'used_mb': 5000, 'utilization': 100,
@@ -335,6 +334,10 @@ def test_dispatch_pins_physical_uuid_and_reaps_owned_worker(setup, monkeypatch):
     saved = json.loads(path.read_text())
     assert saved['gpu'] == 3 and saved['policy'] == 'memory_first'
     assert saved['existing_compute_pids'] == [10, 11, 12, 13]
+    artifact = runner.cell_paths(cfg, **job)[0]
+    assert Path(saved['log']) == artifact / 'worker.log'
+    assert Path(saved['log']).is_file()
+    assert not (path.parent / 'worker.log').exists()
 
 
 def test_adopted_workers_do_not_trigger_duplicate_training(setup, monkeypatch, tmp_path):

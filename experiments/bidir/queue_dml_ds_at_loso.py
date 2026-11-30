@@ -15,7 +15,7 @@ import time
 
 from experiments.bidir import run_dml_ds_at_loso as runner
 from experiments.distill.queue import QueueStore, process_identity, process_alive, query_gpus
-from experiments.storage import PROJECT_ROOT, require_report_output
+from experiments.storage import PROJECT_ROOT, require_external_output
 
 
 def prepare(cfg, spec, folds=None, seeds=None):
@@ -76,7 +76,7 @@ def dispatch(cfg, spec, jobs, gpus, *, smoke=False):
     root = Path(cfg['report_root'])
     stop = root / 'stop'
     for job in list(pending):
-        report = runner.cell_paths(cfg, **job, smoke=smoke)[1]
+        artifact, report = runner.cell_paths(cfg, **job, smoke=smoke)
         assignment = report / 'gpu_assignment.json'
         if not assignment.is_file(): continue
         saved = json.loads(assignment.read_text())
@@ -85,7 +85,7 @@ def dispatch(cfg, spec, jobs, gpus, *, smoke=False):
         if process_alive(saved['worker']):
             active[saved['worker']['pid']] = {
                 'process': AdoptedWorker(saved['worker'], cfg, spec, job, smoke, stop),
-                'stream': None, 'job': job, 'log': str(report / 'worker.log'),
+                'stream': None, 'job': job, 'log': saved.get('log', str(artifact / 'worker.log')),
                 'reservation': {'status': 'running', 'gpu': saved['gpu'], 'worker': saved['worker']}}
             pending.remove(job)
     while pending or active:
@@ -121,9 +121,10 @@ def dispatch(cfg, spec, jobs, gpus, *, smoke=False):
                     reservations = shared.states() + [v['reservation'] for v in active.values()]
                     gpu = choose_gpu(devices, reservations, cfg['scheduling']['min_free_gpu_mb'])
                     if gpu is None: break
-                    report = runner.cell_paths(cfg, **job, smoke=smoke)[1]
+                    artifact, report = runner.cell_paths(cfg, **job, smoke=smoke)
                     report.mkdir(parents=True, exist_ok=True)
-                    log = require_report_output(report / 'worker.log')
+                    log = require_external_output(artifact / 'worker.log')
+                    log.parent.mkdir(parents=True, exist_ok=True)
                     command = [sys.executable, '-u', '-B', '-m', 'experiments.bidir.run_dml_ds_at_loso',
                                '--config', cfg['_config_path'], '--execute', '--gpu', '0',
                                '--condition', job['condition'], '--fold', str(job['fold']),
@@ -144,7 +145,7 @@ def dispatch(cfg, spec, jobs, gpus, *, smoke=False):
                         'free_mb_at_launch': devices[gpu]['total_mb'] - devices[gpu]['used_mb'],
                         'existing_compute_pids': sorted(devices[gpu]['pids']),
                         'controller': process_identity(), 'worker': process_identity(process.pid),
-                        'spec_sha256': spec['sha256']})
+                        'spec_sha256': spec['sha256'], 'log': str(log)})
                     pending.pop(0)
                     print(f'Start {job} smoke={smoke} GPU={gpu}', flush=True)
         runner.write_json(root / 'controller.json', {
