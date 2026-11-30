@@ -3,9 +3,8 @@
 The runner consumes the current model-agnostic source reader, creates a fixed
 stratified 30/70 split for each subject/seed, caches model-ready inputs and
 calibration-only teacher outputs outside the checkout, and records one durable
-progress cell after each completed student fit.  It intentionally trains only
-kd_proto, kd_relation and ea_kd; historical CE/KD files are read only by the
-reporter.
+progress cell after each completed student fit.  It supports matched CE/vanilla-KD baselines alongside
+kd_proto, kd_relation and ea_kd; historical CE/KD files remain report references.
 """
 from __future__ import annotations
 
@@ -57,6 +56,7 @@ from models import get_adapter
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = PROJECT_ROOT / 'configs/experiments/fewshot/structure_kd.yaml'
 METHODS = ('kd_proto', 'kd_relation', 'ea_kd')
+SUPPORTED_METHODS = ('none', 'kd', *METHODS)
 DATASETS = ('BNCI2014004', 'BNCI2014001', 'BNCI2014001-4',
             'BNCI2015001', 'AlexMI')
 TEACHERS = ('mirepnet', 'cbramod')
@@ -242,8 +242,8 @@ def resolve_experiment(config_path: str | Path, *, datasets=None, teachers=None,
         raise ValueError(f'teachers must be a non-empty subset of {TEACHERS}')
     if not stu or any(x not in STUDENTS for x in stu):
         raise ValueError(f'students must be a non-empty subset of {STUDENTS}')
-    if not meth or any(x not in METHODS for x in meth):
-        raise ValueError(f'methods must be a non-empty subset of {METHODS}')
+    if not meth or any(x not in SUPPORTED_METHODS for x in meth):
+        raise ValueError(f'methods must be a non-empty subset of {SUPPORTED_METHODS}')
     if not seed_list or len(seed_list) != len(set(seed_list)) or any(x < 0 for x in seed_list):
         raise ValueError('seeds must be unique non-negative integers')
 
@@ -837,6 +837,8 @@ def _method_kwargs(method: str, pair_params: dict[str, Any],
         'return_training_details': True,
         'check_gradients': True,
     }
+    if method in ('none', 'kd'):
+        return {**common, 'lam_kd': 0.0 if method == 'none' else common['lam_kd']}
     if method == 'kd_proto':
         return {**common, 'feat_proto': True,
                 'lam_feat': float(method_params['lambda_proto']),
@@ -949,7 +951,7 @@ def _train_cell(resolved: dict[str, Any], dataset: str, teacher: str,
     initial_state, initial_hash = _initial_student_state(
         adapter, int(dcfg['num_classes']), int(seed))
     pair = resolved['kd_parameters'][teacher][student]
-    method_params = resolved['method_parameters'][method]
+    method_params = resolved['method_parameters'].get(method, {})
     kwargs = _method_kwargs(method, pair, method_params, seed,
                             dataset, teacher, student, key)
     started = time.monotonic()
@@ -996,7 +998,7 @@ def _train_cell(resolved: dict[str, Any], dataset: str, teacher: str,
         'optimizer': str(scfg.get('optimizer', 'adamw')),
         'scheduler': 'CosineAnnealingLR stepped once at epoch end',
         'warmup_epochs': int(scfg.get('warmup_epochs', 0)),
-        'lambda_kd': float(pair['lam_kd']),
+        'lambda_kd': float(kwargs['lam_kd']),
         'temperature': float(pair['temperature']),
         'lambda_proto': float(method_params['lambda_proto']) if method == 'kd_proto' else '',
         'lambda_relation': float(method_params['lambda_relation']) if method == 'kd_relation' else '',
@@ -1216,7 +1218,7 @@ def parse_args(argv=None):
     parser.add_argument('--teachers', nargs='+')
     parser.add_argument('--students', nargs='+')
     parser.add_argument('--seeds', nargs='+', type=int)
-    parser.add_argument('--methods', nargs='+', choices=METHODS)
+    parser.add_argument('--methods', nargs='+', choices=SUPPORTED_METHODS)
     parser.add_argument('--subjects', nargs='+', type=int,
                         help='zero-based subject IDs; default all subjects')
     parser.add_argument('--gpu', type=int)
