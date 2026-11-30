@@ -122,6 +122,27 @@ def initial_parameters():
         if finished:
             metadata[key].update(selection_json='results/dml_ds_parameter_batch2_fewshot_100_v1/selection.json',
                                  selection_hash=local['selection_hash'])
+    teacher_root = ARTIFACT.parent / 'dml_ds_teacher_direction_fewshot_100_v1'
+    teacher_final_path = teacher_root / 'final_manifest.json'
+    if teacher_final_path.exists():
+        from experiments.bidir.teacher_direction_protocol import complete as teacher_complete, result_path as teacher_result
+        teacher_final = json.loads(teacher_final_path.read_text())
+        if len(teacher_final['jobs']) == 141 and all(teacher_complete(teacher_root, s) for s in teacher_final['jobs']):
+            for case in cfg['cases']:
+                key = case['pair'], case['dataset']
+                specs = [s for s in teacher_final['jobs'] if (s['pair'], s['dataset']) == key]
+                paths = [teacher_result(teacher_root, s) for s in specs]
+                docs = [json.loads(p.read_text()) for p in paths]
+                values = [{k: d['identity'][k] for k in ('big_training', 'small_training', 'batch_size',
+                            'directional_loss_parameters', 'resolved_model_config', 'independent_model_and_head_rng')}
+                          for d in docs]
+                if len(specs) != case['subjects'] * 3 or any(v != values[0] for v in values):
+                    raise ValueError('Completed teacher-direction recipe has inconsistent parameters')
+                recipes[key].update(values[0], source_kind='teacher_direction_completed',
+                                    selected_profile=specs[0]['teacher_profile']+'/'+specs[0]['profile'])
+                metadata[key] = dict(source_evaluations={str(p): sha(p) for p in paths},
+                                     selection_hash=teacher_final['selection_hash'],
+                                     candidate_yaml='configs/experiments/fewshot_dml_ds_teacher_direction_v1.yaml')
     return recipes, metadata, source
 
 

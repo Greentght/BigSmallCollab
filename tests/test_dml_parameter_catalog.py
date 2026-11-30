@@ -48,5 +48,5 @@ def test_pending_parameters_are_explicitly_not_final():
     if not pending:
         for ds, pair in expected:
             p = actual[ds][pair]['dml_ds']
-            assert p['parameter_origin'] == 'local_search_completed'
+            assert p['parameter_origin'] in ('local_search_completed', 'teacher_direction_completed')
             assert 'current_parameters' not in p
