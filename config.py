@@ -5,7 +5,7 @@ Dataset config carries dataset facts and shared split policy (num_classes,
 num_subjects, seeds, val_split). Model config carries model identity/static shape
 settings plus ``finetune`` hyperparameters resolved by dataset + protocol.
 
-Pretrained weights are resolved from ``/data1/llx/pre_weight/`` by default, so
+Pretrained weights are resolved from ``/data/llx/pre_weight/`` by default, so
 the benchmark is decoupled from upstream repo copies under ``/home/lixinli``.
 Per-model weight files can be overridden with an environment variable, e.g. when
 running against a freshly fine-tuned checkpoint:
@@ -26,7 +26,7 @@ from experiments.storage import WEIGHTS_ROOT, external_path, resolve_local_file
 
 _ROOT = os.path.dirname(os.path.abspath(__file__))
 CONFIG_DIR = os.path.join(_ROOT, 'configs')
-WEIGHTS_DIR = '/data1/llx/pre_weight'
+WEIGHTS_DIR = '/data/llx/pre_weight'
 
 # model name -> (default filename under WEIGHTS_DIR, override env var)
 _WEIGHTS = {

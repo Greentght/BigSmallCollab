@@ -10,7 +10,7 @@ seeds: [666, 667, 668]
 
 # Current LOSO baseline; top-level split values remain the fewshot defaults.
 loso:
-  source_directory: /data1/llx/BNCI2014001/wide_fre_band
+  source_directory: /data/llx/BNCI2014001/wide_fre_band
   # Historical manifest identity; the active source path is wide_fre_band.
   source_variant: broadband_0p1_75hz
   native_sampling_rate_hz: 250
@@ -21,9 +21,9 @@ loso:
   - 75.0
   duration_seconds: 4.0
   current_baseline_id: wideband_npy_v3
-  input_root: /data1/llx/BigSmallcollab/cache/artifact-loso/model_inputs
-  teacher_target_root: /data1/llx/BigSmallcollab/cache/artifact-loso/teacher_targets
-  result_root: /data1/llx/BigSmallcollab/results/reproductions/loso_config_alignment_v2/wideband_npy_v3
+  input_root: /data/llx/BigSmallcollab/cache/artifact-loso/model_inputs
+  teacher_target_root: /data/llx/BigSmallcollab/cache/artifact-loso/teacher_targets
+  result_root: /data/llx/BigSmallcollab/results/reproductions/loso_config_alignment_v2/wideband_npy_v3
   seeds:
   - 0
   - 1

@@ -12,7 +12,8 @@ import re
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SHARED_DATA_ROOT = Path('/data1/llx')
+SHARED_DATA_ROOT = Path('/data/llx')
+_OLD_SHARED_DATA_ROOT = Path('/data1/llx')
 PROJECT_DATA_ROOT = SHARED_DATA_ROOT / 'BigSmallcollab'
 DATA_CACHE_ROOT = PROJECT_DATA_ROOT / 'cache'
 RESULTS_ROOT = PROJECT_DATA_ROOT / 'results'
@@ -58,6 +59,7 @@ _LEGACY_ABSOLUTE_ROOTS = (
     (SHARED_DATA_ROOT / 'BigSmallCollab_weights', WEIGHTS_ROOT),
     (SHARED_DATA_ROOT / 'BigSmallCollab_git_lfs', LFS_ROOT),
     (PROJECT_ROOT / '.git/lfs', LFS_ROOT),
+    (_OLD_SHARED_DATA_ROOT, SHARED_DATA_ROOT),
 )
 
 _LEGACY_BNCI_FILES = {
@@ -180,9 +182,9 @@ def _canonical_artifact_path(path: Path) -> Path:
 def external_path(path: str | os.PathLike[str]) -> Path:
     """Map historical project artifact paths to their external locations.
 
-    Existing shared datasets and pretrained weights retain their locations.
-    The earlier external flat directories also map to the new layout, so
-    historical manifest bytes and training input hashes remain unchanged.
+    The original server's absolute data root maps into the migrated root,
+    so historical path references still resolve. Training files and manifests
+    retain their original contents and hashes.
     """
     value = Path(path).expanduser()
     if value.is_absolute():
@@ -323,7 +325,7 @@ def require_external_output(path: str | os.PathLike[str]) -> Path:
     if destination == project or project in destination.parents:
         raise ValueError(
             f'禁止把数据、模型或实验产物保存在项目目录内：{destination}。'
-            '请使用 /data1/llx 下的路径。'
+            '请使用 /data/llx 下的路径。'
         )
     return destination
 
