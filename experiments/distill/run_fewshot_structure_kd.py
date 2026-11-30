@@ -1086,7 +1086,7 @@ def _run_task(resolved: dict[str, Any], task: dict[str, Any], device: torch.devi
                         'method': method,
                         'student_config': resolved['student_configs'][f'{dataset}/{student}'],
                         'kd_parameters': resolved['kd_parameters'][teacher][student],
-                        'method_parameters': resolved['method_parameters'][method],
+                        'method_parameters': resolved['method_parameters'].get(method, {}),
                         'student_input_manifest_sha256': _sha256_file(
                             Path(input_manifests[student]['manifest_path'])),
                         'teacher_input_manifest_sha256': _sha256_file(
