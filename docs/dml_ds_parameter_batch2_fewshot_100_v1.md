@@ -5,14 +5,21 @@ whose student final Accuracy did not exceed its historical supervised reference:
 CBraMod–IFNet/001, MIRepNet–ADFCNN/004, and NeuroGPT–IFNet/004, 15001, AlexMI.
 The other four first-batch recipes are preserved, not searched again here.
 
-`configs/experiments/fewshot_dml_ds_preserved_recipes_v1.yaml` records the four
-successful settings: CBraMod–IFNet/001-4, MIRepNet–IFNet/004, NeuroGPT–IFNet/001
-and 001-4. Each includes actual resolved teacher/student optimizers, learning
-rates, weight decays, joint batch, both DS coefficients, directional KL weights,
-temperature, preprocessing, results and source identities. These are expanded
-from retained evaluations; unused nested adapter defaults are explicitly not the
-authoritative training budget. Candidate recipes remain in the first-batch YAML
-and the actual validation selections remain in its `selection.json`.
+`configs/experiments/fewshot_dml_ds_preserved_recipes_v1.yaml` is a parameter-only
+catalog, organized as dataset → named teacher/student pair → `dml_ds`. Every one
+of the five datasets explicitly contains all nine pairs. Forty entries are fixed
+recipes (36 original and four first-batch selections); five entries explicitly
+retain their previous parameters with `parameter_status: tuning_in_progress`.
+They are not presented as new final selections. Each entry lists actual resolved
+optimizers, learning rates, weight decays, joint batch, DS/KL coefficients,
+temperature, 100 epochs and seeds 666/667/668. No accuracy, baseline score,
+validation result or confidence interval is allowed in this YAML.
+
+Results and provenance remain in the real checkout `results/` directory and the
+retained experiment artifacts. Candidate recipes remain in the first-batch YAML;
+the actual validation selections remain in `selection.json`. The supplied user
+example defines the display format only: its epochs, seeds and model settings
+are not copied into this experiment.
 
 ## Search protocol
 
@@ -56,9 +63,9 @@ Results cannot isolate the causal benefit of a KD loss from the full recipe.
 ## Execution and storage
 
 ```sh
-python -B -m experiments.bidir.queue_param_batch2 --record-successes
-python -B -m experiments.bidir.queue_param_batch2 --prepare-only
-python -u -B -m experiments.bidir.queue_param_batch2
+python -B -m experiments.bidir.dml_parameter_catalog
+python -B -m experiments.bidir.dml_parameter_catalog --validate
+python -u -B -m experiments.bidir.continue_dml_parameters
 ```
 
 The queue reuses the established controller loop and unchanged numerical
@@ -88,3 +95,34 @@ Aggregation requires complete subject/seed cohorts. First average subjects
 equally within each seed, then average the three seeds equally. Paired 95% t
 intervals use seed-averaged subject differences and are exploratory, unadjusted
 for multiple comparisons. Generated reports remain unstaged.
+
+## Historical registry audit and parameter-only format migration
+
+The original registry contained 36 original successful DML-DS settings and four
+first-batch selections. Its parameter values and result provenance were audited
+before migration. The current catalog preserves their parameters but moves all
+results and source hashes out of the YAML. `parameter_catalog_provenance.json`
+under the report directory maps every parameter entry to the retained sources.
+AT/HFD results are not mixed in. Parameters for the remaining five settings come
+from their real first-batch selections, with ongoing-search status made explicit.
+
+The historical verifier checks full cohorts, evaluation hashes, recorded config
+and training-code hashes, actual optimizer fields, predictions and CE/DML-DS
+trial matching. Its old command now delegates to the parameter-only exporter so
+it cannot accidentally reintroduce scores. Original recipes had no inner
+validation selection; legacy CBraMod/NeuroGPT runs used shared model RNG.
+
+The earlier fingerprint included this report catalog although the training kernel
+never consumes it. Schema migrations drain only this controller naturally and
+preserve its exact original metadata as `frozen_preserved_recipes.yaml` and the
+forty-entry historical snapshot as `frozen_expanded_recipes.yaml`. The current
+`continue_dml_parameters` entry uses the original immutable metadata snapshot in
+the same numerical fingerprint; every other numerical file hashes normally.
+`parameter_format_audit.json` records this migration and continuation-code hash.
+Jobs, checkpoint identities, selections and completed results are unchanged.
+Subsequent display edits to the parameter catalog do not change this running
+experiment. The persistent tmux session remains `dml_ds_param_batch2_v1`.
+
+Reports read retained `evaluation.json`, completion identities, predictions and
+the verified historical result CSVs. They do not read this parameter catalog as
+a score source. A configuration validator rejects result-like keys recursively.

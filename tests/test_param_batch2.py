@@ -5,6 +5,7 @@ import pytest
 import yaml
 
 from experiments.bidir import param_batch2_protocol as protocol
+from experiments.bidir.dml_parameter_catalog import entries, validate
 
 
 def retain(root, spec, score):
@@ -22,13 +23,13 @@ def test_only_five_failed_settings_and_four_preserved_successes():
     assert sum(c['subjects'] * 3 for c in cfg['cases']) == 141
     assert sum(len(c['profiles']) * c['subjects'] * 3 for c in cfg['cases']) == 846
     saved = yaml.safe_load(protocol.RECIPES.read_text())
-    assert len(saved['recipes']) == 4
+    validate(saved)
+    fixed = [(ds, p) for ds, _, p in entries(saved) if p['parameter_status'] == 'fixed']
+    assert len(fixed) == 40
     assert {(c['pair'], c['dataset']) for c in cfg['cases']}.isdisjoint(
-        {(r['pair'], r['dataset']) for r in saved['recipes']})
-    for r in saved['recipes']:
-        student = r['pair'].split('_')[1]
-        assert r['scores'][student]['accuracy_percent'] > r['scores'][student]['none_accuracy_percent']
-        assert r['actual_epochs'] == 100 and r['small_training']['lr'] > 0
+        {(p['teacher_model_name'].lower() + '_' + p['student_model_name'].lower(), ds) for ds, p in fixed})
+    for _, _, p in entries(saved):
+        assert p['epochs'] == 100 and p['student']['lr'] > 0
     for c in cfg['cases']:
         base = c['profiles']['L0']
         for p in c['profiles'].values():
