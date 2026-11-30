@@ -1,0 +1,279 @@
+"""Audited 100-epoch DML-DS/AT results, with fixed and five tuned recipes separate."""
+from __future__ import annotations
+
+import os
+for key in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS'):
+    os.environ[key]='1'
+
+from collections import defaultdict
+import csv
+from datetime import datetime
+from functools import lru_cache
+from fractions import Fraction
+import json
+from pathlib import Path
+from statistics import mean
+from zoneinfo import ZoneInfo
+
+import numpy as np
+from openpyxl import Workbook
+from openpyxl.styles import Alignment,Font,PatternFill
+
+from experiments.bidir import at_all_protocol as full
+from experiments.bidir import tuned_at_protocol as tuned
+from experiments.bidir.budget100 import epoch_count,write_json
+from experiments.bidir.queue_nine_tuning import workers,pid_start
+from experiments.storage import REPORTS_ROOT,require_report_output
+
+REPORT=REPORTS_ROOT/'dml_ds_at_100epoch_all45_audit_v1'
+NAMES={'cbramod':'CBraMod','mirepnet':'MIRepNet','neurogpt':'NeuroGPT',
+       'ifnet':'IFNet','eegnet':'EEGNet','adfcnn':'ADFCNN'}
+DATASETS={'BNCI2014004':9,'BNCI2014001':9,'BNCI2014001-4':9,'BNCI2015001':12,'AlexMI':8}
+SEEDS=[666,667,668]
+
+
+def aggregate(rows,subjects,metric):
+    required={(s,z) for s in range(subjects) for z in SEEDS}
+    if len(rows)!=len(required) or {(r['subject'],r['seed']) for r in rows}!=required:
+        raise ValueError('Incomplete or duplicate subject/seed cohort')
+    return float(mean(mean(r.get('_exact',r)[metric] for r in rows if r['seed']==z) for z in SEEDS))
+
+
+def same_trials(first,second):
+    if first['uids']!=second['uids'] or first['truth']!=second['truth']:
+        raise ValueError('Compared results have different test trials or labels')
+    for field in ('source_manifest_sha256','train_uid_sha256'):
+        if first['identity'].get(field)!=second['identity'].get(field):
+            raise ValueError('Compared results have different sources or calibration trials')
+
+
+@lru_cache(maxsize=None)
+def source(path):
+    p=Path(path);doc=json.loads(p.read_text());identity=doc['identity']
+    epochs=doc.get('epochs',epoch_count(doc))
+    if epochs!=100 or identity.get('smoke'):raise ValueError('Only formal 100-epoch results are reportable')
+    if doc.get('evaluation_scope','test')!='test':raise ValueError('Validation cannot be reported as test')
+    pred=p.with_name('predictions.npz');metrics={}
+    with np.load(pred,allow_pickle=False) as archive:
+        y=archive['y'];uids=archive['uids'].astype(str).tolist()
+        if len(uids)!=len(y) or len(set(uids))!=len(uids):raise ValueError('Missing or duplicate trial UID')
+        for key in archive.files:
+            if key in ('y','uids'):continue
+            values=archive[key]
+            if values.shape!=y.shape:continue
+            metrics[key]=dict(accuracy=Fraction(int(np.count_nonzero(values==y))*100,len(y)),
+                balanced_accuracy=mean(Fraction(int(np.count_nonzero(values[y==c]==c)),int(np.count_nonzero(y==c)))
+                                       for c in np.unique(y))*100)
+        truth=y.tolist()
+    return dict(path=str(p),evaluation_sha256=full.sha(p),predictions_sha256=full.sha(pred),
+                epochs=epochs,identity=identity,uids=uids,truth=truth,metrics=metrics)
+
+
+def checked(path,expected):
+    result=source(str(path))
+    if result['evaluation_sha256']!=expected:raise ValueError('Frozen evaluation hash changed')
+    return result
+
+
+def metric(record,architecture,role):
+    key=architecture if architecture in record['metrics'] else role
+    if key not in record['metrics']:raise ValueError('Missing model prediction array')
+    return record['metrics'][key]
+
+
+def full_rows():
+    cfg=full.settings();_,report=full.roots(cfg);manifest=json.loads((report/'manifest.json').read_text())
+    required={(b+'_'+s,d,u,z) for b in cfg['teachers'] for s in cfg['students']
+              for d,n in DATASETS.items() for u in range(n) for z in SEEDS}
+    jobs=manifest['jobs']
+    if len(jobs)!=1269 or {(s['pair'],s['dataset'],s['subject'],s['seed']) for s in jobs}!=required:
+        raise ValueError('Expected exactly the full 45-setting cohort')
+    rows=[]
+    for job in jobs:
+        if not full.complete(job):raise ValueError('Full-scope AT is not complete')
+        base=checked(job['baseline'],job['baseline_sha256'])
+        if base['predictions_sha256']!=job['baseline_predictions_sha256']:raise ValueError('Baseline predictions changed')
+        at=source(str(full.result_path(job)));same_trials(base,at)
+        for role,model in zip(('big','small'),job['pair'].split('_')):
+            ce=checked(job['ce_'+role],job['ce_'+role+'_sha256']);same_trials(base,ce)
+            rows.append(row('固定配方全45组',job,role,model,base,at,ce))
+    return rows,manifest
+
+
+def row(version,job,role,model,base,at,ce):
+    big,small=job['pair'].split('_')
+    r=dict(version=version,pair=job['pair'],teacher=NAMES[big],student=NAMES[small],model=NAMES[model],
+           role=role,dataset=job['dataset'],subject=job['subject'],seed=job['seed'],epochs=100,
+           at_origin='reused_observed_100epoch' if job.get('reuse_result') else 'new_training')
+    exact={}
+    for label,record in [('none',ce),('dml_ds',base),('dml_ds_at',at)]:
+        value=metric(record,model,role)
+        for m,v in value.items():r[label+'_'+m]=float(v);exact[label+'_'+m]=v
+        r[label+'_source']=record['path'];r[label+'_source_sha256']=record['evaluation_sha256']
+    r['_exact']=exact
+    return r
+
+
+def tuned_rows():
+    cfg=tuned.settings();root,report=tuned.roots(cfg);manifest=json.loads((report/'manifest.json').read_text())
+    historical=REPORTS_ROOT/'dml_ds_fewshot_100epoch_ce_compare_v1/DMLDS_100epoch_逐被试种子.csv'
+    frozen=json.loads((root/'frozen.json').read_text())
+    if full.sha(historical)!=frozen['historical_report_sha256']:raise ValueError('Historical CE table changed')
+    with historical.open(encoding='utf-8-sig') as stream:
+        lookup={(r['pair'],r['dataset'],r['role'],int(r['subject']),int(r['seed'])):r for r in csv.DictReader(stream)}
+    rows=[]
+    if len(manifest['jobs'])!=141:raise ValueError('Expected the five tuned AT cohorts')
+    for job in manifest['jobs']:
+        if not tuned.complete(root,job):raise ValueError('Five-setting tuned AT is incomplete')
+        at=source(str(tuned.result_path(root,job)));base=checked(job['baseline']['evaluation'],job['baseline']['evaluation_sha256'])
+        if base['predictions_sha256']!=job['baseline']['predictions_sha256']:raise ValueError('Tuned baseline predictions changed')
+        tuned.check_baseline(at['identity'],job,False);same_trials(base,at)
+        for role,model in zip(('big','small'),job['pair'].split('_')):
+            ref=lookup[job['pair'],job['dataset'],role,job['subject'],job['seed']]
+            ce=checked(ref['CE_source'],ref['CE_source_sha256'])
+            # Older readers call the full outer calibration set train_uid; new final jobs use the same UID digest.
+            same_trials(base,ce)
+            rows.append(row('调优配方五组',job,role,model,base,at,ce))
+    return rows,manifest
+
+
+def color(score,teacher,student):
+    a,b=score>teacher,score>student
+    return 'FFC7CE' if a and b else 'C6EFCE' if a else 'FFF2CC' if b else None
+
+
+def notes(ws,lines):
+    ws.append([])
+    for label,fill in [('大于小模型CE','FFF2CC'),('大于大模型CE','C6EFCE'),('大于二者CE','FFC7CE')]:
+        ws.append([label]);ws.cell(ws.max_row,1).fill=PatternFill('solid',fgColor=fill)
+    for line in lines:
+        ws.append([line]);ws.merge_cells(start_row=ws.max_row,start_column=1,end_row=ws.max_row,end_column=ws.max_column)
+        ws.cell(ws.max_row,1).alignment=Alignment(horizontal='left',vertical='center',wrap_text=True)
+        ws.row_dimensions[ws.max_row].height=32
+
+
+def queue_state():
+    result=[]
+    for name,label in [('fewshot_dml_ds_tuning_100ep_v1','额外A/B学生调参及对照重训'),
+                       ('dml_ds_teacher_direction_fewshot_100_v1','五组教师优化器及方向权重搜索'),
+                       ('dml_ds_tuned_at_five_fewshot_100_v1','五组调优配方AT')]:
+        root=REPORTS_ROOT/name;path=root/('status.json' if name.startswith('fewshot_') else 'controller.json')
+        d=json.loads(path.read_text());entry=dict(experiment=name,label=label,status=d)
+        if 'controller_pid' in d:entry['controller_alive']=pid_start(d['controller_pid'])==d['controller_start']
+        result.append(entry)
+    active=[]
+    for pid,w in workers().items():
+        p=Path(w['folder']);job=p/'job.json'
+        if not job.exists():job=p/'task.json'
+        spec=json.loads(job.read_text()) if job.exists() else {}
+        active.append(dict(pid=pid,gpu=w['gpu'],experiment=spec.get('experiment'),pair=spec.get('pair') or
+            str(spec.get('teacher'))+'_'+str(spec.get('student')),dataset=spec.get('dataset'),
+            method=spec.get('method','dml_ds'),phase=spec.get('phase'),subject=spec.get('subject'),seed=spec.get('seed')))
+    return result,active
+
+
+def main():
+    REPORT.mkdir(parents=True,exist_ok=True);rows,manifest=full_rows();extra,tmanifest=tuned_rows();rows+=extra
+    groups=defaultdict(list)
+    for r in rows:groups[r['version'],r['pair'],r['dataset'],r['role']].append(r)
+    summary=[]
+    for (version,pair,dataset,role),values in groups.items():
+        first=values[0];record={k:first[k] for k in ('version','pair','teacher','student','model','role','dataset','epochs')}
+        record.update(subjects=DATASETS[dataset],seeds='666,667,668')
+        for field in ('none_accuracy','dml_ds_accuracy','dml_ds_at_accuracy','none_balanced_accuracy',
+                      'dml_ds_balanced_accuracy','dml_ds_at_balanced_accuracy'):
+            record[field]=aggregate(values,DATASETS[dataset],field)
+        record['AT_minus_DMLDS_accuracy_pp']=record['dml_ds_at_accuracy']-record['dml_ds_accuracy']
+        summary.append(record)
+    rows=[{k:v for k,v in r.items() if k!='_exact'} for r in rows]
+    now=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(timespec='seconds');states,active=queue_state()
+    wb=Workbook();intro=wb.active;intro.title='先看这里_完成与在跑'
+    for line in [('项目','100 epoch DML-DS 与 DML-DS+AT 全量核验'),('核验时间',now),
+        ('全量固定配方','3教师×3学生×5数据集=45组；两个方法各1269个被试×种子记录，全部完成。'),
+        ('AT复用','全量AT含1215项新增训练和54项已观察的既存100轮AT记录，来源逐项保留。'),
+        ('最新五组AT','指定五组的调优配方DML-DS与AT各141项，全部完成；与全量默认配方分表。'),
+        ('协议','被试内few-shot：30%校准训练、70%测试；100 epoch；种子666/667/668。'),
+        ('汇总','每种子内受试者等权平均，再三个种子等权；以正确样本计数的精确分数汇总后转百分比，避免浮点误差把持平误判为提高。'),
+        ('教师none参考','MIRepNet用已有独立教师CE；CBraMod/NeuroGPT统一固定使用IFNet配对none中的教师输出，绝不按成绩选参考。'),
+        ('历史CE说明','CBraMod/NeuroGPT历史none在不同学生配对中存在差异，不能称作唯一独立教师CE。本表每教师每数据集只展示一个明确的固定历史参考。'),
+        ('原配对CE','逐被试原始表保留每次历史配对的原CE来源和值；汇总页首行教师none固定参考与其区分。'),
+        ('五组对照','五组新AT已通过AT=0与原DML-DS最终权重/预测完全一致检查；历史全量旧记录不补写缺失的初始化证据。'),
+        ('输入','宽带源；MIRepNet按模型要求8–30Hz、校准训练集EA、45通道；其余按原生输入。'),
+        ('在跑任务','仍在跑的是额外A/B参数搜索和配套对照，以及五组教师/双向权重搜索；不是全45组基础100轮尚未完成。')]:intro.append(line)
+    for entry in states:
+        d=entry['status'];intro.append([entry['label'],json.dumps({k:d[k] for k in ('stage','completed','total','completed_in_stage','total_in_stage','C','D','final') if k in d},ensure_ascii=False)])
+    index={(r['version'],r['pair'],r['dataset'],r['role']):r for r in summary}
+    datasets=list(DATASETS)
+    for teacher in ('cbramod','mirepnet','neurogpt'):
+        for role,label in [('small','学生'),('big','教师')]:
+            for metric,title in [('accuracy','Acc'),('balanced_accuracy','BA')]:
+                ws=wb.create_sheet(f'{NAMES[teacher]}_{label}_{title}');ws.append(['student','method',*datasets])
+                reference=[index['固定配方全45组',teacher+'_ifnet',d,'big']['none_'+metric] for d in datasets]
+                ws.append([NAMES[teacher],'none（固定历史参考）',*reference])
+                for cell in ws[2]:cell.fill=PatternFill('solid',fgColor='FAC090')
+                for small in ('ifnet','eegnet','adfcnn'):
+                    pair=teacher+'_'+small
+                    ce=[index['固定配方全45组',pair,d,'small']['none_'+metric] for d in datasets]
+                    ws.append([NAMES[small],'none',*ce])
+                    for cell in ws[ws.max_row]:cell.fill=PatternFill('solid',fgColor='93CDDD')
+                    model=NAMES[small] if role=='small' else NAMES[teacher]+'（配对 '+NAMES[small]+'）'
+                    for key,method in [('dml_ds','DML-DS'),('dml_ds_at','DML-DS+AT')]:
+                        values=[index['固定配方全45组',pair,d,role][key+'_'+metric] for d in datasets]
+                        ws.append([model,method,*values])
+                        for column,value in enumerate(values,3):
+                            fill=color(value,reference[column-3],ce[column-3])
+                            if fill:ws.cell(ws.max_row,column).fill=PatternFill('solid',fgColor=fill)
+                notes(ws,[('Accuracy (%)' if title=='Acc' else 'Balanced Accuracy (%)')+'；固定配方；100轮、三种子，逐被试预测复算。',
+                    '教师none每数据集统一一份固定参考；CBraMod/NeuroGPT来自IFNet配对历史none，MIRepNet为独立教师CE。',
+                    '颜色严格比较首行教师固定参考与同学生none；原配对CE值另保留在原始表。'])
+    for number,case in enumerate(tmanifest['config']['cases'],1):
+        pair,dataset=case['pair'],case['dataset'];big,small=pair.split('_')
+        for metric,title in [('accuracy','Acc'),('balanced_accuracy','BA')]:
+            ws=wb.create_sheet(f'调优{number}_{NAMES[big]}_{title}')
+            ws.append(['student','method',dataset])
+            teacher=index['调优配方五组',pair,dataset,'big']['none_'+metric]
+            student=index['调优配方五组',pair,dataset,'small']['none_'+metric]
+            ws.append([NAMES[big],'none（固定历史参考）',teacher]);ws.append([NAMES[small],'none',student])
+            for line,fill in [(2,'FAC090'),(3,'93CDDD')]:
+                for cell in ws[line]:cell.fill=PatternFill('solid',fgColor=fill)
+            for role,model in [('small',NAMES[small]),('big',NAMES[big]+'（配对 '+NAMES[small]+'）')]:
+                for key,method in [('dml_ds','DML-DS'),('dml_ds_at','DML-DS+AT')]:
+                    value=index['调优配方五组',pair,dataset,role][key+'_'+metric];ws.append([model,method,value])
+                    fill=color(value,teacher,student)
+                    if fill:ws.cell(ws.max_row,3).fill=PatternFill('solid',fgColor=fill)
+            notes(ws,['Accuracy (%)' if title=='Acc' else 'Balanced Accuracy (%)',
+                '本组使用已锁定的局部调参配方，不覆盖全45组固定配方结果；CE为历史固定参考。',
+                '100轮；种子666/667/668；先种子内受试者等权，再种子等权。'])
+    raw=wb.create_sheet('全部被试种子与来源');raw.append(list(rows[0]))
+    for r in rows:raw.append(list(r.values()))
+    sums=wb.create_sheet('全部组合汇总');sums.append(list(summary[0]))
+    for r in summary:sums.append(list(r.values()))
+    running=wb.create_sheet('核验时实际训练进程');running.append(list(active[0]) if active else ['状态'])
+    for r in active:running.append(list(r.values()))
+    for ws in wb:
+        ws.sheet_view.showGridLines=False;ws.freeze_panes='C2'
+        for cell in ws[1]:cell.fill=PatternFill('solid',fgColor='1F4E78');cell.font=Font(bold=True,color='FFFFFF')
+        for column in range(1,ws.max_column+1):ws.column_dimensions[ws.cell(1,column).column_letter].width=26 if column<3 else 20
+        for cells in ws.iter_rows(min_row=2):
+            for cell in cells:
+                if cell.alignment.horizontal is None:cell.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True)
+                if isinstance(cell.value,float):cell.number_format='0.00'
+    intro.column_dimensions['B'].width=120
+    for cells in intro.iter_rows(min_row=2):
+        cells[1].alignment=Alignment(horizontal='left',vertical='center',wrap_text=True);intro.row_dimensions[cells[0].row].height=38
+    for name,records in [('全部组合结果.csv',summary),('逐被试种子结果与来源.csv',rows)]:
+        with require_report_output(REPORT/name).open('w',encoding='utf-8-sig',newline='') as stream:
+            writer=csv.DictWriter(stream,fieldnames=list(records[0]));writer.writeheader();writer.writerows(records)
+    output=require_report_output(REPORT/'100epoch_DMLDS_AT_全45组合_教师学生_核验汇总.xlsx');wb.save(output)
+    registry={r[key+'_source']:dict(evaluation_sha256=r[key+'_source_sha256'],
+        predictions_sha256=source(r[key+'_source'])['predictions_sha256'],epochs=100) for r in rows for key in ('none','dml_ds','dml_ds_at')}
+    write_json(require_report_output(REPORT/'source_provenance.json'),registry)
+    doc=dict(time=now,full_settings=45,full_units_per_method=1269,full_AT_reused_units=54,tuned_settings=5,tuned_units_per_method=141,
+        all_sources_formal_100epoch=True,predictions_recomputed=True,raw_rows=len(rows),summary=summary,
+        full_manifest_sha256=full.sha(full.roots(full.settings())[1]/'manifest.json'),
+        exporter_sha256=full.sha(Path(__file__)),queues=states,active=active,workbook=str(output))
+    write_json(require_report_output(REPORT/'audit_summary.json'),doc)
+    print(json.dumps({k:doc[k] for k in ('full_settings','full_units_per_method','tuned_settings','tuned_units_per_method','workbook')},ensure_ascii=False))
+
+
+if __name__=='__main__':main()
