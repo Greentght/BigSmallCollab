@@ -341,8 +341,8 @@ BNCI2014004:
       dataloader_workers: 0
       cpu_threads: 1
       parameter_status: fixed
-      parameter_profile: L0
-      parameter_origin: local_search_completed
+      parameter_profile: C4/D2
+      parameter_origin: teacher_direction_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -355,8 +355,8 @@ BNCI2014004:
       auxiliary_ce_reduction: mean
       alpha_teacher: 0.5
       alpha_student: 0.5
-      lambda_teacher_from_student: 0.25
-      lambda_student_from_teacher: 0.25
+      lambda_teacher_from_student: 0.1
+      lambda_student_from_teacher: 0.4
       temperature: 2.0
       temperature_squared_scaling: true
       peer_target_detach: true
@@ -365,7 +365,7 @@ BNCI2014004:
         model_name: MIRepNet
         optimizer_type: adam
         lr: 0.001
-        weight_decay: 1.0e-06
+        weight_decay: 0.0001
         batch_size: 8
         epochs: 100
         initialization: official_pretrained
@@ -412,8 +412,8 @@ BNCI2014004:
       dataloader_workers: 0
       cpu_threads: 1
       parameter_status: fixed
-      parameter_profile: L1
-      parameter_origin: local_search_completed
+      parameter_profile: C0/D0
+      parameter_origin: teacher_direction_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -597,8 +597,8 @@ BNCI2014001:
       dataloader_workers: 0
       cpu_threads: 1
       parameter_status: fixed
-      parameter_profile: L2
-      parameter_origin: local_search_completed
+      parameter_profile: C3/D0
+      parameter_origin: teacher_direction_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -621,7 +621,7 @@ BNCI2014001:
         model_name: CBraMod
         optimizer_type: adamw
         lr: 0.0003
-        weight_decay: 0.1
+        weight_decay: 0.01
         batch_size: 8
         epochs: 100
         initialization: official_pretrained
@@ -2132,8 +2132,8 @@ BNCI2015001:
       dataloader_workers: 0
       cpu_threads: 1
       parameter_status: fixed
-      parameter_profile: L0
-      parameter_origin: local_search_completed
+      parameter_profile: C2/D0
+      parameter_origin: teacher_direction_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0
@@ -2155,7 +2155,7 @@ BNCI2015001:
       teacher:
         model_name: NeuroGPT
         optimizer_type: adamw
-        lr: 0.0001
+        lr: 0.0003
         weight_decay: 0.1
         batch_size: 16
         epochs: 100
@@ -2696,8 +2696,8 @@ AlexMI:
       dataloader_workers: 0
       cpu_threads: 1
       parameter_status: fixed
-      parameter_profile: L0
-      parameter_origin: local_search_completed
+      parameter_profile: C0/D0
+      parameter_origin: teacher_direction_completed
       use_lr_scheduler: true
       lr_scheduler: epoch_cosine
       warmup_epochs: 0

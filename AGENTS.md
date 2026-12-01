@@ -84,6 +84,22 @@
   `--queue teacher`. Resource policy and dispatch decisions are recorded
   separately from frozen training identities; see `docs/gpu_dispatch_policy.md`.
 
+## Final DML-DS and AT parameters
+
+- Use `configs/experiments/fewshot_dml_ds_final.yaml` as the sole published
+  training recipe for final DML-DS and DML-DS+AT results. Each dataset/model
+  pair/method has one active parameter entry. Accepted completed selections
+  replace that entry; search history and scores stay in external artifacts or
+  `results/`, never in parameter YAML.
+- Use `experiments.bidir.final_dml_reproduce` for training and
+  `experiments.bidir.report_dml_at_inventory` for the final workbook. Verify
+  the same entry hash against actual resolved training values and retained
+  predictions. Never relabel old AT results after changing its DML-DS recipe.
+  Preserve initial CE baselines and leave unavailable matched results blank.
+- Keep historical numerical RNG implementations explicit in the recipe;
+  changing learning rates alone does not make different initialization or
+  preprocessing protocols equivalent. See `docs/final_dml_parameters.md`.
+
 ## Git publishing
 
 - After completing a project change, commit it and push it to `origin/master`.

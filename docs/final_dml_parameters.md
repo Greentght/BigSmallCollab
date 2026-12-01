@@ -1,0 +1,64 @@
+# DML-DS 和 DML-DS+AT 的统一正式参数
+
+正式参数文件只有 `configs/experiments/fewshot_dml_ds_final.yaml`。
+按数据集、教师–学生配对、方法组织，45 个组合分别明确登记 `dml_ds` 和
+`dml_ds_at`，共 90 个条目。正式 YAML 不存分数，也不使用“基础参数”或
+“调参参数”标签；已完成并接受的验证集选参结果替换对应条目。
+旧配置和搜索轮次只用于历史来源校验，不是复现入口。
+
+训练、汇总都读取该文件，按单个方法条目计算参数 SHA-256。
+训练产物保存实际解析的优化器、学习率、weight decay、batch、双向 DS/KL、
+温度、AT 设置、随机数流实现、预处理和代码身份。
+表格只接受与正式参数匹配的真实完成记录，不因修改 YAML 就回填旧分数。
+还没有同配方 AT 时保持空白。
+
+## 发布和准备
+
+```
+python -B -m experiments.bidir.final_dml_reproduce --publish
+python -B -m experiments.bidir.final_dml_reproduce --prepare
+```
+
+`--publish` 仅从已完成、已锁定的选择更新正式参数；不从测试成绩挑最大值。
+`--prepare` 校验正式 YAML 后生成 2538 项被试×种子×方法复现计划，不启动训练。
+计划和来源证据在 `results/dml_ds_final_yaml_fewshot_100_v1/`；
+模型、临时恢复状态和单项训练输出在
+`/data1/llx/BigSmallcollab/results/bidir/dml_ds_final_yaml_fewshot_100_v1/`。
+
+## 训练与汇总
+
+按正式 YAML 训练一个单元，例如：
+
+```
+python -u -B -m experiments.bidir.final_dml_reproduce --dataset BNCI2014001-4 --pair CBraMod-IFNet --method dml_ds_at --subject 0 --seed 666 --gpu 0
+```
+
+共享服务器批量任务使用持久 tmux 队列。默认只补缺少同配方结果的 AT：
+
+```
+python -u -B -m experiments.bidir.queue_final_dml
+```
+
+若明确需要从头重训整个矩阵，可用 `queue_final_dml --all`；该选项会实际训练
+两个方法的全部 2538 项，成本与仅补缺失项不同。默认不会重训已有完整结果。
+每个 worker 一个 CPU 线程，DataLoader worker=0，共享最多 10 个训练进程。
+GPU 利用率优先，100% 时再用少于 3 个计算进程的门槛，并保留 8 GiB 显存保护。
+
+```
+python -B -m experiments.bidir.report_dml_at_inventory
+```
+
+正式表格为 `results/dml_ds_at_100epoch_all45_audit_v1/100epoch_DMLDS_AT_正式参数结果.xlsx`。
+主文件只呈现一套正式配方；历史与搜索结果另存溯源文件。
+CE 是此前固定协议下的真实历史参考，不因调方法参数而覆盖初始基线。
+
+## 数值复现范围
+
+同一 YAML 必须配合同一份宽带数据、官方预训练权重、通道映射、模型代码、
+初始化和随机数流才能复现。不同历史内核的随机数行为不同，因此统一入口
+保留其数值实现并显式登记 `training_implementation`；不把所有条目强行改用
+一个初始化流程后仍声称对应原表格。
+`--smoke` 在校准数据内做两轮真实前向和更新，不计入正式结果。
+硬件或数值库变化时仍需核验实际预测，不能承诺任意环境逐位相同。
+训练使用项目已有的 `/home/lixinli/anaconda3/envs/mirepnet/bin/python` 环境；
+队列在单项产物中记录 Python 路径、数值库版本和实际解析参数。

@@ -7,6 +7,7 @@ for key in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_
 
 from collections import Counter,defaultdict
 import csv
+import fcntl
 from datetime import datetime
 from functools import lru_cache
 from fractions import Fraction
@@ -22,7 +23,7 @@ from openpyxl.styles import Alignment,Font,PatternFill
 
 from experiments.bidir import at_all_protocol as full
 from experiments.bidir import tuned_at_protocol as tuned
-from experiments.bidir.budget100 import epoch_count,write_json
+from experiments.bidir.budget100 import ROOT,epoch_count,write_json
 from experiments.bidir.queue_nine_tuning import workers,pid_start
 from experiments.storage import REPORTS_ROOT,require_report_output
 
@@ -140,6 +141,11 @@ def tuned_rows():
 
 def locked_rows(manifest,tmanifest):
     from experiments.bidir.locked_dml_results import locked_sources,matched_at_version
+    from experiments.bidir import final_dml_config as official
+    published=official.verify_published()
+    plan_path=official.REPORT/'reproduction_manifest.json'
+    fresh=json.loads(plan_path.read_text())['jobs'] if plan_path.exists() else []
+    fresh={(j['pair'],j['dataset'],j['subject'],j['seed'],j['spec']['method']):j for j in fresh}
     recipes=locked_sources(DATASETS,SEEDS)
     tuned_root,_=tuned.roots(tuned.settings())
     tlookup={(s['pair'],s['dataset'],s['subject'],s['seed']):s for s in tmanifest['jobs']}
@@ -147,12 +153,24 @@ def locked_rows(manifest,tmanifest):
     for job in manifest['jobs']:
         key=job['pair'],job['dataset'];recipe=recipes[key];ref=recipe['sources'][job['subject'],job['seed']]
         base=checked(ref['path'],ref['sha256']);old=checked(job['baseline'],job['baseline_sha256']);same_trials(base,old)
+        label=NAMES[job['pair'].split('_')[0]]+'-'+NAMES[job['pair'].split('_')[1]]
+        for method in official.METHODS:
+            candidate=fresh.get((*key,job['subject'],job['seed'],method))
+            if candidate and candidate['parameters']!=published[job['dataset']][label][method]:
+                fresh.pop((*key,job['subject'],job['seed'],method))
+        new_ds=fresh.get((*key,job['subject'],job['seed'],'dml_ds'))
+        if new_ds and official.completion(new_ds):
+            base=source(str(Path(new_ds['output'])/'evaluation.json'));same_trials(base,old)
         tjob=tlookup.get((*key,job['subject'],job['seed']))
         version=matched_at_version(ref['path'],ref['sha256'],job,tjob);at=None
         if version=='fixed':at=source(str(full.result_path(job)))
         elif version=='tuned':
             if not tuned.complete(tuned_root,tjob):raise ValueError('Matched tuned AT is incomplete')
             at=source(str(tuned.result_path(tuned_root,tjob)));tuned.check_baseline(at['identity'],tjob,False)
+        new_at=fresh.get((*key,job['subject'],job['seed'],'dml_ds_at'))
+        if new_at and official.completion(new_at):
+            if new_at['context']['baseline']['evaluation_sha256']!=ref['sha256']:raise ValueError('Completed AT uses a different final DML recipe')
+            at=source(str(Path(new_at['output'])/'evaluation.json'))
         if at:same_trials(base,at)
         counts[key]['dml_ds_completed']+=1;counts[key]['matched_AT_completed']+=int(at is not None)
         for role,model in zip(('big','small'),job['pair'].split('_')):
@@ -195,8 +213,10 @@ def queue_state():
     result=[]
     for name,label in [('fewshot_dml_ds_tuning_100ep_v1','额外A/B学生调参及对照重训'),
                        ('dml_ds_teacher_direction_fewshot_100_v1','五组教师优化器及方向权重搜索'),
-                       ('dml_ds_tuned_at_five_fewshot_100_v1','五组调优配方AT')]:
+                       ('dml_ds_tuned_at_five_fewshot_100_v1','五组调优配方AT'),
+                       ('dml_ds_final_yaml_fewshot_100_v1','正式YAML同配方AT补齐')]:
         root=REPORTS_ROOT/name;path=root/('status.json' if name.startswith('fewshot_') else 'controller.json')
+        if not path.exists():continue
         d=json.loads(path.read_text());entry=dict(experiment=name,label=label,status=d)
         if 'controller_pid' in d:entry['controller_alive']=pid_start(d['controller_pid'])==d['controller_start']
         result.append(entry)
@@ -211,7 +231,7 @@ def queue_state():
     return result,active
 
 
-def main():
+def export():
     REPORT.mkdir(parents=True,exist_ok=True);rows,manifest=full_rows();extra,tmanifest=tuned_rows()
     current,coverage=locked_rows(manifest,tmanifest);rows+=extra+current
     origins=Counter(c['origin'] for c in coverage)
@@ -230,22 +250,22 @@ def main():
     rows=[{k:v for k,v in r.items() if k!='_exact'} for r in rows]
     now=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(timespec='seconds');states,active=queue_state()
     wb=Workbook();intro=wb.active;intro.title='先看这里_完成与在跑'
-    for line in [('项目','100 epoch 最新锁定DML-DS与同配方AT主表；固定配方另存历史页'),('核验时间',now),
-        ('主表选择','45组按已登记锁定参数读取真实最终结果；来源数量：'+json.dumps(dict(origins),ensure_ascii=False)+'。不是按测试成绩取最大值。'),
+    from experiments.bidir import final_dml_config as official
+    official_parameters=official.verify_published()
+    for line in [('项目','100 epoch 正式参数DML-DS与同配方AT主表'),('核验时间',now),
+        ('正式参数文件',str(official.CONFIG.relative_to(ROOT))+'；SHA256='+full.sha(official.CONFIG)),
+        ('主表选择','每个数据集、每个配对、每个方法只有一套正式参数；训练与汇总校验同一YAML参数指纹。'),
         ('当前覆盖',f'DML-DS完整45/45组；同配方AT完整{45-len(missing_AT)}/45组。缺少AT的组合见“主表参数与AT覆盖”。'),
         ('AT配方匹配','DML-DS更新后，仅展示同一锁定配方的AT；缺少同配方AT时留空，旧配方AT只放历史页。'),
-        ('全量固定配方','3教师×3学生×5数据集=45组；两个方法各1269个被试×种子记录，全部完成。'),
-        ('AT复用','全量AT含1215项新增训练和54项已观察的既存100轮AT记录，来源逐项保留。'),
-        ('最新五组AT','指定五组的调优配方DML-DS与AT各141项，全部完成；与全量默认配方分表。'),
         ('协议','被试内few-shot：30%校准训练、70%测试；100 epoch；种子666/667/668。'),
         ('汇总','每种子内受试者等权平均，再三个种子等权；以正确样本计数的精确分数汇总后转百分比，避免浮点误差把持平误判为提高。'),
         ('着色规则','学生结果仅突出高于学生自身none的提升（黄色）；教师结果仅突出高于教师自身none的提升（绿色）。原有高于二者none的红色保留；持平或下降不填比较色。'),
         ('教师none参考','MIRepNet用已有独立教师CE；CBraMod/NeuroGPT统一固定使用IFNet配对none中的教师输出，绝不按成绩选参考。'),
         ('历史CE说明','CBraMod/NeuroGPT历史none在不同学生配对中存在差异，不能称作唯一独立教师CE。本表每教师每数据集只展示一个明确的固定历史参考。'),
         ('原配对CE','逐被试原始表保留每次历史配对的原CE来源和值；汇总页首行教师none固定参考与其区分。'),
-        ('五组对照','五组新AT已通过AT=0与原DML-DS最终权重/预测完全一致检查；历史全量旧记录不补写缺失的初始化证据。'),
+        ('实现验证','正式YAML入口对各数值实现做真实数据预检；预检不计入100轮结果。历史未保留的初始化证据不补写。'),
         ('输入','宽带源；MIRepNet按模型要求8–30Hz、校准训练集EA、45通道；其余按原生输入。'),
-        ('在跑任务','仍在跑的是额外A/B参数搜索和配套对照，以及五组教师/双向权重搜索；不是全45组基础100轮尚未完成。')]:intro.append(line)
+        ('任务状态','下方列出核验时各队列状态；正式YAML队列补齐当前参数缺少的同配方AT。')]:intro.append(line)
     for entry in states:
         d=entry['status'];intro.append([entry['label'],json.dumps({k:d[k] for k in ('stage','completed','total','completed_in_stage','total_in_stage','C','D','final') if k in d},ensure_ascii=False)])
     index={(r['version'],r['pair'],r['dataset'],r['role']):r for r in summary}
@@ -298,8 +318,14 @@ def main():
     for r in rows:raw.append(list(r.values()))
     sums=wb.create_sheet('全部组合汇总');sums.append(list(summary[0]))
     for r in summary:sums.append(list(r.values()))
-    selected=wb.create_sheet('主表参数与AT覆盖');selected.append(list(coverage[0]))
-    for r in coverage:selected.append(list(r.values()))
+    display_coverage=[]
+    for c in coverage:
+        r={k:v for k,v in c.items() if k not in ('origin','profile')}
+        pair=c['pair'];b,s=pair.split('_');label=NAMES[b]+'-'+NAMES[s]
+        for method in official.METHODS:r[method+'_parameter_sha256']=official.digest(official_parameters[c['dataset']][label][method])
+        display_coverage.append(r)
+    selected=wb.create_sheet('主表参数与AT覆盖');selected.append(list(display_coverage[0]))
+    for r in display_coverage:selected.append(list(r.values()))
     running=wb.create_sheet('核验时实际训练进程');running.append(list(active[0]) if active else ['状态'])
     for r in active:running.append(list(r.values()))
     for ws in wb:
@@ -314,12 +340,28 @@ def main():
     for cells in intro.iter_rows(min_row=2):
         cells[1].alignment=Alignment(horizontal='left',vertical='center',wrap_text=True);intro.row_dimensions[cells[0].row].height=38
     latest=[r for r in summary if r['version']=='最新锁定配方主表']
-    for name,records in [('全部组合结果.csv',latest),('所有历史及当前版本.csv',summary),('逐被试种子结果与来源.csv',rows)]:
+    current_rows=[r for r in rows if r['version']=='最新锁定配方主表']
+    for name,records in [('全部组合结果.csv',latest),('所有历史及当前版本.csv',summary),('逐被试种子结果与来源.csv',current_rows)]:
         with require_report_output(REPORT/name).open('w',encoding='utf-8-sig',newline='') as stream:
             writer=csv.DictWriter(stream,fieldnames=list(records[0]));writer.writeheader();writer.writerows(records)
-    output=require_report_output(REPORT/'100epoch_DMLDS_AT_最新锁定参数_主表.xlsx');wb.save(output)
+    def save_book(path):
+        temp=path.with_name(f'.{path.stem}.{os.getpid()}.xlsx');wb.save(temp);temp.replace(path)
+    def copy_book(source,path):
+        temp=path.with_name(f'.{path.stem}.{os.getpid()}.xlsx');shutil.copyfile(source,temp);temp.replace(path)
+    save_book(require_report_output(REPORT/'100epoch_DMLDS_AT_历史记录与溯源.xlsx'))
+    for name in list(wb.sheetnames):
+        if name.startswith(('历史_','调优')):del wb[name]
+    for name,records in [('全部组合汇总',latest),('全部被试种子与来源',current_rows)]:
+        ws=wb[name];ws.delete_rows(2,ws.max_row)
+        for r in records:ws.append(list(r.values()))
+        for cells in ws.iter_rows(min_row=2):
+            for cell in cells:
+                cell.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True)
+                if isinstance(cell.value,float):cell.number_format='0.00'
+    output=require_report_output(REPORT/'100epoch_DMLDS_AT_正式参数结果.xlsx');save_book(output)
+    copy_book(output,require_report_output(REPORT/'100epoch_DMLDS_AT_最新锁定参数_主表.xlsx'))
     # Keep the previously delivered link current as well.
-    shutil.copyfile(output,require_report_output(REPORT/'100epoch_DMLDS_AT_全45组合_教师学生_核验汇总.xlsx'))
+    copy_book(output,require_report_output(REPORT/'100epoch_DMLDS_AT_全45组合_教师学生_核验汇总.xlsx'))
     registry={r[key+'_source']:dict(evaluation_sha256=r[key+'_source_sha256'],
         predictions_sha256=source(r[key+'_source'])['predictions_sha256'],epochs=100) for r in rows for key in ('none','dml_ds','dml_ds_at') if r[key+'_source']}
     write_json(require_report_output(REPORT/'source_provenance.json'),registry)
@@ -334,9 +376,17 @@ def main():
     doc['latest_missing_AT']=missing_AT
     from experiments.bidir.dml_parameter_catalog import CATALOG
     doc['parameter_catalog_sha256']=full.sha(CATALOG)
+    doc['final_parameter_yaml']=str(official.CONFIG)
+    doc['final_parameter_yaml_sha256']=full.sha(official.CONFIG)
     doc['locked_result_resolver_sha256']=full.sha(Path(__file__).with_name('locked_dml_results.py'))
     write_json(require_report_output(REPORT/'audit_summary.json'),doc)
     print(json.dumps({k:doc[k] for k in ('full_settings','latest_DMLDS_complete_settings','latest_matched_AT_complete_settings','latest_missing_AT','workbook')},ensure_ascii=False))
+
+
+def main():
+    REPORT.mkdir(parents=True,exist_ok=True)
+    with (REPORT/'.export.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX);export()
 
 
 if __name__=='__main__':main()

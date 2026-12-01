@@ -52,6 +52,9 @@ def update_catalog(cfg,root,jobs,selection):
     _,report=roots(cfg)
     write_json(require_report_output(report/'parameter_provenance.json'),dict(parameter_file=str(CATALOG.relative_to(ROOT)),
         parameter_sha256=sha(CATALOG),selection_hash=selection,sources=sources))
+    from experiments.bidir.final_dml_config import CONFIG,publish,prepare
+    if CONFIG.exists():
+        publish();prepare()
 
 
 def main():

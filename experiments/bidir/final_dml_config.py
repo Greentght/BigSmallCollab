@@ -1,0 +1,182 @@
+"""One parameter-only publication for final DML-DS and AT training and reporting."""
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+
+import yaml
+
+from experiments.bidir.nine_tuning_protocol import ROOT,digest,sha,write_json
+from experiments.bidir import dml_parameter_catalog as registry
+from experiments.bidir.locked_dml_results import locked_sources,matched_at_version
+from experiments.storage import REPORTS_ROOT,require_report_output,require_external_output
+
+CONFIG=ROOT/'configs/experiments/fewshot_dml_ds_final.yaml'
+REPORT=REPORTS_ROOT/'dml_ds_final_yaml_fewshot_100_v1'
+OUTPUT=Path('/data1/llx/BigSmallcollab/results/bidir/dml_ds_final_yaml_fewshot_100_v1')
+SUBJECTS={'BNCI2014004':9,'BNCI2014001':9,'BNCI2014001-4':9,'BNCI2015001':12,'AlexMI':8}
+METHODS=('dml_ds','dml_ds_at')
+KERNELS={'pair','mirepnet','dcm_one','dcm_all','native','attention_all','native_at'}
+
+
+def fingerprint():
+    from experiments.bidir.budget100 import runtime_fingerprint
+    from experiments.bidir.nine_tuning_protocol import fingerprint as native
+    _,files=runtime_fingerprint();files.update(native()[1])
+    for path in [Path(__file__),ROOT/'experiments/bidir/final_dml_reproduce.py',ROOT/'collab/attention_transfer_all.py']:
+        files[str(path.relative_to(ROOT))]=sha(path)
+    return digest(files),files
+
+
+def kernel_for(path):
+    d=json.loads(Path(path).read_text());i=d['identity']
+    if 'job' in d:return 'native'
+    if i.get('kind')=='dml_ds':return 'mirepnet'
+    files=i.get('code_sha256',{})
+    if 'experiments/bidir/run_dcm_fewshot_all.py' in files:return 'dcm_all'
+    if 'experiments/bidir/run_dcm_fewshot.py' in files:return 'dcm_one'
+    if 'experiments/bidir/run_dml_ds_fewshot_pairs.py' in files:return 'pair'
+    raise ValueError('Unrecognized numerical training implementation')
+
+
+def validate(document):
+    def walk(value):
+        if isinstance(value,dict):
+            for key,child in value.items():
+                if any(word in str(key).lower() for word in registry.BANNED):raise ValueError('Scores are forbidden in the final parameter YAML')
+                walk(child)
+        elif isinstance(value,list):
+            for child in value:walk(child)
+    walk(document)
+    if list(document)!=list(SUBJECTS):raise ValueError('Expected all five datasets')
+    for dataset,pairs in document.items():
+        if len(pairs)!=9:raise ValueError('Expected all nine teacher/student pairs')
+        for pair,methods in pairs.items():
+            if set(methods)!=set(METHODS):raise ValueError('Both final methods must be explicit')
+            for method,p in methods.items():
+                if (p['dataset']!=dataset or p['model_name']!=pair or p['method']!=method or
+                    p['epochs']!=100 or p['seeds']!=[666,667,668] or p['task_mode']!='Fewshot' or
+                    p['train_percentage']!=.3 or p['test_percentage']!=.7 or p['cpu_threads']!=1 or p['dataloader_workers']!=0):
+                    raise ValueError('Final few-shot protocol differs')
+                if p['training_implementation'] not in KERNELS:raise ValueError('Unknown numerical implementation')
+                if any(key in p for key in ('parameter_profile','parameter_origin','parameter_status')):
+                    raise ValueError('Search history belongs in provenance, not the final recipe')
+                for role in ('teacher','student'):
+                    t=p[role]
+                    if t['epochs']!=100 or t['batch_size']!=p['batch_size'] or t['lr']<=0 or t['weight_decay']<0:
+                        raise ValueError('Invalid optimizer or training budget')
+                if not p['use_lr_scheduler'] or p['lr_scheduler']!='epoch_cosine' or p['clip_grad_norm']!=1:
+                    raise ValueError('Unsupported scheduler or clipping policy')
+                if method=='dml_ds_at' and (p['at_weight'],p['at_warmup_epochs'],p['at_ramp_epochs'])!=(1.,5,5):
+                    raise ValueError('Unexpected fixed AT recipe')
+            a,b=methods['dml_ds'],methods['dml_ds_at']
+            for key in ('teacher','student','batch_size','alpha_teacher','alpha_student',
+                        'lambda_teacher_from_student','lambda_student_from_teacher','temperature'):
+                if a[key]!=b[key]:raise ValueError('AT must use the same final DML-DS training recipe')
+
+
+def load(path=CONFIG):
+    result=yaml.safe_load(Path(path).read_text());validate(result);return result
+
+
+def build():
+    selected=locked_sources(SUBJECTS,[666,667,668]);document={d:{} for d in SUBJECTS}
+    for (pair,dataset),recipe in selected.items():
+        p=copy.deepcopy(recipe['parameters'])
+        for key in ('parameter_profile','parameter_origin','parameter_status','search_config','current_parameters'):p.pop(key,None)
+        p.update(method='dml_ds',training_implementation=kernel_for(next(iter(recipe['sources'].values()))['path']),
+                 source_data=f"/data1/llx/{'BNCI2014001' if dataset=='BNCI2014001-4' else dataset}/wide_fre_band/",
+                 final_epoch_selection='fixed_terminal_epoch',gradient_probe_epochs=[1,10,50,100])
+        at=copy.deepcopy(p);at.update(method='dml_ds_at',training_implementation='native_at' if p['training_implementation']=='native' else 'attention_all',
+            at_weight=1.,at_warmup_epochs=5,at_ramp_epochs=5,at_reduction='sum_three_levels',at_targets='detached_peer')
+        document[dataset][p['model_name']]={'dml_ds':p,'dml_ds_at':at}
+    validate(document)
+    return document,selected
+
+
+def publish():
+    document,selected=build()
+    text='# Final parameter-only recipes. Train and report from this file; history stays in results/.\n'+yaml.safe_dump(document,sort_keys=False,allow_unicode=True)
+    temp=CONFIG.with_name('.final_dml_parameters.tmp.yaml');temp.write_text(text);temp.replace(CONFIG)
+    provenance={dataset:{label:{m:digest(p) for m,p in methods.items()} for label,methods in pairs.items()} for dataset,pairs in document.items()}
+    write_json(require_report_output(REPORT/'parameter_publication.json'),dict(config=str(CONFIG),config_sha256=sha(CONFIG),entries=provenance,
+        source_registry_sha256=sha(registry.CATALOG),contains_scores=False))
+    return document,selected
+
+
+def verify_published():
+    actual=load();expected,_=build()
+    if actual!=expected:raise ValueError('Final YAML differs from the registered completed recipes; publish after an approved selection')
+    return actual
+
+
+def runtime(p,pair,subject,seed):
+    """All numerical optimizer/loss/batch values come from the selected final YAML entry."""
+    big,small=pair.split('_');teacher=p['teacher'];student=p['student']
+    bt=dict(optimizer=teacher['optimizer_type'],lr=teacher['lr'],weight_decay=teacher['weight_decay'],batch_size=p['batch_size'])
+    st=dict(optimizer=student['optimizer_type'],lr=student['lr'],weight_decay=student['weight_decay'])
+    cfg=dict(experiment_id='dml_ds_final_yaml_fewshot_100_v1',epochs=p['epochs'],seeds=p['seeds'],
+        calibration_fraction=p['train_percentage'],test_fraction=p['test_percentage'],inner_validation_fraction=.2,inner_seed_offset=81013,
+        teacher_training={big:bt},student_training={small:st},gradient_probe_epochs=p['gradient_probe_epochs'],checkpoint_interval=5,
+        at_weight=p.get('at_weight',0),warmup_epochs=p.get('at_warmup_epochs',0),ramp_epochs=p.get('at_ramp_epochs',5),
+        mirepnet_input='8_30_calibration_EA',
+        datasets=SUBJECTS,alpha=p['alpha_student'],temperature=p['temperature'],**{'lambda':p['lambda_student_from_teacher']})
+    spec=dict(experiment=cfg['experiment_id'],pair=pair,dataset=p['dataset'],subject=subject,seed=seed,epochs=p['epochs'],phase='final',
+        profile='final_yaml',alpha_big=p['alpha_teacher'],alpha=p['alpha_student'],weight_big=p['lambda_teacher_from_student'],
+        weight=p['lambda_student_from_teacher'],temperature=p['temperature'],batch_size=p['batch_size'],
+        student_lr=student['lr'],student_weight_decay=student['weight_decay'],student_wd_scale=1.,
+        teacher_lr=teacher['lr'],teacher_weight_decay=teacher['weight_decay'],at_weight=p.get('at_weight',0),
+        canonical_parameter_sha256=digest(p),method=p['method'])
+    return cfg,spec
+
+
+def prepare(publish_parameters=False):
+    from experiments.bidir import at_all_protocol as full,tuned_at_protocol as tuned
+    parameters,selected=publish() if publish_parameters else (verify_published(),locked_sources(SUBJECTS,[666,667,668]))
+    _,report=full.roots(full.settings());base_jobs=json.loads((report/'manifest.json').read_text())['jobs']
+    tr,tp=tuned.roots(tuned.settings());tjobs=json.loads((tp/'manifest.json').read_text())['jobs']
+    tlookup={(s['pair'],s['dataset'],s['subject'],s['seed']):s for s in tjobs}
+    weights=json.loads((full.roots(full.settings())[0]/'frozen.json').read_text())['weights'];jobs=[];runtime_hash,files=fingerprint()
+    for old in base_jobs:
+        pair,dataset=old['pair'],old['dataset'];recipe=selected[pair,dataset];ref=recipe['sources'][old['subject'],old['seed']]
+        baseline=json.loads(Path(ref['path']).read_text());i=baseline['identity'];big,small=pair.split('_')
+        label=registry.NAMES[big]+'-'+registry.NAMES[small]
+        tjob=tlookup.get((pair,dataset,old['subject'],old['seed']))
+        at_kind=matched_at_version(ref['path'],ref['sha256'],old,tjob);at_reference=None
+        if at_kind=='fixed':
+            if not full.complete(old):raise ValueError('Fixed AT reference incomplete')
+            at_reference=str(full.result_path(old))
+        elif at_kind=='tuned':
+            if not tuned.complete(tr,tjob):raise ValueError('Tuned AT reference incomplete')
+            at_reference=str(tuned.result_path(tr,tjob))
+        paths=[s for s in i.get('code_sha256',{}) if s.startswith('configs/experiments/') and 'loso/' not in s]
+        for method in METHODS:
+            p=parameters[dataset][label][method];cfg,spec=runtime(p,pair,old['subject'],old['seed'])
+            spec['baseline']=dict(evaluation=ref['path'],evaluation_sha256=ref['sha256'],predictions_sha256=sha(Path(ref['path']).with_name('predictions.npz')))
+            spec['runtime_sha256']=runtime_hash;spec['id']=digest(spec)
+            context=dict(baseline=spec['baseline'],reference_evaluation=ref['path'] if method=='dml_ds' else at_reference,
+                legacy_AT_job=old,source_config=paths[0] if len(paths)==1 else None,
+                source_identity=dict(source_manifest_sha256=i['source_manifest_sha256'],
+                    train_uid_sha256=i.get('outer_calibration_uid_sha256',i['train_uid_sha256']),
+                    test_uid_sha256=i.get('outer_test_uid_sha256',i.get('test_uid_sha256',i.get('evaluation_uid_sha256')))))
+            jobs.append(dict(id=spec['id'],pair=pair,dataset=dataset,subject=old['subject'],seed=old['seed'],
+                spec=spec,parameters=p,runtime_config=cfg,context=context,
+                output=str(OUTPUT/method/spec['id'])))
+    root=require_external_output(OUTPUT);root.mkdir(parents=True,exist_ok=True)
+    manifest=dict(config=str(CONFIG),config_sha256=sha(CONFIG),runtime_sha256=runtime_hash,code_sha256=files,
+                  jobs=jobs,weights=weights,epochs=100,seeds=[666,667,668])
+    write_json(require_report_output(REPORT/'reproduction_manifest.json'),manifest)
+    for job in jobs:
+        out=require_external_output(job['output']);out.mkdir(parents=True,exist_ok=True);write_json(out/'job.json',job)
+    return manifest
+
+
+def completion(job):
+    out=Path(job['output']);marker=out/'canonical_completion.json'
+    if not marker.exists():return False
+    d=json.loads(marker.read_text())
+    if d!=dict(job_id=job['spec']['id'],parameter_sha256=job['spec']['canonical_parameter_sha256'],
+        evaluation_sha256=sha(out/'evaluation.json'),predictions_sha256=sha(out/'predictions.npz')):
+        raise ValueError('Final YAML completion identity differs')
+    return True
