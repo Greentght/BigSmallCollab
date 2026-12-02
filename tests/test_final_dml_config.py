@@ -72,3 +72,19 @@ def test_legacy_interop_request_is_idempotent_and_restores_the_original_api():
         assert api.calls==0
         with pytest.raises(ValueError,match='one inter-op'):api.set_num_interop_threads(2)
     assert api.set_num_interop_threads==original
+
+
+def test_completed_canonical_results_can_recover_a_lost_manifest_reference(tmp_path,monkeypatch):
+    import json
+    monkeypatch.setattr(final,'OUTPUT',tmp_path)
+    monkeypatch.setattr(final,'completion',lambda _:True)
+    for name in ('b','a'):
+        out=tmp_path/'dml_ds_at'/name;out.mkdir(parents=True)
+        (out/'canonical_completion.json').write_text('{}')
+        job=dict(pair='cbramod_ifnet',dataset='BNCI2014001',subject=0,seed=666,
+            spec=dict(method='dml_ds_at'),parameters=dict(setting=1),context=dict(baseline=dict(evaluation_sha256='base')))
+        (out/'job.json').write_text(json.dumps(job))
+    refs=final.canonical_references()
+    key=('cbramod_ifnet','BNCI2014001',0,666,'dml_ds_at',final.digest(dict(setting=1)),'base')
+    assert refs[key]==str(tmp_path/'dml_ds_at/a/evaluation.json')
+    assert len(refs)==1

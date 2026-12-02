@@ -170,6 +170,20 @@ def retained_reference(prior,parameters,baseline_sha):
     return str(path)
 
 
+def canonical_references():
+    """Recover completed identities even when an older controller lost a manifest link."""
+    result={}
+    for method in METHODS:
+        for marker in sorted((OUTPUT/method).glob('*/canonical_completion.json')):
+            job=json.loads(marker.with_name('job.json').read_text())
+            if job['spec']['method']!=method or not completion(job):raise ValueError('Invalid canonical reference')
+            key=(job['pair'],job['dataset'],job['subject'],job['seed'],method,
+                 digest(job['parameters']),job['context']['baseline']['evaluation_sha256'])
+            # Fixed ID order is independent of test accuracy.
+            result.setdefault(key,str(marker.with_name('evaluation.json')))
+    return result
+
+
 def prepare(publish_parameters=False):
     from experiments.bidir import at_all_protocol as full,tuned_at_protocol as tuned
     parameters,selected=publish() if publish_parameters else (verify_published(),locked_sources(SUBJECTS,[666,667,668]))
@@ -180,6 +194,7 @@ def prepare(publish_parameters=False):
     previous_path=REPORT/'reproduction_manifest.json'
     previous=json.loads(previous_path.read_text())['jobs'] if previous_path.exists() else []
     previous={(j['pair'],j['dataset'],j['subject'],j['seed'],j['spec']['method']):j for j in previous}
+    canonical=canonical_references()
     for old in base_jobs:
         pair,dataset=old['pair'],old['dataset'];recipe=selected[pair,dataset];ref=recipe['sources'][old['subject'],old['seed']]
         baseline=json.loads(Path(ref['path']).read_text());i=baseline['identity'];big,small=pair.split('_')
@@ -198,6 +213,8 @@ def prepare(publish_parameters=False):
             p=parameters[dataset][label][method];cfg,spec=runtime(p,pair,old['subject'],old['seed'])
             prior=previous.get((pair,dataset,old['subject'],old['seed'],method))
             retained=retained_reference(prior,p,ref['sha256'])
+            if retained is None:
+                retained=canonical.get((pair,dataset,old['subject'],old['seed'],method,digest(p),ref['sha256']))
             spec['baseline']=dict(evaluation=ref['path'],evaluation_sha256=ref['sha256'],predictions_sha256=sha(Path(ref['path']).with_name('predictions.npz')))
             spec['runtime_sha256']=runtime_hash;spec['id']=digest(spec)
             context=dict(baseline=spec['baseline'],reference_evaluation=retained or (ref['path'] if method=='dml_ds' else at_reference),

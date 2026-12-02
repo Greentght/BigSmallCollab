@@ -171,9 +171,9 @@ def locked_rows(manifest,tmanifest):
             reference=recipe['at_sources'][job['subject'],job['seed']]
             at=checked(reference['path'],reference['sha256'])
         new_at=fresh.get((*key,job['subject'],job['seed'],'dml_ds_at'))
-        if new_at and official.completion(new_at):
-            if new_at['context']['baseline']['evaluation_sha256']!=ref['sha256']:raise ValueError('Completed AT uses a different final DML recipe')
-            at=source(str(Path(new_at['output'])/'evaluation.json'))
+        if new_at:
+            retained=official.retained_reference(new_at,new_at['parameters'],ref['sha256'])
+            if retained:at=source(retained)
         if at:same_trials(base,at)
         counts[key]['dml_ds_completed']+=1;counts[key]['matched_AT_completed']+=int(at is not None)
         for role,model in zip(('big','small'),job['pair'].split('_')):
