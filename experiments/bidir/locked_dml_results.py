@@ -76,4 +76,6 @@ def locked_sources(subjects,seeds):
         if set(cohort)!=required:raise ValueError('Missing locked final subjects or seeds')
         result[pair,dataset]=dict(parameters=p,origin=origin,profile=p['parameter_profile'],sources=cohort)
     if len(result)!=45:raise ValueError('Expected all 45 registered recipes')
+    from experiments.bidir.repair_eight_publish import accepted
+    result.update(accepted())
     return result

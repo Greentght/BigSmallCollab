@@ -41,7 +41,7 @@ def frozen_for(job,weights):
 def numerical_config(job):
     p=job['parameters'];cfg=copy.deepcopy(job['runtime_config']);spec=copy.deepcopy(job['spec'])
     big,small=spec['pair'].split('_');kind=p['training_implementation']
-    if kind in ('native','native_at'):return cfg,spec
+    if kind in ('native','native_at','repair_native','repair_legacy'):return cfg,spec
     if p['alpha_teacher']!=p['alpha_student'] or p['lambda_teacher_from_student']!=p['lambda_student_from_teacher']:
         raise ValueError('This archived numerical kernel supports symmetric coefficients only')
     if kind in ('pair','attention_all'):
@@ -63,7 +63,14 @@ def train(job,gpu,out,weights,smoke=False):
     p=job['parameters'];cfg,spec=numerical_config(job);kind=p['training_implementation']
     frozen=frozen_for(job,weights);args=SimpleNamespace(dataset=spec['dataset'],pair=spec['pair'],subject=spec['subject'],seed=spec['seed'],
         gpu=gpu,smoke=smoke,cpu=False,stop_after=None,condition='dml_ds',kind='dml_ds',student=spec['pair'].split('_')[1],zero_at=False)
-    if kind in ('native','native_at'):
+    if kind in ('repair_native','repair_legacy'):
+        from experiments.bidir.run_repair_eight import runtime,run
+        s=dict(spec,parameters=p,phase='search' if smoke else 'final')
+        key=f"{spec['pair']}:{spec['dataset']}:{spec['subject']}:{spec['seed']}"
+        f=dict(weights=weights,references={key:dict(source_identity=job['context']['source_identity'],
+            baseline=job['context']['baseline'],legacy_AT_job=job['context']['legacy_AT_job'])})
+        c,s=runtime(s,f);run(s,c,f,gpu,out,smoke)
+    elif kind in ('native','native_at'):
         if smoke:spec['phase']='search';spec['id']=digest({k:v for k,v in spec.items() if k!='id'})
         module=importlib.import_module('experiments.bidir.'+('run_nine_tuning' if kind=='native' else 'run_tuned_at'))
         module.run(spec,cfg,frozen,gpu,out,smoke)

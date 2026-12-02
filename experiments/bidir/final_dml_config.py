@@ -17,14 +17,16 @@ REPORT=REPORTS_ROOT/'dml_ds_final_yaml_fewshot_100_v1'
 OUTPUT=Path('/data1/llx/BigSmallcollab/results/bidir/dml_ds_final_yaml_fewshot_100_v1')
 SUBJECTS={'BNCI2014004':9,'BNCI2014001':9,'BNCI2014001-4':9,'BNCI2015001':12,'AlexMI':8}
 METHODS=('dml_ds','dml_ds_at')
-KERNELS={'pair','mirepnet','dcm_one','dcm_all','native','attention_all','native_at'}
+KERNELS={'pair','mirepnet','dcm_one','dcm_all','native','attention_all','native_at','repair_native','repair_legacy'}
 
 
 def fingerprint():
     from experiments.bidir.budget100 import runtime_fingerprint
     from experiments.bidir.nine_tuning_protocol import fingerprint as native
     _,files=runtime_fingerprint();files.update(native()[1])
-    for path in [Path(__file__),ROOT/'experiments/bidir/final_dml_reproduce.py',ROOT/'collab/attention_transfer_all.py']:
+    for path in [Path(__file__),ROOT/'experiments/bidir/final_dml_reproduce.py',ROOT/'collab/attention_transfer_all.py',
+                 ROOT/'experiments/bidir/run_repair_eight.py',ROOT/'experiments/bidir/repair_eight_losses.py',
+                 ROOT/'experiments/bidir/repair_eight_protocol.py']:
         files[str(path.relative_to(ROOT))]=sha(path)
     return digest(files),files
 
@@ -68,12 +70,22 @@ def validate(document):
                         raise ValueError('Invalid optimizer or training budget')
                 if not p['use_lr_scheduler'] or p['lr_scheduler']!='epoch_cosine' or p['clip_grad_norm']!=1:
                     raise ValueError('Unsupported scheduler or clipping policy')
-                if method=='dml_ds_at' and (p['at_weight'],p['at_warmup_epochs'],p['at_ramp_epochs'])!=(1.,5,5):
+                repair=p['training_implementation'].startswith('repair_')
+                if repair:
+                    if (len(p['student_aux_weights'])!=2 or min(p['student_aux_weights'])<=0 or
+                        p['student_head_lr_multiplier']<=0 or p['kl_warmup_epochs']<0 or p['kl_ramp_epochs']<1):
+                        raise ValueError('Invalid repaired DS or KL schedule')
+                    if method=='dml_ds_at' and (min(p['at_weight_teacher_from_student'],p['at_weight_student_from_teacher'])<=0 or
+                        len(p['at_layer_weights'])!=3 or min(p['at_layer_weights'])<0 or sum(p['at_layer_weights'])!=3 or
+                        p['at_warmup_epochs']<0 or p['at_ramp_epochs']<1):raise ValueError('Invalid repaired AT settings')
+                if method=='dml_ds_at' and not repair and (p['at_weight'],p['at_warmup_epochs'],p['at_ramp_epochs'])!=(1.,5,5):
                     raise ValueError('Unexpected fixed AT recipe')
             a,b=methods['dml_ds'],methods['dml_ds_at']
             for key in ('teacher','student','batch_size','alpha_teacher','alpha_student',
                         'lambda_teacher_from_student','lambda_student_from_teacher','temperature'):
                 if a[key]!=b[key]:raise ValueError('AT must use the same final DML-DS training recipe')
+            for key,default in [('student_aux_weights',[1,1]),('student_head_lr_multiplier',1.),('kl_warmup_epochs',0),('kl_ramp_epochs',1)]:
+                if a.get(key,default)!=b.get(key,default):raise ValueError('AT must match the final repaired DS/KL recipe')
 
 
 def load(path=CONFIG):
@@ -85,11 +97,14 @@ def build():
     for (pair,dataset),recipe in selected.items():
         p=copy.deepcopy(recipe['parameters'])
         for key in ('parameter_profile','parameter_origin','parameter_status','search_config','current_parameters'):p.pop(key,None)
-        p.update(method='dml_ds',training_implementation=kernel_for(next(iter(recipe['sources'].values()))['path']),
+        kind=p.get('training_implementation','')
+        if not kind.startswith('repair_'):kind=kernel_for(next(iter(recipe['sources'].values()))['path'])
+        p.update(method='dml_ds',training_implementation=kind,
                  source_data=f"/data1/llx/{'BNCI2014001' if dataset=='BNCI2014001-4' else dataset}/wide_fre_band/",
                  final_epoch_selection='fixed_terminal_epoch',gradient_probe_epochs=[1,10,50,100])
         at=copy.deepcopy(p);at.update(method='dml_ds_at',training_implementation='native_at' if p['training_implementation']=='native' else 'attention_all',
             at_weight=1.,at_warmup_epochs=5,at_ramp_epochs=5,at_reduction='sum_three_levels',at_targets='detached_peer')
+        if 'at_parameters' in recipe:at=copy.deepcopy(recipe['at_parameters'])
         document[dataset][p['model_name']]={'dml_ds':p,'dml_ds_at':at}
     validate(document)
     return document,selected
@@ -128,7 +143,31 @@ def runtime(p,pair,subject,seed):
         student_lr=student['lr'],student_weight_decay=student['weight_decay'],student_wd_scale=1.,
         teacher_lr=teacher['lr'],teacher_weight_decay=teacher['weight_decay'],at_weight=p.get('at_weight',0),
         canonical_parameter_sha256=digest(p),method=p['method'])
+    if p['training_implementation'].startswith('repair_'):
+        extra={k:p[k] for k in ('student_aux_weights','student_head_lr_multiplier','kl_warmup_epochs','kl_ramp_epochs')}
+        if p['method']=='dml_ds_at':
+            extra.update({k:p[k] for k in ('at_weight_teacher_from_student','at_weight_student_from_teacher','at_layer_weights')})
+        cfg.update(extra);spec.update(extra)
+        cfg['at_weight']=spec['at_weight']=1. if p['method']=='dml_ds_at' else 0.
     return cfg,spec
+
+
+def retained_reference(prior,parameters,baseline_sha):
+    """Carry verified references across successive manifest/code refreshes."""
+    if not prior or prior['parameters']!=parameters or prior['context']['baseline']['evaluation_sha256']!=baseline_sha:
+        return None
+    if completion(prior):return str(Path(prior['output'])/'evaluation.json')
+    context=prior['context'];value=context.get('reference_evaluation')
+    if not value:return None
+    path=Path(value);marker=path.with_name('canonical_completion.json')
+    expected=context.get('reference_evaluation_sha256');pred=context.get('reference_predictions_sha256')
+    if marker.exists():
+        saved=json.loads(marker.read_text())
+        if saved['parameter_sha256']!=digest(parameters):raise ValueError('Retained parameter reference changed')
+        expected=saved['evaluation_sha256'];pred=saved['predictions_sha256']
+    if expected is None or pred is None:return None
+    if sha(path)!=expected or sha(path.with_name('predictions.npz'))!=pred:raise ValueError('Retained prediction reference changed')
+    return str(path)
 
 
 def prepare(publish_parameters=False):
@@ -138,6 +177,9 @@ def prepare(publish_parameters=False):
     tr,tp=tuned.roots(tuned.settings());tjobs=json.loads((tp/'manifest.json').read_text())['jobs']
     tlookup={(s['pair'],s['dataset'],s['subject'],s['seed']):s for s in tjobs}
     weights=json.loads((full.roots(full.settings())[0]/'frozen.json').read_text())['weights'];jobs=[];runtime_hash,files=fingerprint()
+    previous_path=REPORT/'reproduction_manifest.json'
+    previous=json.loads(previous_path.read_text())['jobs'] if previous_path.exists() else []
+    previous={(j['pair'],j['dataset'],j['subject'],j['seed'],j['spec']['method']):j for j in previous}
     for old in base_jobs:
         pair,dataset=old['pair'],old['dataset'];recipe=selected[pair,dataset];ref=recipe['sources'][old['subject'],old['seed']]
         baseline=json.loads(Path(ref['path']).read_text());i=baseline['identity'];big,small=pair.split('_')
@@ -150,16 +192,22 @@ def prepare(publish_parameters=False):
         elif at_kind=='tuned':
             if not tuned.complete(tr,tjob):raise ValueError('Tuned AT reference incomplete')
             at_reference=str(tuned.result_path(tr,tjob))
+        if 'at_sources' in recipe:at_reference=recipe['at_sources'][old['subject'],old['seed']]['path']
         paths=[s for s in i.get('code_sha256',{}) if s.startswith('configs/experiments/') and 'loso/' not in s]
         for method in METHODS:
             p=parameters[dataset][label][method];cfg,spec=runtime(p,pair,old['subject'],old['seed'])
+            prior=previous.get((pair,dataset,old['subject'],old['seed'],method))
+            retained=retained_reference(prior,p,ref['sha256'])
             spec['baseline']=dict(evaluation=ref['path'],evaluation_sha256=ref['sha256'],predictions_sha256=sha(Path(ref['path']).with_name('predictions.npz')))
             spec['runtime_sha256']=runtime_hash;spec['id']=digest(spec)
-            context=dict(baseline=spec['baseline'],reference_evaluation=ref['path'] if method=='dml_ds' else at_reference,
+            context=dict(baseline=spec['baseline'],reference_evaluation=retained or (ref['path'] if method=='dml_ds' else at_reference),
                 legacy_AT_job=old,source_config=paths[0] if len(paths)==1 else None,
                 source_identity=dict(source_manifest_sha256=i['source_manifest_sha256'],
                     train_uid_sha256=i.get('outer_calibration_uid_sha256',i['train_uid_sha256']),
                     test_uid_sha256=i.get('outer_test_uid_sha256',i.get('test_uid_sha256',i.get('evaluation_uid_sha256')))))
+            reference_path=context['reference_evaluation']
+            context['reference_evaluation_sha256']=sha(reference_path) if reference_path else None
+            context['reference_predictions_sha256']=sha(Path(reference_path).with_name('predictions.npz')) if reference_path else None
             jobs.append(dict(id=spec['id'],pair=pair,dataset=dataset,subject=old['subject'],seed=old['seed'],
                 spec=spec,parameters=p,runtime_config=cfg,context=context,
                 output=str(OUTPUT/method/spec['id'])))
