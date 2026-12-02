@@ -1,0 +1,48 @@
+experiment_id: dml_ds_loso_0014_pairs_v1
+dataset: BNCI2014001-4
+protocol: transductive_loso
+selected_session: 0train
+folds: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+seeds: [666, 667, 668]
+conditions: [none, dml_ds]
+# MIRepNet–EEGNet already completed in dml_ds_at_loso_0014_v1.
+pairs:
+  - mirepnet_ifnet
+  - mirepnet_adfcnn
+  - cbramod_ifnet
+  - cbramod_eegnet
+  - cbramod_adfcnn
+  - neurogpt_ifnet
+  - neurogpt_eegnet
+  - neurogpt_adfcnn
+# Fixed joint budget, identical across conditions within each pair.
+# NeuroGPT also uses this budget, not its separate 10,000-step baseline.
+epochs: 100
+batch_size: 8
+temperature: 2.0
+alpha: 0.5
+lambda: 0.25
+gradient_clip_norm: 1.0
+checkpoint_interval: 5
+expected_trials_per_subject: 288
+teacher_training:
+  mirepnet: {optimizer: adam, lr: 0.0001, weight_decay: 0.00001}
+  cbramod: {optimizer: adamw, lr: 0.001, weight_decay: 0.1}
+  neurogpt: {optimizer: adamw, lr: 0.0001, weight_decay: 0.1}
+student_training:
+  ifnet: {optimizer: adamw, lr: 0.001, weight_decay: 0.01}
+  eegnet: {optimizer: adamw, lr: 0.001, weight_decay: 0.0001}
+  adfcnn: {optimizer: adamw, lr: 0.001, weight_decay: 0.0001}
+evaluation: fixed_final_epoch_once_original_classifiers
+cpu_threads: 1
+num_workers: 0
+artifact_root: /data/llx/BigSmallcollab/results/bidir/dml_ds_loso_0014_pairs_v1
+report_root: results/dml_ds_loso_0014_pairs_v1
+scheduling:
+  policy: memory_first
+  min_free_gpu_mb: 8192
+  workers: 2
+  poll_seconds: 15
+report:
+  bootstrap_draws: 10000
+  bootstrap_seed: 0
