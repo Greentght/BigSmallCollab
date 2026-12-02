@@ -167,6 +167,9 @@ def locked_rows(manifest,tmanifest):
         elif version=='tuned':
             if not tuned.complete(tuned_root,tjob):raise ValueError('Matched tuned AT is incomplete')
             at=source(str(tuned.result_path(tuned_root,tjob)));tuned.check_baseline(at['identity'],tjob,False)
+        if 'at_sources' in recipe:
+            reference=recipe['at_sources'][job['subject'],job['seed']]
+            at=checked(reference['path'],reference['sha256'])
         new_at=fresh.get((*key,job['subject'],job['seed'],'dml_ds_at'))
         if new_at and official.completion(new_at):
             if new_at['context']['baseline']['evaluation_sha256']!=ref['sha256']:raise ValueError('Completed AT uses a different final DML recipe')
@@ -214,7 +217,8 @@ def queue_state():
     for name,label in [('fewshot_dml_ds_tuning_100ep_v1','额外A/B学生调参及对照重训'),
                        ('dml_ds_teacher_direction_fewshot_100_v1','五组教师优化器及方向权重搜索'),
                        ('dml_ds_tuned_at_five_fewshot_100_v1','五组调优配方AT'),
-                       ('dml_ds_final_yaml_fewshot_100_v1','正式YAML同配方AT补齐')]:
+                       ('dml_ds_final_yaml_fewshot_100_v1','正式YAML同配方AT补齐'),
+                       ('dml_ds_repair_eight_fewshot_100_v1','八项DML-DS与AT修复搜索（无新增CE或DS-only）')]:
         root=REPORTS_ROOT/name;path=root/('status.json' if name.startswith('fewshot_') else 'controller.json')
         if not path.exists():continue
         d=json.loads(path.read_text());entry=dict(experiment=name,label=label,status=d)

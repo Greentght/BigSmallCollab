@@ -55,6 +55,25 @@ python -B -m experiments.bidir.report_dml_at_inventory
 两种指标也保留在原始记录、CSV/JSON 和历史溯源工作簿中。
 CE 是此前固定协议下的真实历史参考，不因调方法参数而覆盖初始基线。
 
+## 八项未提升结果的后续搜索
+
+`configs/experiments/fewshot_dml_ds_repair_eight_v1.yaml` 只登记搜索候选，
+不替代上面的正式参数。仅训练 DML-DS 和 DML-DS+AT，不新增 CE、DS-only。
+四项 DML-DS 和四项 AT 各比较五套配置，内部验证任务各 525 项，
+再做最多 237 项同配方最终重训，总预算上限 1287 项。均为 100 轮、
+666/667/668 三种子；校准集内固定验证，按学生验证 Accuracy 选参，BA 同报。
+
+使用 `python -u -B -m experiments.bidir.queue_repair_eight`，在 tmux
+会话 `dml_ds_repair_eight_v1` 运行。每进程一个 CPU 线程，loader worker=0，
+本队列最多 4 个 worker，并使用现有共享 GPU 利用率与进程数调度策略。
+预检验证默认候选与原数值实现的模型权重和预测一致、两侧梯度隔离、
+加权辅助头、KL/AT 调度、独立辅助头学习率及 native/legacy 断点恢复。
+
+候选、完整预测来源和阶段状态保存在
+`results/dml_ds_repair_eight_fewshot_100_v1/`；训练产物在外部同名目录。
+完整内部验证选参和同配方最终训练完成后，自动登记已接受来源、更新正式
+YAML 和主表。发布同时核验所有被试/种子及源预测哈希，不从测试分数取最大值。
+
 ## 数值复现范围
 
 同一 YAML 必须配合同一份宽带数据、官方预训练权重、通道映射、模型代码、
