@@ -258,7 +258,7 @@ def export():
         ('当前覆盖',f'DML-DS完整45/45组；同配方AT完整{45-len(missing_AT)}/45组。缺少AT的组合见“主表参数与AT覆盖”。'),
         ('AT配方匹配','DML-DS更新后，仅展示同一锁定配方的AT；缺少同配方AT时留空，旧配方AT只放历史页。'),
         ('协议','被试内few-shot：30%校准训练、70%测试；100 epoch；种子666/667/668。'),
-        ('汇报指标','正式工作簿统一汇报 Accuracy (%)；不再单列 BA 比较页。Balanced Accuracy 保留在原始记录和历史溯源文件中。'),
+        ('汇报指标','同时保留 Accuracy (%) 与 Balanced Accuracy (%)，分别标明指标；教师和学生均提供两种指标的比较页。'),
         ('汇总','每种子内受试者等权平均，再三个种子等权；以正确样本计数的精确分数汇总后转百分比，避免浮点误差把持平误判为提高。'),
         ('着色规则','学生结果仅突出高于学生自身none的提升（黄色）；教师结果仅突出高于教师自身none的提升（绿色）。原有高于二者none的红色保留；持平或下降不填比较色。'),
         ('教师none参考','MIRepNet用已有独立教师CE；CBraMod/NeuroGPT统一固定使用IFNet配对none中的教师输出，绝不按成绩选参考。'),
@@ -351,7 +351,7 @@ def export():
         temp=path.with_name(f'.{path.stem}.{os.getpid()}.xlsx');shutil.copyfile(source,temp);temp.replace(path)
     save_book(require_report_output(REPORT/'100epoch_DMLDS_AT_历史记录与溯源.xlsx'))
     for name in list(wb.sheetnames):
-        if name.startswith(('历史_','调优')) or name.endswith('_BA'):del wb[name]
+        if name.startswith(('历史_','调优')):del wb[name]
     for name,records in [('全部组合汇总',latest),('全部被试种子与来源',current_rows)]:
         ws=wb[name];ws.delete_rows(2,ws.max_row)
         for r in records:ws.append(list(r.values()))
@@ -359,8 +359,6 @@ def export():
             for cell in cells:
                 cell.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True)
                 if isinstance(cell.value,float):cell.number_format='0.00'
-        for column in range(ws.max_column,0,-1):
-            if 'balanced_accuracy' in str(ws.cell(1,column).value):ws.delete_cols(column)
     output=require_report_output(REPORT/'100epoch_DMLDS_AT_正式参数结果.xlsx');save_book(output)
     copy_book(output,require_report_output(REPORT/'100epoch_DMLDS_AT_最新锁定参数_主表.xlsx'))
     # Keep the previously delivered link current as well.
@@ -381,7 +379,7 @@ def export():
     doc['parameter_catalog_sha256']=full.sha(CATALOG)
     doc['final_parameter_yaml']=str(official.CONFIG)
     doc['final_parameter_yaml_sha256']=full.sha(official.CONFIG)
-    doc['workbook_metric']='Accuracy (%)'
+    doc['workbook_metrics']=['Accuracy (%)','Balanced Accuracy (%)']
     doc['locked_result_resolver_sha256']=full.sha(Path(__file__).with_name('locked_dml_results.py'))
     write_json(require_report_output(REPORT/'audit_summary.json'),doc)
     print(json.dumps({k:doc[k] for k in ('full_settings','latest_DMLDS_complete_settings','latest_matched_AT_complete_settings','latest_missing_AT','workbook')},ensure_ascii=False))
