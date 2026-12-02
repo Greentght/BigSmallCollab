@@ -50,6 +50,9 @@ python -B -m experiments.bidir.report_dml_at_inventory
 
 正式表格为 `results/dml_ds_at_100epoch_all45_audit_v1/100epoch_DMLDS_AT_正式参数结果.xlsx`。
 主文件只呈现一套正式配方；历史与搜索结果另存溯源文件。
+正式工作簿统一使用 Accuracy (%)，教师和学生各保留一套比较页；
+不再单列 Balanced Accuracy (BA) 工作表。BA 保留在原始记录、CSV/JSON
+及历史溯源工作簿中，不把两种指标互相替代。
 CE 是此前固定协议下的真实历史参考，不因调方法参数而覆盖初始基线。
 
 ## 数值复现范围
