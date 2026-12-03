@@ -1,0 +1,30 @@
+experiment_id: dml_ds_alignment_pilot_fewshot_100_v1
+epochs: 100
+seeds: [666, 667, 668]
+subjects: [0, 1]
+inner_folds: 3
+inner_seed_offset: 81013
+calibration_fraction: 0.3
+test_fraction: 0.7
+methods: [legacy_at, projected_dp, position_relation, position_attention]
+dimension: 32
+max_positions: 8
+middle_layer_only: true
+directional_weight: 0.1
+warmup_epochs: 5
+ramp_epochs: 5
+relation_temperature: 0.5
+workers: 2
+shared_workers_limit: 10
+cpu_threads: 1
+dataloader_workers: 0
+checkpoint_interval: 5
+output_root: /data1/llx/BigSmallcollab/results/bidir/dml_ds_alignment_pilot_fewshot_100_v1
+report_root: results/dml_ds_alignment_pilot_fewshot_100_v1
+cases:
+  - {pair: cbramod_ifnet, dataset: BNCI2014001}
+  - {pair: mirepnet_adfcnn, dataset: BNCI2014004}
+  - {pair: neurogpt_ifnet, dataset: BNCI2014004}
+reference: completed_matching_cv3_D0
+new_ce_or_ds_only_jobs: 0
+evaluation_scope: calibration_oof_validation_only
