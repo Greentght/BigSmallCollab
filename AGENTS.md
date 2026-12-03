@@ -55,6 +55,31 @@
   artifact directories or symlinks to them. The report directory above is the
   explicit exception. Keep source code, configs and documentation in Git.
 
+## Fixed method parameters and shared protocol (2026-12-03)
+
+- Each method owns one fixed parameter entry for each dataset/model or
+  teacher-student pair. CE, DML-DS, DML-DS+AT and CAM-CE reference their own
+  entries; a method must not silently inherit another method's active recipe.
+  Method-specific distillation, auxiliary-head and attention parameters belong
+  in that method's entry. YAML stores parameters only; scores, searches, run
+  identities and source evidence belong in `results/`.
+- New method comparisons share fixed initialization, independent model RNG
+  streams, preprocessing and splits. Use
+  `configs/protocols/fewshot_fixed.yaml` and `experiments.bidir.fixed_fewshot`.
+  Adding an auxiliary head or changing the peer model must not change the
+  original model's initialization or dropout stream. Isolate head initialization
+  and preserve CPU and current-device CUDA generators.
+- CAM-CE uses `configs/methods/cam_ce.yaml`, indexed by dataset and model pair.
+  Its optimizer values may start from CE but are stored independently. Its
+  training and reporting entry points are `experiments.bidir.queue_cam_ce` and
+  `experiments.bidir.report_cam_ce`. See `docs/cam_ce_fixed_parameters.md`.
+- Reuse existing CE records only with verified matching parameters and protocol.
+  Keep historical numerical implementations and their results traceable; a
+  historical RNG/preprocessing recipe is not a matched new-protocol reference.
+  Do not relabel historical results, change baseline sources by score, or rerun
+  CE merely because a different method has its own parameters. The existing
+  legacy DML reproduction recipe remains the identity of its historical runs.
+
 ## Git publishing
 
 - After completing a project change, commit it and push it to `origin/master`.

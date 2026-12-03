@@ -1,0 +1,8 @@
+# Scheduling only; training identities and hyperparameters remain frozen separately.
+policy: utilization_then_process_count
+utilization_threshold_percent: 100
+saturated_process_limit: 3
+min_free_gpu_mb: 8192
+shared_workers_limit: 10
+cpu_threads_per_worker: 1
+num_workers: 0
