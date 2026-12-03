@@ -74,10 +74,13 @@ def build(jobs):
 
 
 def prepare(jobs):
-    if CONFIG.exists()!=REGISTRY.exists():raise ValueError('CE config/source registry must be retained together')
+    if REGISTRY.exists() and not CONFIG.exists():raise ValueError('Fixed CE parameter file is missing')
     if not REGISTRY.exists():
         entries,records=build(jobs)
-        CONFIG.write_text('# Fixed CE parameters only. Source evidence and scores stay in results/.\n'+yaml.safe_dump(entries,sort_keys=False,allow_unicode=True))
+        if CONFIG.exists():
+            if load_parameters()!=entries:raise ValueError('Retained CE does not match the fixed CE YAML')
+        else:
+            CONFIG.write_text('# Fixed CE parameters only. Source evidence and scores stay in results/.\n'+yaml.safe_dump(entries,sort_keys=False,allow_unicode=True))
         write_json(require_report_output(REGISTRY),dict(parameter_sha256=digest(entries),records=records))
     registry.cache_clear()
     return registry()

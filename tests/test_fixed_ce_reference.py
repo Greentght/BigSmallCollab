@@ -25,3 +25,20 @@ def test_parameter_edits_do_not_relabel_retained_ce(tmp_path,monkeypatch):
     config.write_text(yaml.safe_dump(params));fixed.registry.cache_clear()
     with pytest.raises(ValueError,match='cannot be relabeled'):fixed.registry()
     fixed.registry.cache_clear()
+
+
+def test_registry_can_be_rebuilt_only_from_matching_retained_ce(tmp_path,monkeypatch):
+    params={'BNCI2014004':{'EEGNet':dict(method='ce',batch_size=8,lr=.001)}}
+    config=tmp_path/'params.yaml';original=yaml.safe_dump(params);config.write_text(original)
+    registry=tmp_path/'sources.json'
+    monkeypatch.setattr(fixed,'CONFIG',config);monkeypatch.setattr(fixed,'REGISTRY',registry)
+    monkeypatch.setattr(fixed,'require_report_output',lambda p:p)
+    monkeypatch.setattr(fixed,'build',lambda _: (params,[]))
+    fixed.registry.cache_clear()
+    assert fixed.prepare([])=={}
+    assert config.read_text()==original
+    registry.unlink();fixed.registry.cache_clear()
+    monkeypatch.setattr(fixed,'build',lambda _: ({'different_parameters':True},[]))
+    with pytest.raises(ValueError,match='does not match'):fixed.prepare([])
+    assert config.read_text()==original and not registry.exists()
+    fixed.registry.cache_clear()
