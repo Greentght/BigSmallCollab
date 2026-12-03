@@ -1,0 +1,207 @@
+# Fixed CAM-CE training parameters. Each dataset/pair owns one complete entry.
+BNCI2014001:
+  CBraMod-IFNet:
+    epochs: 100
+    final_epoch_selection: fixed_terminal_epoch
+    main_ce_weight: 1.0
+    teacher:
+      model_name: CBraMod
+      optimizer_type: adamw
+      lr: 0.0003
+      weight_decay: 0.1
+      batch_size: 16
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    student:
+      model_name: IFNet
+      optimizer_type: adamw
+      lr: 0.001
+      weight_decay: 0.01
+      batch_size: 8
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    cam:
+      teacher_ce_weight: 1.0
+      student_ce_weight: 1.0
+      head_lr_multiplier: 1.0
+      head: pointwise_conv1d_then_global_time_mean
+      feature_level: native_terminal
+      warmup_epochs: 0
+BNCI2014004:
+  NeuroGPT-IFNet:
+    epochs: 100
+    final_epoch_selection: fixed_terminal_epoch
+    main_ce_weight: 1.0
+    teacher:
+      model_name: NeuroGPT
+      optimizer_type: adamw
+      lr: 0.0001
+      weight_decay: 0.1
+      batch_size: 32
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    student:
+      model_name: IFNet
+      optimizer_type: adamw
+      lr: 0.001
+      weight_decay: 0.01
+      batch_size: 8
+      optimizer_eps: 1.0e-08
+      optimizer_betas: &id001
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    cam:
+      teacher_ce_weight: 1.0
+      student_ce_weight: 1.0
+      head_lr_multiplier: 1.0
+      head: pointwise_conv1d_then_global_time_mean
+      feature_level: native_terminal
+      warmup_epochs: 0
+  MIRepNet-IFNet:
+    epochs: 100
+    final_epoch_selection: fixed_terminal_epoch
+    main_ce_weight: 1.0
+    teacher:
+      model_name: MIRepNet
+      optimizer_type: adam
+      lr: 0.001
+      weight_decay: 1.0e-06
+      batch_size: 8
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    student:
+      model_name: IFNet
+      optimizer_type: adamw
+      lr: 0.001
+      weight_decay: 0.01
+      batch_size: 8
+      optimizer_eps: 1.0e-08
+      optimizer_betas: *id001
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    cam:
+      teacher_ce_weight: 1.0
+      student_ce_weight: 1.0
+      head_lr_multiplier: 1.0
+      head: pointwise_conv1d_then_global_time_mean
+      feature_level: native_terminal
+      warmup_epochs: 0
+  CBraMod-EEGNet:
+    epochs: 100
+    final_epoch_selection: fixed_terminal_epoch
+    main_ce_weight: 1.0
+    teacher:
+      model_name: CBraMod
+      optimizer_type: adamw
+      lr: 0.0003
+      weight_decay: 0.1
+      batch_size: 16
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    student:
+      model_name: EEGNet
+      optimizer_type: adamw
+      lr: 0.001
+      weight_decay: 0.0001
+      batch_size: 8
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    cam:
+      teacher_ce_weight: 1.0
+      student_ce_weight: 1.0
+      head_lr_multiplier: 1.0
+      head: pointwise_conv1d_then_global_time_mean
+      feature_level: native_terminal
+      warmup_epochs: 0
+AlexMI:
+  NeuroGPT-IFNet:
+    epochs: 100
+    final_epoch_selection: fixed_terminal_epoch
+    main_ce_weight: 1.0
+    teacher:
+      model_name: NeuroGPT
+      optimizer_type: adamw
+      lr: 0.0001
+      weight_decay: 0.1
+      batch_size: 32
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    student:
+      model_name: IFNet
+      optimizer_type: adamw
+      lr: 0.001
+      weight_decay: 0.01
+      batch_size: 8
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      lr_scheduler: epoch_cosine
+      scheduler_update: epoch_end
+      warmup_epochs: 0
+      label_smoothing: 0.0
+    cam:
+      teacher_ce_weight: 1.0
+      student_ce_weight: 1.0
+      head_lr_multiplier: 1.0
+      head: pointwise_conv1d_then_global_time_mean
+      feature_level: native_terminal
+      warmup_epochs: 0
