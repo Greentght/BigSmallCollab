@@ -78,4 +78,6 @@ def locked_sources(subjects,seeds):
     if len(result)!=45:raise ValueError('Expected all 45 registered recipes')
     from experiments.bidir.repair_eight_publish import accepted
     result.update(accepted())
+    from experiments.bidir.repair_cv_publish import accepted as cv_accepted
+    result.update(cv_accepted())
     return result

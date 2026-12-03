@@ -1,0 +1,56 @@
+experiment_id: dml_ds_repair_cv3_fewshot_100_v1
+epochs: 100
+seeds: [666, 667, 668]
+calibration_fraction: 0.3
+test_fraction: 0.7
+inner_validation_fraction: 0.3333333333333333
+inner_folds: 3
+inner_seed_offset: 81013
+selection_metric: student_oof_validation_accuracy
+tie_break: student_oof_cross_entropy_then_candidate_order
+workers: 4
+shared_workers_limit: 10
+cpu_threads: 1
+dataloader_workers: 0
+checkpoint_interval: 5
+output_root: /data1/llx/BigSmallcollab/results/bidir/dml_ds_repair_cv3_fewshot_100_v1
+report_root: results/dml_ds_repair_cv3_fewshot_100_v1
+methods: [dml_ds, dml_ds_at]
+new_ce_or_ds_only_jobs: 0
+cases:
+  - pair: cbramod_ifnet
+    dataset: BNCI2014001
+    subjects: 9
+    stages: [D, B]
+    D4: {student_head_lr_multiplier: 0.3}
+  - pair: mirepnet_adfcnn
+    dataset: BNCI2014004
+    subjects: 9
+    stages: [D]
+    D4: {lambda_student_from_teacher: 0.2}
+  - pair: neurogpt_ifnet
+    dataset: BNCI2014004
+    subjects: 9
+    stages: [D, B]
+    D4: {alpha_student: 0.025}
+  - pair: neurogpt_ifnet
+    dataset: AlexMI
+    subjects: 8
+    stages: [D, B]
+    D4: {student_weight_decay: 0.01}
+  - pair: cbramod_ifnet
+    dataset: BNCI2014004
+    subjects: 9
+    stages: [B]
+D:
+  D0: {}
+  D1: {student_aux_weights: [1, 4]}
+  D2: {student_aux_weights: [4, 1]}
+  D3: {kl_warmup_epochs: 20, kl_ramp_epochs: 10}
+  D4: {case_specific: true}
+B:
+  B0: {}
+  B1: {at_weight_teacher_from_student: 0.1, at_weight_student_from_teacher: 0.1}
+  B2: {at_weight_teacher_from_student: 0.1, at_weight_student_from_teacher: 1.0}
+  B3: {at_warmup_epochs: 20, at_ramp_epochs: 10}
+  B4: {at_layer_weights: [0, 1, 2]}
