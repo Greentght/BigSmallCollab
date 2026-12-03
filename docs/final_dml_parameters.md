@@ -58,10 +58,22 @@ python -B -m experiments.bidir.report_dml_at_inventory
 教师、学生分别提供两种指标的比较页，明确标明指标名称。
 两种指标也保留在原始记录、CSV/JSON 和历史溯源工作簿中。
 同一模型、同一数据集的 CE 在所有教师页复用同一份来源，不随配对重跑。
-三个学生及 MIRepNet 使用已有独立 CE；CBraMod、NeuroGPT 保留 IFNet 配对的
-固定历史教师参考，不将它们称作独立 CE。来源与校验信息放在
+用户于 2026-12-03 明确选择固定历史学生 CE：IFNet 使用 CBraMod 页，
+EEGNet、ADFCNN 使用 NeuroGPT 页；每个模型整组复用五个数据集，
+所有教师页共用该学生的同一份 CE。对应 batch 为 16、32、32，均为
+100 轮、AdamW、学习率 0.001，weight decay 分别为 0.01、0.0001、0.0001。
+EEGNet 的 15001 few-shot 模型默认 weight decay 同时修正为 0.0001。
+这批历史结果中的 EEGNet AlexMI 实际为 100 轮；模型默认的 50 轮仍是另一个
+配方，不能以其标签复用该分数。历史配对初始化与全局 Dropout 流保留在 CE
+参数中，不改称独立模型随机数协议，也不因此重跑或改写 DML/AT。
+MIRepNet 继续使用已有独立 CE；CBraMod、NeuroGPT 保留 IFNet 配对的
+固定历史教师参考。来源与校验信息放在
 `results/fixed_ce_reference_v1/source_registry.json`，分数不写入 CE YAML。
 原配对 CE 留在溯源表的 `original_pair_none_*` 列，不改标签冒充固定 CE。
+显式接受用户选择的完整历史配方可运行
+`python -B -m experiments.bidir.fixed_ce_reference --accept-user-selected`，
+随后运行正式汇总入口更新工作簿。该操作先核验所有参数与预测来源，归档上一版
+CE YAML 和来源索引，再更新固定引用；普通汇总不会自动改变来源。
 
 ## 八项未提升结果的后续搜索
 

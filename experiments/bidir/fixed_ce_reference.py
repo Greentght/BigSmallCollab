@@ -13,6 +13,26 @@ REPORT=REPORTS_ROOT/'fixed_ce_reference_v1'
 REGISTRY=REPORT/'source_registry.json'
 NAMES={'cbramod':'CBraMod','mirepnet':'MIRepNet','neurogpt':'NeuroGPT','ifnet':'IFNet','eegnet':'EEGNet','adfcnn':'ADFCNN'}
 OFFSETS={'mirepnet':0,'ifnet':1009,'eegnet':2017,'adfcnn':3019}
+# Explicit user choice on 2026-12-03, applied to whole five-dataset cohorts.
+# This selects a historical recipe, including its numerical RNG implementation.
+STUDENT_PAIRS={'ifnet':'cbramod_ifnet','eegnet':'neurogpt_eegnet','adfcnn':'neurogpt_adfcnn'}
+
+
+def paired_training(identity,model):
+    big,small=identity['pair'].split('_')
+    role='big' if model==big else 'small'
+    if role+'_training' in identity:return identity[role+'_training']
+    # The first DCM runners retained the hashed experiment YAML instead of
+    # copying optimizer values into each result. Verify it before reading.
+    paths=[p for p in identity['code_sha256'] if p.startswith('configs/experiments/')]
+    if len(paths)!=1:raise ValueError('Historical CE optimizer evidence is ambiguous')
+    path=ROOT/paths[0]
+    if sha(path)!=identity['code_sha256'][paths[0]]:
+        raise ValueError('Historical CE optimizer config changed')
+    pair=yaml.safe_load(path.read_text())['pairs'][identity['pair']]
+    if pair['epochs']!=identity['epochs'] or pair['batch_size']!=identity['batch_size']:
+        raise ValueError('Historical CE budget differs from its retained configuration')
+    return dict(optimizer='adamw',lr=pair[role+'_lr'],weight_decay=pair[role+'_weight_decay'])
 
 
 def parameters(doc,model):
@@ -28,7 +48,7 @@ def parameters(doc,model):
                  model_dropout_seed_offset=40001,shuffle_seed_offset=100003)
     else:
         big,small=i['pair'].split('_')
-        training=i['big_training'] if model==big else i['small_training']
+        training=paired_training(i,model)
         rng=dict(implementation='legacy_pair_global_stream_v1',initialization_order=[NAMES[big],NAMES[small]],
                  model_seed_offset=0,dropout_stream='shared_global_teacher_then_student',shuffle_seed_offset=100003)
     return dict(dataset=i['dataset'],model_name=NAMES[model],method='ce',epochs=i['epochs'],
@@ -41,13 +61,14 @@ def parameters(doc,model):
 
 
 def build(jobs):
-    """Choose by source identity, never by score: independent students/MI; IFNet anchor for other teachers."""
+    """Use the user-selected student cohorts; keep existing teacher references."""
     chosen={}
     for job in jobs:
         big,small=job['pair'].split('_')
         targets=[]
-        if big=='mirepnet':targets += [(small,'small'),('mirepnet','big')]
-        elif small=='ifnet':targets += [(big,'big')]
+        if job['pair']==STUDENT_PAIRS[small]:targets.append((small,'small'))
+        if big=='mirepnet':targets.append(('mirepnet','big'))
+        elif small=='ifnet':targets.append((big,'big'))
         for model,role in targets:
             key=job['dataset'],model,job['subject'],job['seed']
             ref=dict(path=job['ce_'+role],evaluation_sha256=job['ce_'+role+'_sha256'])
@@ -60,8 +81,8 @@ def build(jobs):
         doc=json.loads(path.read_text());i=doc['identity']
         if i['dataset']!=dataset or i['subject']!=subject or i['seed']!=seed or i.get('smoke') or i['epochs']!=100:
             raise ValueError('Invalid CE subject/seed/budget')
-        if model in ('ifnet','eegnet','adfcnn') and (i.get('kind'),i.get('student'))!=('student',model):
-            raise ValueError('Student reference must be independently trained CE')
+        if model in STUDENT_PAIRS and (i.get('pair')!=STUDENT_PAIRS[model] or i.get('condition')!='none'):
+            raise ValueError('Student reference differs from the user-selected historical CE cohort')
         params=parameters(doc,model)
         prior=entries.setdefault(dataset,{}).setdefault(NAMES[model],params)
         if prior!=params:raise ValueError('CE parameter recipe differs across subjects/seeds')
@@ -71,6 +92,34 @@ def build(jobs):
     expected={(ds,m,s,z) for ds,n in SUBJECTS.items() for m in NAMES for s in range(n) for z in (666,667,668)}
     if set(chosen)!=expected:raise ValueError('Fixed CE requires all six models and complete five-dataset cohorts')
     return entries,records
+
+
+def accept_user_selected(jobs):
+    """Explicit migration; parameter edits alone never relabel old predictions."""
+    import shutil
+    entries,records=build(jobs)
+    if CONFIG.exists() and REGISTRY.exists():
+        previous=json.loads(REGISTRY.read_text())
+        if digest(load_parameters())!=previous['parameter_sha256']:
+            raise ValueError('Existing CE parameters must match their sources before migration')
+        if load_parameters()==entries and previous['records']==records:
+            registry.cache_clear();return registry()
+        archive=REPORT/('history_before_user_selection_20261203_'+previous['parameter_sha256'][:12])
+        archive.mkdir(parents=True,exist_ok=True)
+        for path in (CONFIG,REGISTRY):
+            target=archive/path.name
+            if target.exists() and target.read_bytes()!=path.read_bytes():
+                raise ValueError('CE history archive would overwrite a different version')
+            if not target.exists():shutil.copy2(path,target)
+    CONFIG.write_text('# Fixed CE parameters only. Source evidence and scores stay in results/.\n'+
+                      yaml.safe_dump(entries,sort_keys=False,allow_unicode=True))
+    write_json(require_report_output(REGISTRY),dict(parameter_sha256=digest(entries),records=records))
+    write_json(require_report_output(REPORT/'user_selection_20261203.json'),dict(
+        student_pairs=STUDENT_PAIRS,parameter_sha256=digest(entries),
+        selection='User explicitly selected whole historical CE cohorts; no per-cell score selection',
+        numerical_protocol='Historical pair-global RNG is retained, not relabeled as isolated model RNG',
+        training_started=False,student_records=sum(r['model'] in STUDENT_PAIRS for r in records)))
+    registry.cache_clear();return registry()
 
 
 def prepare(jobs):
@@ -114,3 +163,18 @@ def reference(job,model):
     if sha(path)!=r['evaluation_sha256'] or sha(path.with_name('predictions.npz'))!=r['predictions_sha256']:
         raise ValueError('Fixed CE evaluation/predictions changed')
     return r
+
+
+def main():
+    import argparse
+    from experiments.bidir import at_all_protocol as full
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--accept-user-selected',action='store_true',required=True)
+    parser.parse_args()
+    _,report=full.roots(full.settings())
+    jobs=json.loads((report/'manifest.json').read_text())['jobs']
+    accept_user_selected(jobs)
+    print(json.dumps(dict(parameter_yaml=str(CONFIG),registry=str(REGISTRY),student_pairs=STUDENT_PAIRS)))
+
+
+if __name__=='__main__':main()
