@@ -1,0 +1,1026 @@
+# Fixed CE parameters only. Source evidence and scores stay in results/.
+AlexMI:
+  ADFCNN:
+    dataset: AlexMI
+    model_name: ADFCNN
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 3019
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  CBraMod:
+    dataset: AlexMI
+    model_name: CBraMod
+    method: ce
+    epochs: 100
+    batch_size: 16
+    optimizer_type: adamw
+    lr: 0.0003
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - CBraMod
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
+  EEGNet:
+    dataset: AlexMI
+    model_name: EEGNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 2017
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  IFNet:
+    dataset: AlexMI
+    model_name: IFNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.01
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 1009
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  MIRepNet:
+    dataset: AlexMI
+    model_name: MIRepNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adam
+    lr: 0.001
+    weight_decay: 1.0e-06
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: broadband_250Hz_8_30Hz_order4_filtfilt_calibration_EA_pad45
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 0
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  NeuroGPT:
+    dataset: AlexMI
+    model_name: NeuroGPT
+    method: ce
+    epochs: 100
+    batch_size: 32
+    optimizer_type: adamw
+    lr: 0.0001
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - NeuroGPT
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
+BNCI2014001:
+  ADFCNN:
+    dataset: BNCI2014001
+    model_name: ADFCNN
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 3019
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  CBraMod:
+    dataset: BNCI2014001
+    model_name: CBraMod
+    method: ce
+    epochs: 100
+    batch_size: 16
+    optimizer_type: adamw
+    lr: 0.0003
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - CBraMod
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
+  EEGNet:
+    dataset: BNCI2014001
+    model_name: EEGNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 2017
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  IFNet:
+    dataset: BNCI2014001
+    model_name: IFNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.01
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 1009
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  MIRepNet:
+    dataset: BNCI2014001
+    model_name: MIRepNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adam
+    lr: 0.001
+    weight_decay: 1.0e-06
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: broadband_250Hz_8_30Hz_order4_filtfilt_calibration_EA_pad45
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 0
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  NeuroGPT:
+    dataset: BNCI2014001
+    model_name: NeuroGPT
+    method: ce
+    epochs: 100
+    batch_size: 32
+    optimizer_type: adamw
+    lr: 0.0001
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - NeuroGPT
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
+BNCI2014001-4:
+  ADFCNN:
+    dataset: BNCI2014001-4
+    model_name: ADFCNN
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 3019
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  CBraMod:
+    dataset: BNCI2014001-4
+    model_name: CBraMod
+    method: ce
+    epochs: 100
+    batch_size: 16
+    optimizer_type: adamw
+    lr: 0.0003
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - CBraMod
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
+  EEGNet:
+    dataset: BNCI2014001-4
+    model_name: EEGNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 2017
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  IFNet:
+    dataset: BNCI2014001-4
+    model_name: IFNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.01
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 1009
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  MIRepNet:
+    dataset: BNCI2014001-4
+    model_name: MIRepNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adam
+    lr: 0.001
+    weight_decay: 1.0e-06
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: broadband_250Hz_8_30Hz_order4_filtfilt_calibration_EA_pad45
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 0
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  NeuroGPT:
+    dataset: BNCI2014001-4
+    model_name: NeuroGPT
+    method: ce
+    epochs: 100
+    batch_size: 32
+    optimizer_type: adamw
+    lr: 0.0001
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - NeuroGPT
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
+BNCI2014004:
+  ADFCNN:
+    dataset: BNCI2014004
+    model_name: ADFCNN
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 3019
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  CBraMod:
+    dataset: BNCI2014004
+    model_name: CBraMod
+    method: ce
+    epochs: 100
+    batch_size: 16
+    optimizer_type: adamw
+    lr: 0.0003
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - CBraMod
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
+  EEGNet:
+    dataset: BNCI2014004
+    model_name: EEGNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 2017
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  IFNet:
+    dataset: BNCI2014004
+    model_name: IFNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.01
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 1009
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  MIRepNet:
+    dataset: BNCI2014004
+    model_name: MIRepNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adam
+    lr: 0.001
+    weight_decay: 1.0e-06
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: broadband_250Hz_8_30Hz_order4_filtfilt_calibration_EA_pad45
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 0
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  NeuroGPT:
+    dataset: BNCI2014004
+    model_name: NeuroGPT
+    method: ce
+    epochs: 100
+    batch_size: 32
+    optimizer_type: adamw
+    lr: 0.0001
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - NeuroGPT
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
+BNCI2015001:
+  ADFCNN:
+    dataset: BNCI2015001
+    model_name: ADFCNN
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 3019
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  CBraMod:
+    dataset: BNCI2015001
+    model_name: CBraMod
+    method: ce
+    epochs: 100
+    batch_size: 16
+    optimizer_type: adamw
+    lr: 0.0003
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - CBraMod
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
+  EEGNet:
+    dataset: BNCI2015001
+    model_name: EEGNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 2017
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  IFNet:
+    dataset: BNCI2015001
+    model_name: IFNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.01
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 1009
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  MIRepNet:
+    dataset: BNCI2015001
+    model_name: MIRepNet
+    method: ce
+    epochs: 100
+    batch_size: 8
+    optimizer_type: adam
+    lr: 0.001
+    weight_decay: 1.0e-06
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: broadband_250Hz_8_30Hz_order4_filtfilt_calibration_EA_pad45
+    randomness:
+      implementation: model_isolated_streams_v1
+      model_seed_offset: 0
+      model_dropout_seed_offset: 40001
+      shuffle_seed_offset: 100003
+  NeuroGPT:
+    dataset: BNCI2015001
+    model_name: NeuroGPT
+    method: ce
+    epochs: 100
+    batch_size: 32
+    optimizer_type: adamw
+    lr: 0.0001
+    weight_decay: 0.1
+    optimizer_eps: 1.0e-08
+    optimizer_betas:
+    - 0.9
+    - 0.999
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+    seeds:
+    - 666
+    - 667
+    - 668
+    task_mode: Fewshot
+    train_percentage: 0.3
+    test_percentage: 0.7
+    cpu_threads: 1
+    dataloader_workers: 0
+    input_preprocessing: verified_broadband_canonical_4s_250Hz
+    randomness:
+      implementation: legacy_pair_global_stream_v1
+      initialization_order:
+      - NeuroGPT
+      - IFNet
+      model_seed_offset: 0
+      dropout_stream: shared_global_teacher_then_student
+      shuffle_seed_offset: 100003
