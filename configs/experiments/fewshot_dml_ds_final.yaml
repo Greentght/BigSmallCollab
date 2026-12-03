@@ -77,12 +77,12 @@ BNCI2014004:
       - 1
       - 1
       - 1
-      at_ramp_epochs: 10
+      at_ramp_epochs: 5
       at_reduction: weighted_sum_three_levels
       at_targets: detached_peer
-      at_warmup_epochs: 20
-      at_weight_student_from_teacher: 1.0
-      at_weight_teacher_from_student: 1.0
+      at_warmup_epochs: 5
+      at_weight_student_from_teacher: 0.1
+      at_weight_teacher_from_student: 0.1
       auxiliary_ce_reduction: mean
       batch_size: 16
       clip_grad_norm: 1.0
@@ -753,8 +753,8 @@ BNCI2014004:
       - 50
       - 100
       independent_model_and_head_rng: true
-      kl_ramp_epochs: 1
-      kl_warmup_epochs: 0
+      kl_ramp_epochs: 10
+      kl_warmup_epochs: 20
       lambda_student_from_teacher: 0.4
       lambda_teacher_from_student: 0.1
       lr_scheduler: epoch_cosine
@@ -845,8 +845,8 @@ BNCI2014004:
       - 50
       - 100
       independent_model_and_head_rng: true
-      kl_ramp_epochs: 1
-      kl_warmup_epochs: 0
+      kl_ramp_epochs: 10
+      kl_warmup_epochs: 20
       lambda_student_from_teacher: 0.4
       lambda_teacher_from_student: 0.1
       lr_scheduler: epoch_cosine
@@ -964,7 +964,7 @@ BNCI2014004:
         use_filter_bank: true
         weight_decay: 0.01
       student_aux_weights:
-      - 1
+      - 4
       - 1
       student_head_lr_multiplier: 1.0
       student_model_name: IFNet
@@ -1057,7 +1057,7 @@ BNCI2014004:
         use_filter_bank: true
         weight_decay: 0.01
       student_aux_weights:
-      - 1
+      - 4
       - 1
       student_head_lr_multiplier: 1.0
       student_model_name: IFNet
@@ -1400,7 +1400,7 @@ BNCI2014001:
       student_aux_weights:
       - 1
       - 1
-      student_head_lr_multiplier: 1.0
+      student_head_lr_multiplier: 0.3
       student_model_name: IFNet
       task_mode: Fewshot
       teacher:
@@ -1436,15 +1436,15 @@ BNCI2014001:
       alpha_student: 0.5
       alpha_teacher: 0.5
       at_layer_weights:
+      - 0
       - 1
-      - 1
-      - 1
+      - 2
       at_ramp_epochs: 5
       at_reduction: weighted_sum_three_levels
       at_targets: detached_peer
       at_warmup_epochs: 5
-      at_weight_student_from_teacher: 0.1
-      at_weight_teacher_from_student: 0.1
+      at_weight_student_from_teacher: 1.0
+      at_weight_teacher_from_student: 1.0
       auxiliary_ce_reduction: mean
       batch_size: 8
       clip_grad_norm: 1.0
@@ -1499,7 +1499,7 @@ BNCI2014001:
       student_aux_weights:
       - 1
       - 1
-      student_head_lr_multiplier: 1.0
+      student_head_lr_multiplier: 0.3
       student_model_name: IFNet
       task_mode: Fewshot
       teacher:
@@ -6138,7 +6138,7 @@ AlexMI:
         use_filter_bank: true
         weight_decay: 0.1
       student_aux_weights:
-      - 1
+      - 4
       - 1
       student_head_lr_multiplier: 1.0
       student_model_name: IFNet
@@ -6170,13 +6170,13 @@ AlexMI:
       alpha_student: 0.5
       alpha_teacher: 0.5
       at_layer_weights:
+      - 0
       - 1
-      - 1
-      - 1
-      at_ramp_epochs: 10
+      - 2
+      at_ramp_epochs: 5
       at_reduction: weighted_sum_three_levels
       at_targets: detached_peer
-      at_warmup_epochs: 20
+      at_warmup_epochs: 5
       at_weight_student_from_teacher: 1.0
       at_weight_teacher_from_student: 1.0
       auxiliary_ce_reduction: mean
@@ -6231,7 +6231,7 @@ AlexMI:
         use_filter_bank: true
         weight_decay: 0.1
       student_aux_weights:
-      - 1
+      - 4
       - 1
       student_head_lr_multiplier: 1.0
       student_model_name: IFNet
