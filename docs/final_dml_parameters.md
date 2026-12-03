@@ -1,9 +1,12 @@
 # DML-DS 和 DML-DS+AT 的统一正式参数
 
-正式参数文件只有 `configs/experiments/fewshot_dml_ds_final.yaml`。
+CE 参数文件为 `configs/experiments/fewshot_ce_fixed.yaml`；DML 方法参数文件为
+`configs/experiments/fewshot_dml_ds_final.yaml`。
 按数据集、教师–学生配对、方法组织，45 个组合分别明确登记 `dml_ds` 和
 `dml_ds_at`，共 90 个条目。正式 YAML 不存分数，也不使用“基础参数”或
-“调参参数”标签；已完成并接受的验证集选参结果替换对应条目。
+“调参参数”标签。固定单位是方法 × 数据集 × 模型或师生配对。
+CE、DML-DS、DML-DS+AT 各自引用自己的参数，不强制不同方法的优化器数值相同。
+搜索完成不会自动覆盖已有正式条目；变更建议保存在 `results/`，须经用户明确接受。
 旧配置和搜索轮次只用于历史来源校验，不是复现入口。
 
 训练、汇总都读取该文件，按单个方法条目计算参数 SHA-256。
@@ -19,7 +22,8 @@ python -B -m experiments.bidir.final_dml_reproduce --publish
 python -B -m experiments.bidir.final_dml_reproduce --prepare
 ```
 
-`--publish` 仅从已完成、已锁定的选择更新正式参数；不从测试成绩挑最大值。
+`--publish` 允许首次或幂等发布；已有参数不同时保存建议并拒绝自动替换。
+当前参数与已核验来源绑定在 `results/dml_ds_final_yaml_fewshot_100_v1/fixed_method_recipes.json`。
 `--prepare` 校验正式 YAML 后生成 2538 项被试×种子×方法复现计划，不启动训练。
 计划和来源证据在 `results/dml_ds_final_yaml_fewshot_100_v1/`；
 模型、临时恢复状态和单项训练输出在
@@ -53,7 +57,11 @@ python -B -m experiments.bidir.report_dml_at_inventory
 正式工作簿同时保留 Accuracy (%) 和 Balanced Accuracy (%)，
 教师、学生分别提供两种指标的比较页，明确标明指标名称。
 两种指标也保留在原始记录、CSV/JSON 和历史溯源工作簿中。
-CE 是此前固定协议下的真实历史参考，不因调方法参数而覆盖初始基线。
+同一模型、同一数据集的 CE 在所有教师页复用同一份来源，不随配对重跑。
+三个学生及 MIRepNet 使用已有独立 CE；CBraMod、NeuroGPT 保留 IFNet 配对的
+固定历史教师参考，不将它们称作独立 CE。来源与校验信息放在
+`results/fixed_ce_reference_v1/source_registry.json`，分数不写入 CE YAML。
+原配对 CE 留在溯源表的 `original_pair_none_*` 列，不改标签冒充固定 CE。
 
 ## 八项未提升结果的后续搜索
 
@@ -71,8 +79,8 @@ CE 是此前固定协议下的真实历史参考，不因调方法参数而覆�
 
 候选、完整预测来源和阶段状态保存在
 `results/dml_ds_repair_eight_fewshot_100_v1/`；训练产物在外部同名目录。
-完整内部验证选参和同配方最终训练完成后，自动登记已接受来源、更新正式
-YAML 和主表。发布同时核验所有被试/种子及源预测哈希，不从测试分数取最大值。
+完成选参和最终训练后可登记搜索来源，但不能自动更新正式 YAML。
+发布核验所有被试/种子及源预测哈希，不从测试分数取最大值。
 
 ## 数值复现范围
 

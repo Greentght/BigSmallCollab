@@ -15,6 +15,7 @@ from experiments.storage import REPORTS_ROOT,require_report_output,require_exter
 CONFIG=ROOT/'configs/experiments/fewshot_dml_ds_final.yaml'
 REPORT=REPORTS_ROOT/'dml_ds_final_yaml_fewshot_100_v1'
 OUTPUT=Path('/data1/llx/BigSmallcollab/results/bidir/dml_ds_final_yaml_fewshot_100_v1')
+FROZEN_RECIPES=REPORT/'fixed_method_recipes.json'
 SUBJECTS={'BNCI2014004':9,'BNCI2014001':9,'BNCI2014001-4':9,'BNCI2015001':12,'AlexMI':8}
 METHODS=('dml_ds','dml_ds_at')
 KERNELS={'pair','mirepnet','dcm_one','dcm_all','native','attention_all','native_at','repair_native','repair_legacy'}
@@ -80,12 +81,8 @@ def validate(document):
                         p['at_warmup_epochs']<0 or p['at_ramp_epochs']<1):raise ValueError('Invalid repaired AT settings')
                 if method=='dml_ds_at' and not repair and (p['at_weight'],p['at_warmup_epochs'],p['at_ramp_epochs'])!=(1.,5,5):
                     raise ValueError('Unexpected fixed AT recipe')
-            a,b=methods['dml_ds'],methods['dml_ds_at']
-            for key in ('teacher','student','batch_size','alpha_teacher','alpha_student',
-                        'lambda_teacher_from_student','lambda_student_from_teacher','temperature'):
-                if a[key]!=b[key]:raise ValueError('AT must use the same final DML-DS training recipe')
-            for key,default in [('student_aux_weights',[1,1]),('student_head_lr_multiplier',1.),('kl_warmup_epochs',0),('kl_ramp_epochs',1)]:
-                if a.get(key,default)!=b.get(key,default):raise ValueError('AT must match the final repaired DS/KL recipe')
+            # Each method owns its recipe. Cross-method optimizer equality is
+            # not required; the exact entry hash is checked at train/report time.
 
 
 def load(path=CONFIG):
@@ -110,20 +107,65 @@ def build():
     return document,selected
 
 
-def publish():
+def publish(accept_selected=False):
     document,selected=build()
+    if CONFIG.exists() and load()!=document and not accept_selected:
+        write_json(require_report_output(REPORT/'parameter_change_proposal.json'),dict(
+            current_config_sha256=sha(CONFIG),proposed_parameters=document,
+            action='Explicit user acceptance is required before replacing a fixed recipe.'))
+        raise ValueError('Fixed method parameters cannot be automatically replaced; proposal saved in results/')
     text='# Final parameter-only recipes. Train and report from this file; history stays in results/.\n'+yaml.safe_dump(document,sort_keys=False,allow_unicode=True)
     temp=CONFIG.with_name('.final_dml_parameters.tmp.yaml');temp.write_text(text);temp.replace(CONFIG)
     provenance={dataset:{label:{m:digest(p) for m,p in methods.items()} for label,methods in pairs.items()} for dataset,pairs in document.items()}
     write_json(require_report_output(REPORT/'parameter_publication.json'),dict(config=str(CONFIG),config_sha256=sha(CONFIG),entries=provenance,
         source_registry_sha256=sha(registry.CATALOG),contains_scores=False))
+    freeze_recipes(document,selected,replace=accept_selected)
     return document,selected
 
 
 def verify_published():
-    actual=load();expected,_=build()
-    if actual!=expected:raise ValueError('Final YAML differs from the registered completed recipes; publish after an approved selection')
+    actual=load()
+    if not FROZEN_RECIPES.exists():
+        expected,selected=build()
+        if actual!=expected:raise ValueError('Cannot bind unmatched historical results to the fixed YAML')
+        freeze_recipes(actual,selected)
+    frozen=json.loads(FROZEN_RECIPES.read_text())
+    if digest(actual)!=frozen['parameter_sha256']:
+        raise ValueError('Fixed method YAML changed; explicit acceptance and a new immutable plan are required')
     return actual
+
+
+def freeze_recipes(document,selected,replace=False):
+    """Pin current accepted sources; later searches cannot rewrite them."""
+    rows=[]
+    for (pair,dataset),recipe in selected.items():
+        value=copy.deepcopy(recipe)
+        value['sources']=[dict(subject=s,seed=z,**ref) for (s,z),ref in recipe['sources'].items()]
+        if 'at_sources' in recipe:
+            value['at_sources']=[dict(subject=s,seed=z,**ref) for (s,z),ref in recipe['at_sources'].items()]
+        rows.append(dict(pair=pair,dataset=dataset,recipe=value))
+    doc=dict(parameter_sha256=digest(document),config=str(CONFIG),recipes=rows)
+    if FROZEN_RECIPES.exists() and not replace:
+        if json.loads(FROZEN_RECIPES.read_text())['parameter_sha256']!=doc['parameter_sha256']:
+            raise ValueError('Cannot replace a fixed parameter binding automatically')
+        return
+    write_json(require_report_output(REPORT/'parameter_versions'/f'{doc["parameter_sha256"]}.json'),doc)
+    write_json(require_report_output(FROZEN_RECIPES),doc)
+
+
+def fixed_sources():
+    verify_published()
+    doc=json.loads(FROZEN_RECIPES.read_text());result={}
+    for row in doc['recipes']:
+        recipe=row['recipe']
+        for field in ('sources','at_sources'):
+            if field in recipe:
+                recipe[field]={(r['subject'],r['seed']):{k:v for k,v in r.items() if k not in ('subject','seed')}
+                               for r in recipe[field]}
+                if any(sha(r['path'])!=r['sha256'] for r in recipe[field].values()):
+                    raise ValueError('Frozen historical evaluation changed')
+        result[row['pair'],row['dataset']]=recipe
+    return result
 
 
 def runtime(p,pair,subject,seed):
@@ -186,7 +228,7 @@ def canonical_references():
 
 def prepare(publish_parameters=False):
     from experiments.bidir import at_all_protocol as full,tuned_at_protocol as tuned
-    parameters,selected=publish() if publish_parameters else (verify_published(),locked_sources(SUBJECTS,[666,667,668]))
+    parameters,selected=publish() if publish_parameters else (verify_published(),fixed_sources())
     _,report=full.roots(full.settings());base_jobs=json.loads((report/'manifest.json').read_text())['jobs']
     tr,tp=tuned.roots(tuned.settings());tjobs=json.loads((tp/'manifest.json').read_text())['jobs']
     tlookup={(s['pair'],s['dataset'],s['subject'],s['seed']):s for s in tjobs}

@@ -48,9 +48,22 @@ def test_final_yaml_rejects_cached_scores(field):
     with pytest.raises(ValueError,match='Scores are forbidden'):final.validate(d)
 
 
-def test_at_training_recipe_cannot_silently_disagree_with_its_final_dml_ds_recipe():
+def test_each_method_can_own_its_fixed_optimizer_recipe():
     d=final.load();d['BNCI2014001']['CBraMod-IFNet']['dml_ds_at']['student']['lr']*=2
-    with pytest.raises(ValueError,match='same final DML-DS'):final.validate(d)
+    final.validate(d)
+
+
+def test_search_publication_cannot_replace_fixed_parameters(tmp_path,monkeypatch):
+    original=final.load();changed=copy.deepcopy(original)
+    changed['BNCI2014001']['CBraMod-IFNet']['dml_ds']['student']['lr']*=2
+    path=tmp_path/'fixed.yaml';path.write_text('original bytes')
+    monkeypatch.setattr(final,'CONFIG',path)
+    monkeypatch.setattr(final,'load',lambda:original)
+    monkeypatch.setattr(final,'build',lambda:(changed,{}))
+    monkeypatch.setattr(final,'write_json',lambda *a,**kw:None)
+    with pytest.raises(ValueError,match='cannot be automatically replaced'):
+        final.publish()
+    assert path.read_text()=='original bytes'
 
 
 def test_identity_fields_required_by_legacy_at_are_preserved_in_the_runtime_bridge():

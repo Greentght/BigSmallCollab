@@ -103,6 +103,11 @@ def full_rows():
 
 
 def row(version,job,role,model,base,at,ce):
+    from experiments.bidir.fixed_ce_reference import reference
+    original_ce=ce
+    fixed=reference(job,model)
+    ce=checked(fixed['path'],fixed['evaluation_sha256'])
+    same_trials(base,ce)
     big,small=job['pair'].split('_')
     r=dict(version=version,pair=job['pair'],teacher=NAMES[big],student=NAMES[small],model=NAMES[model],
            role=role,dataset=job['dataset'],subject=job['subject'],seed=job['seed'],epochs=100,
@@ -113,6 +118,11 @@ def row(version,job,role,model,base,at,ce):
         for m,v in value.items():r[label+'_'+m]=float(v) if v is not None else None;exact[label+'_'+m]=v
         r[label+'_source']=record['path'] if record else '';r[label+'_source_sha256']=record['evaluation_sha256'] if record else ''
     r['_exact']=exact
+    original=metric(original_ce,model,role)
+    r.update(original_pair_none_accuracy=float(original['accuracy']),
+             original_pair_none_balanced_accuracy=float(original['balanced_accuracy']),
+             original_pair_none_source=original_ce['path'],original_pair_none_source_sha256=original_ce['evaluation_sha256'],
+             ce_parameter_sha256=fixed['parameter_sha256'])
     return r
 
 
@@ -146,7 +156,7 @@ def locked_rows(manifest,tmanifest):
     plan_path=official.REPORT/'reproduction_manifest.json'
     fresh=json.loads(plan_path.read_text())['jobs'] if plan_path.exists() else []
     fresh={(j['pair'],j['dataset'],j['subject'],j['seed'],j['spec']['method']):j for j in fresh}
-    recipes=locked_sources(DATASETS,SEEDS)
+    recipes=official.fixed_sources()
     tuned_root,_=tuned.roots(tuned.settings())
     tlookup={(s['pair'],s['dataset'],s['subject'],s['seed']):s for s in tmanifest['jobs']}
     rows=[];coverage=[];counts=defaultdict(lambda:defaultdict(int))
@@ -236,7 +246,11 @@ def queue_state():
 
 
 def export():
-    REPORT.mkdir(parents=True,exist_ok=True);rows,manifest=full_rows();extra,tmanifest=tuned_rows()
+    from experiments.bidir.fixed_ce_reference import prepare as prepare_ce
+    REPORT.mkdir(parents=True,exist_ok=True)
+    _,source_report=full.roots(full.settings())
+    prepare_ce(json.loads((source_report/'manifest.json').read_text())['jobs'])
+    rows,manifest=full_rows();extra,tmanifest=tuned_rows()
     current,coverage=locked_rows(manifest,tmanifest);rows+=extra+current
     origins=Counter(c['origin'] for c in coverage)
     missing_AT=[dict(pair=c['pair'],dataset=c['dataset']) for c in coverage if c['matched_AT_completed']!=c['expected']]
@@ -260,14 +274,14 @@ def export():
         ('正式参数文件',str(official.CONFIG.relative_to(ROOT))+'；SHA256='+full.sha(official.CONFIG)),
         ('主表选择','每个数据集、每个配对、每个方法只有一套正式参数；训练与汇总校验同一YAML参数指纹。'),
         ('当前覆盖',f'DML-DS完整45/45组；同配方AT完整{45-len(missing_AT)}/45组。缺少AT的组合见“主表参数与AT覆盖”。'),
-        ('AT配方匹配','DML-DS更新后，仅展示同一锁定配方的AT；缺少同配方AT时留空，旧配方AT只放历史页。'),
+        ('方法配方匹配','每个方法按自己的固定参数指纹核验；历史结果与该条目不匹配时不能改标签复用。'),
         ('协议','被试内few-shot：30%校准训练、70%测试；100 epoch；种子666/667/668。'),
         ('汇报指标','同时保留 Accuracy (%) 与 Balanced Accuracy (%)，分别标明指标；教师和学生均提供两种指标的比较页。'),
         ('汇总','每种子内受试者等权平均，再三个种子等权；以正确样本计数的精确分数汇总后转百分比，避免浮点误差把持平误判为提高。'),
         ('着色规则','学生结果仅突出高于学生自身none的提升（黄色）；教师结果仅突出高于教师自身none的提升（绿色）。原有高于二者none的红色保留；持平或下降不填比较色。'),
-        ('教师none参考','MIRepNet用已有独立教师CE；CBraMod/NeuroGPT统一固定使用IFNet配对none中的教师输出，绝不按成绩选参考。'),
+        ('固定CE参考','同一数据集、同一模型跨教师页复用唯一CE来源；学生与MIRepNet使用已有独立CE，其他教师保留IFNet配对的固定历史参考。'),
         ('历史CE说明','CBraMod/NeuroGPT历史none在不同学生配对中存在差异，不能称作唯一独立教师CE。本表每教师每数据集只展示一个明确的固定历史参考。'),
-        ('原配对CE','逐被试原始表保留每次历史配对的原CE来源和值；汇总页首行教师none固定参考与其区分。'),
+        ('原配对CE','逐被试原始表的original_pair_none列保留旧配对CE及来源，不再把它们当作同一学生的唯一baseline。'),
         ('实现验证','正式YAML入口对各数值实现做真实数据预检；预检不计入100轮结果。历史未保留的初始化证据不补写。'),
         ('输入','宽带源；MIRepNet按模型要求8–30Hz、校准训练集EA、45通道；其余按原生输入。'),
         ('任务状态','下方列出核验时各队列状态；正式YAML队列补齐当前参数缺少的同配方AT。')]:intro.append(line)
@@ -297,7 +311,7 @@ def export():
                             if fill:ws.cell(ws.max_row,column).fill=PatternFill('solid',fgColor=fill)
                 notes(ws,[('Accuracy (%)' if title=='Acc' else 'Balanced Accuracy (%)')+'；'+version+'；100轮、三种子，逐被试预测复算。',
                     'AT留空表示尚无当前锁定配方的完整三种子结果；原配方结果见历史页。',
-                    '教师none每数据集统一一份固定参考；CBraMod/NeuroGPT来自IFNet配对历史none，MIRepNet为独立教师CE。',
+                    '同一模型同一数据集的CE在全部教师页一致；模型方法参数可以不同，历史原配对CE另列溯源。',
                     ('学生只显示高于自身none的提升（黄色），原有红色保留；不再标绿色。' if role=='small' else
                      '教师只显示高于自身none的提升（绿色），原有红色保留；不再标黄色。')],role=role)
     for number,case in enumerate(tmanifest['config']['cases'],1):
@@ -331,6 +345,23 @@ def export():
         display_coverage.append(r)
     selected=wb.create_sheet('主表参数与AT覆盖');selected.append(list(display_coverage[0]))
     for r in display_coverage:selected.append(list(r.values()))
+    params_sheet=wb.create_sheet('方法固定参数')
+    params_sheet.append(['dataset','pair','method','teacher_optimizer','teacher_lr','teacher_weight_decay',
+                        'student_optimizer','student_lr','student_weight_decay','batch_size','epochs',
+                        'training_implementation','parameter_sha256','完整参数JSON'])
+    for dataset,pairs in official_parameters.items():
+        for pair,methods in pairs.items():
+            for method,p in methods.items():
+                params_sheet.append([dataset,pair,method,p['teacher']['optimizer_type'],p['teacher']['lr'],p['teacher']['weight_decay'],
+                    p['student']['optimizer_type'],p['student']['lr'],p['student']['weight_decay'],p['batch_size'],p['epochs'],
+                    p['training_implementation'],official.digest(p),json.dumps(p,ensure_ascii=False,sort_keys=True)])
+    from experiments.bidir.fixed_ce_reference import load_parameters as ce_parameters
+    ce_sheet=wb.create_sheet('CE固定参数')
+    ce_sheet.append(['dataset','model','optimizer','lr','weight_decay','batch_size','epochs','randomness','完整参数JSON'])
+    for dataset,models in ce_parameters().items():
+        for model,p in models.items():
+            ce_sheet.append([dataset,model,p['optimizer_type'],p['lr'],p['weight_decay'],p['batch_size'],p['epochs'],
+                             json.dumps(p['randomness'],ensure_ascii=False),json.dumps(p,ensure_ascii=False,sort_keys=True)])
     running=wb.create_sheet('核验时实际训练进程');running.append(list(active[0]) if active else ['状态'])
     for r in active:running.append(list(r.values()))
     for ws in wb:
