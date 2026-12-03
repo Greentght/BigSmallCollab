@@ -1,0 +1,44 @@
+experiment_id: post_at_five_fewshot_100_v1
+output_root: /data1/llx/BigSmallcollab/results/bidir/post_at_five_fewshot_100_v1
+report_root: results/post_at_five_fewshot_100_v1
+base_recipe: configs/experiments/fewshot_dml_ds_final.yaml
+base_method: dml_ds_at
+epochs: 100
+seeds: [666, 667, 668]
+calibration_fraction: 0.3
+test_fraction: 0.7
+selection: fixed_terminal_epoch_no_hyperparameter_search
+workers: 4
+cpu_threads: 1
+num_workers: 0
+conditions: [pcgrad, bd_kd, cam_ce, cat_kd]
+pcgrad:
+  objectives: [main_ce, ds_ce, kl, at]
+  parameter_scope: backbone
+  projection: symmetric_random_order
+  reduction: sum
+  rng_seed_offset: 910007
+bd_kd:
+  v: 2.0
+  normalize_direction_weights: false
+  teacher_divergence: own_to_detached_student
+  student_divergence: entropy_gap_weighted_forward_plus_reverse
+cat_kd:
+  variant: eeg_online_bidirectional_auxiliary_cam
+  cam_head: pointwise_linear_then_global_average
+  cam_ce_weight: 1.0
+  cat_weight: 10.0
+  temporal_bins: 4
+  normalize: true
+  transfer_all_classes: true
+  binarize: false
+  warmup_epochs: 5
+  ramp_epochs: 5
+  replaces_at: true
+  matched_control: cam_ce
+cases:
+  - {pair: cbramod_ifnet, dataset: BNCI2014001, subjects: 9, purpose: persistent_negative_transfer}
+  - {pair: neurogpt_ifnet, dataset: BNCI2014004, subjects: 9, purpose: persistent_negative_transfer}
+  - {pair: neurogpt_ifnet, dataset: AlexMI, subjects: 8, purpose: persistent_negative_transfer}
+  - {pair: mirepnet_ifnet, dataset: BNCI2014004, subjects: 9, purpose: positive_control}
+  - {pair: cbramod_eegnet, dataset: BNCI2014004, subjects: 9, purpose: additional_student_architecture}
