@@ -127,6 +127,16 @@
 
 ## Mechanism-driven collaboration and module ablations (2026-12-04)
 
+- Current standalone request: use the user-selected current CE as the unique
+  control and run CE+DML, CE+DS, CE+AT and CE+CAM separately. Do not submit
+  stacked-module conditions in this round. Keep the per-model native CE batch
+  and update counts. `ce_rng_replay` preserves retained anchor initialization
+  and replays each model's historical CUDA positions independently of the new
+  peer and auxiliary head; record the native-forward parity evidence.
+  Use `configs/methods/standalone_ce_ablation.yaml` and
+  `experiments.bidir.queue_standalone_modules`; results and diagnostics go to
+  `results/standalone_ce_modules_100_v1/`. Prior CAM batch-8 results must not be
+  relabeled as matches to the newly selected CE batch-16/32 recipe.
 - Prioritize ablations of DML, DS, AT and CAM before extending the architecture.
   Establish each module's individual contribution and its incremental effect
   on the proposed minimal combination. Do not assume all modules belong in
