@@ -157,7 +157,9 @@ overwriting. Partial-family caches require inspection after interruption.
 Reusable arrays are exclusively under
 `/data1/llx/BigSmallcollab/cache/frozen_fm_audit_v1/<dataset>/<variant>/features.npz`.
 Each contains float32 `[N,D]` features, labels, zero-based subjects, physical trial
-UIDs and sample UIDs. Reusers must validate `manifest.json` and its SHA256 before
+UIDs as pickle-free Unicode arrays, and sample UIDs. Object arrays are rejected
+by the hashing helper because their pointer bytes are not a stable identity.
+Reusers must validate `manifest.json` and its SHA256 before
 using arrays, and preserve the recorded preprocessing/transduction limits.
 Canonical pretrained weights stay under `/data1/llx/pre_weight/`.
 

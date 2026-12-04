@@ -4,6 +4,9 @@ for _key in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUME
     os.environ[_key] = "1"
 
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
@@ -167,6 +170,20 @@ class FingerprintTests(unittest.TestCase):
 
 
 class ShapeTests(unittest.TestCase):
+    def test_object_trial_uids_are_saved_as_pickle_free_unicode(self):
+        source = SimpleNamespace(y=np.array([0, 1]), subjects=np.array([0, 1]),
+                                 trial_uid=np.array(["AlexMI|s1|t1", "AlexMI|s2|t1"], dtype=object),
+                                 sample_uid=np.array([[0, 0], [1, 0]]))
+        identity = dict(source=dict(trial_uid_sha256=audit.array_hash(
+            np.asarray(source.trial_uid, dtype=str))))
+        with TemporaryDirectory() as tmp, patch.object(audit, "CACHE_ROOT", Path(tmp)):
+            audit.save_features("fixture", "fixture", np.ones((2, 3)), source, identity, {})
+            arrays, _ = audit.read_features("fixture", "fixture", expected_identity=identity)
+            self.assertEqual(arrays["trial_uid"].dtype.kind, "U")
+            np.testing.assert_array_equal(arrays["trial_uid"], source.trial_uid)
+        with self.assertRaises(ValueError):
+            audit.array_hash(source.trial_uid)
+
     def test_cbramod_preserves_channel_order(self):
         h = np.arange(2 * 3 * 4 * 200, dtype=np.float32).reshape(2, 3, 4, 200)
         result = audit.pool_cbramod(h)

@@ -75,6 +75,8 @@ def sha_file(path):
 
 def array_hash(value):
     a = np.ascontiguousarray(value)
+    if a.dtype.hasobject:
+        raise ValueError("object arrays have unstable pointer hashes; use numeric or Unicode arrays")
     h = hashlib.sha256(str((a.dtype, a.shape)).encode())
     h.update(a.tobytes())
     return h.hexdigest()
@@ -393,7 +395,7 @@ def load_source(dataset):
                       window=window, sample_rate=250, samples=1000, source_manifest=manifest,
                       source_manifest_sha256=source.source_manifest_sha256,
                       class_mapping=source.identity.get("class_mapping", cfg.get("loso", {}).get("class_mapping")),
-                      trial_uid_sha256=array_hash(source.trial_uid),
+                      trial_uid_sha256=array_hash(np.asarray(source.trial_uid, dtype=str)),
                       source_array_sha256=array_hash(x), per_subject_trials=counts,
                       class_counts_by_subject={str(key): np.bincount(y[s == key], minlength=2).tolist()
                                                for key in np.unique(s)})
@@ -481,7 +483,8 @@ def save_features(dataset, variant, features, source, identity, evidence):
         raise FileExistsError(f"refuse to overwrite an existing feature cache: {folder}")
     features_2d(features)
     atomic_npz(path, features=np.asarray(features, dtype=np.float32), y=source.y,
-               subjects=source.subjects, trial_uid=source.trial_uid, sample_uid=source.sample_uid)
+               subjects=source.subjects, trial_uid=np.asarray(source.trial_uid, dtype=str),
+               sample_uid=source.sample_uid)
     atomic_json(manifest_path, dict(identity=identity, evidence=evidence,
                 feature_shape=list(features.shape), feature_dtype="float32",
                 features_file_sha256=sha_file(path), created_utc=datetime.now(timezone.utc).isoformat()))
