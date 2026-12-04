@@ -42,3 +42,9 @@ def test_diagnostic_nulls_are_not_replaced_by_zero():
     assert values['10']['grad_cosine'] is None
     assert values['50']['real_loss'] is None
     assert values['50']['batches'] == 0
+
+
+def test_equal_aggregate_is_not_labeled_as_a_positive_gain():
+    differences = [.1, .2, -.3, 0., 0., 0., 0., 0., 0.]
+    result = report.paired(rows(differences), rows([0] * 9))
+    assert result['delta'] == 0.

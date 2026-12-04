@@ -28,6 +28,8 @@ def paired(left, right, metric='accuracy', role='student'):
         differences.append(0. if abs(delta) < 1e-10 else delta)
     values = np.asarray(differences)
     mean = float(values.mean())
+    if abs(mean) < 1e-10:
+        mean = 0.
     margin = T_CRIT * float(values.std(ddof=1)) / math.sqrt(9)
     return dict(delta=mean, ci95=[mean - margin, mean + margin], subject_deltas=differences,
                 pos=int(np.sum(values > 0)), zero=int(np.sum(values == 0)), neg=int(np.sum(values < 0)))
@@ -220,7 +222,10 @@ def report(frozen=None):
     for family, decision in decisions.items():
         d = results[family + '_real']
         lines += [f'{family}: {decision}. Main accuracy {d["student"]["accuracy"]:.2f}%; incremental vs CAM {stat(d["paired"]["vs_" + BASELINES[1]]["accuracy"])}.', '']
-    lines += ['The predeclared retention rule requires a positive lower CI endpoint against CAM and both controls. No additional tuning or test-driven variant was run. A positive auxiliary-label supervision result alone does not show transferred peer knowledge.', '', '## Provenance and limitations', '']
+    supported = [family for family, decision in decisions.items() if decision.startswith('incremental sample-specific benefit supported')]
+    overall = ('Modes meeting the predeclared incremental evidence rule: ' + ', '.join(supported) + '.' if supported else
+               'Neither transfer mode demonstrates genuine causal incremental gain over matched CAM under the predeclared rule. The current evidence does not justify retaining MB-CTA on top of CAM as a demonstrated improvement.')
+    lines += [overall, '', 'The predeclared retention rule requires a positive lower CI endpoint against CAM and both controls. No additional tuning or test-driven variant was run. A positive auxiliary-label supervision result alone does not show transferred peer knowledge.', '', '## Provenance and limitations', '']
     lines += ['- ' + value for value in summary['limitations']]
     lines += ['', f'New-arm training cost: {resource_audit["training_worker_seconds"] / 3600:.2f} worker-hours (sum of per-worker measured training/evaluation time).',
               f'Dispatch audit: {resource_audit["dispatches"]} launches; maximum local/shared workers at launch {resource_audit["max_local_workers_at_launch"]}/{resource_audit["max_shared_workers_at_launch"]}; minimum selected free VRAM {resource_audit["min_free_mb_observed"]} MiB.',
