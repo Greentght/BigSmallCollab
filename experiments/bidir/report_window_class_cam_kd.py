@@ -153,6 +153,8 @@ def report(frozen=None):
             decisions[arm] = dict(causal_increment_over_cam_and_controls_supported=supported,
                 decision='retain on this fixed comparison' if supported else 'incremental causal gain not established; do not retain as validated improvement',
                 comparisons_required=comparisons, boundary_window_vs_controls=boundary,
+                boundary_interpretation={str(i): dict(mean_positive_against_both_controls=all(boundary[k][str(i)]['delta'] > 0 for k in boundary),
+                    lower_ci_positive_against_both_controls=all(boundary[k][str(i)]['ci95'][0] > 0 for k in boundary)) for i in (0, 3)},
                 boundary_improvement_vs_full_cam_baseline='unavailable: historical matched CAM window predictions were not retained')
         decisions['window_specificity_supported'] = (decisions['window_cam_kd']['causal_increment_over_cam_and_controls_supported'] and
             results['window_cam_kd']['paired']['vs_trial_to_window_kd']['accuracy']['ci95'][0] > 0)
@@ -250,6 +252,11 @@ def write_markdown(summary):
         for arm in ('window_cam_kd','trial_to_window_kd'):
             decision=pair['decisions'][arm]
             lines += ['', f'{arm}: {decision["decision"]}.']
+            for index, interpretation in decision['boundary_interpretation'].items():
+                label = '0–1s' if index == '0' else '3–4s'
+                positive = interpretation['mean_positive_against_both_controls']
+                supported = interpretation['lower_ci_positive_against_both_controls']
+                lines.append(f'{label} boundary vs both controls: positive mean differences {positive}; positive lower 95% CI endpoints {supported}. Comparison with the full CAM boundary baseline remains unavailable.')
         lines += ['', 'Window-specific benefit beyond trial broadcast: '+('supported' if pair['decisions']['window_specificity_supported'] else 'not established')+'.', '',
                   'Boundary improvement over the full matched CE+CAM cohort is unavailable because its window predictions were not retained. No substitute baseline was trained.', '',
                   'Parity anchor s0/666 only: CAM window accuracies '+', '.join(fmt(v) for v in pair['parity_anchor']['cam_zero_kd_windows'])+'%. This single run is descriptive and excluded from aggregate baseline windows.']
