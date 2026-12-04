@@ -80,6 +80,65 @@
   CE merely because a different method has its own parameters. The existing
   legacy DML reproduction recipe remains the identity of its historical runs.
 
+## Mechanism-driven collaboration and module ablations (2026-12-04)
+
+- Prioritize ablations of DML, DS, AT and CAM before extending the architecture.
+  Establish each module's individual contribution and its incremental effect
+  on the proposed minimal combination. Do not assume all modules belong in
+  the final method. Prefer the simplest combination supported by reproducible
+  evidence; report negative and inconclusive results.
+- Define the modules by their actual computation: DML is detached bidirectional
+  prediction KL, DS is intermediate-head label CE, AT is the implemented
+  feature-attention transfer, and current CAM-CE is a terminal temporal
+  pointwise linear readout plus time averaging and label CE. Distinguish module
+  addition from changing the base model, loss scale, optimization or inference.
+- For causal module ablations, freeze the same dataset source, preprocessing,
+  calibration/test split, model initialization, model/head RNG streams,
+  optimizer recipe, batch/update schedule, training budget and seed set within
+  a comparison family. Switch only the declared module terms and required
+  parameters. Independently tuned method results are performance comparisons,
+  not evidence that an individual module caused the difference. Ablation
+  variants own explicit fixed entries under the existing parameter rules.
+- Audit existing records before scheduling ablations. Reuse completed CE and
+  module results only after verifying the required identity and predictions.
+  Preserve mismatched historical results with their actual protocols and
+  provenance. Do not relabel them or silently regenerate matched baselines.
+- Before proposing a new module or paper adaptation, provide a concise,
+  reviewable research rationale: observed failure in large/small-model
+  collaboration -> falsifiable mechanism hypothesis -> exact operation,
+  direction, feature location and loss -> predicted observable effect ->
+  minimal controls and alternative explanations -> retention/removal criteria.
+  Start from a diagnosed collaboration problem, rather than adding a module
+  because it is available or increased a previously inspected test score.
+- Explain why the mechanism needs large/small-model interaction. Auxiliary
+  supervision that helps an independently trained model is evidence for a
+  single-model training benefit, not by itself evidence of useful collaboration
+  or transferred knowledge. Separate self-supervision/label supervision gains
+  from gains requiring the peer. Do not presume the larger model is the better
+  teacher on every dataset, class or trial.
+- Connect each hypothesis to measurable diagnostics and a discriminating
+  control. Examples include complementary errors and directional KL for DML;
+  intermediate class information and auxiliary/main gradients for DS; meaningful
+  coordinate alignment and the transferred signal for AT; and GAP/readout,
+  additional-head and loss-scale controls for CAM. Account for parameter count,
+  extra computation, dropout placement and gradient clipping where relevant.
+  Heatmaps, attention plots and correlations alone do not establish a causal
+  mechanism. Describe a linear pointwise readout followed by averaging as the
+  mathematically equivalent average-feature linear classifier; do not claim
+  validated temporal localization without evidence.
+- Design controls and decision criteria before inspecting final test results.
+  Fit diagnostics/probes and make tuning/selection decisions using calibration
+  data and its internal validation only; the outer test is for final evaluation
+  and clearly marked post-hoc description. Report teacher and student separately,
+  paired subject differences after seed averaging, uncertainty, stability across
+  subjects/seeds and compute cost. Explain unsupported mechanism claims and
+  remaining alternatives explicitly.
+- Keep the experiment plan, concise rationale, controls, diagnostics and
+  retain/remove/inconclusive decisions traceable. Source design documentation
+  belongs in `docs/`; executed plans, evidence, outcomes and source identities
+  belong in `results/`. A positive standalone auxiliary-head result does not
+  authorize retaining DS, DML, AT and CAM together without incremental evidence.
+
 ## Git publishing
 
 - After completing a project change, commit it and push it to `origin/master`.
