@@ -139,6 +139,22 @@
   belong in `results/`. A positive standalone auxiliary-head result does not
   authorize retaining DS, DML, AT and CAM together without incremental evidence.
 
+## GPU scheduling
+
+- Before starting an experiment, check GPU memory usage first. When GPUs have
+  sufficient free memory for the new run, launch directly on a suitable GPU,
+  preferring the most free memory. Do not require an idle GPU, low compute
+  utilization, or fewer than three processes in this case; 100% compute
+  utilization alone must not block sharing.
+- If GPU memory is full or insufficient, use GPUs with fewer than three
+  existing compute processes as the fallback selection preference, and launch
+  when sufficient memory becomes available. Process count does not create
+  memory capacity; do not knowingly launch a run that cannot fit.
+- This user-approved memory-first policy supersedes idle-only queue defaults
+  for new experiments. Record the selected GPU, available memory and sharing
+  policy in run/queue provenance. Preserve unrelated running jobs and their
+  resource settings.
+
 ## Git publishing
 
 - After completing a project change, commit it and push it to `origin/master`.
