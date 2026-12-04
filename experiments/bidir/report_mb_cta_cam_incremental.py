@@ -18,12 +18,12 @@ BASELINES = ('CE', 'CE+CAM (cam_only)', 'CE+MB-CTA (native)')
 T_CRIT = 2.306004
 
 
-def paired(left, right, metric='accuracy'):
+def paired(left, right, metric='accuracy', role='student'):
     """Independent units are subjects, after equal averaging of the three seeds."""
     differences = []
     for subject in range(9):
-        a = np.mean([r['student'][metric] for r in left if r['subject'] == subject])
-        b = np.mean([r['student'][metric] for r in right if r['subject'] == subject])
+        a = np.mean([r[role][metric] for r in left if r['subject'] == subject])
+        b = np.mean([r[role][metric] for r in right if r['subject'] == subject])
         delta = float(a - b)
         differences.append(0. if abs(delta) < 1e-10 else delta)
     values = np.asarray(differences)
@@ -110,6 +110,8 @@ def report(frozen=None):
                 summary[role][metric] = float(np.mean(values)) if all(v is not None for v in values) else None
         summary['teacher']['delta_vs_ce'] = summary['teacher']['accuracy'] - float(np.mean([r['teacher']['accuracy'] for r in groups['CE']]))
         summary['teacher']['exact_ce_predictions'] = name != BASELINES[1]
+        summary['teacher']['paired_vs_ce'] = {metric: paired(rows, groups['CE'], metric, role='teacher')
+                                               for metric in ('accuracy', 'balanced_accuracy')}
         for reference in ('CE', BASELINES[1]):
             summary['paired']['vs_' + reference] = {m: paired(rows, groups[reference], m) for m in ('accuracy', 'balanced_accuracy')}
         if name.endswith('_real'):
@@ -136,9 +138,24 @@ def report(frozen=None):
         else:
             decision = 'positive incremental mean but causal incremental benefit remains inconclusive'
         decisions[family] = decision
+    dispatches = [json.loads(line) for line in (p.ROOT / 'dispatch_events.jsonl').read_text().splitlines()]
+    sweep_dispatches = [d for d in dispatches if not d['spec']['parity']]
+    resource_audit = dict(dispatches=len(sweep_dispatches), workers_limit=4, shared_limit=10,
+                          min_poll_seconds=10, nice=10, CPU_threads=1, interop_threads=1, dataloader_workers=0,
+                          min_free_mb_observed=min(d['selected_gpu']['free_mb'] for d in sweep_dispatches),
+                          max_local_workers_at_launch=max(d.get('local_workers_before', 0) + 1 for d in sweep_dispatches),
+                          max_shared_workers_at_launch=max(d.get('shared_workers_before', 0) + 1 for d in sweep_dispatches),
+                          gpus=sorted({d['selected_gpu']['gpu'] for d in sweep_dispatches}),
+                          training_worker_seconds=sum(results[arm]['training_wall_seconds_sum'] for arm in p.ARMS),
+                          first_dispatch_unix=min(d['updated_unix'] for d in sweep_dispatches),
+                          final_evaluation_mtime_unix=max((p.folder(spec) / 'evaluation.json').stat().st_mtime for spec in specs))
+    if (resource_audit['min_free_mb_observed'] < 8192 or resource_audit['max_local_workers_at_launch'] > 4 or
+            resource_audit['max_shared_workers_at_launch'] > 10):
+        raise ValueError('Recorded dispatch exceeded resource policy')
     summary = dict(status='complete', completed_jobs=162, expected_jobs=162, pair=p.PAIR, dataset=p.DATASET,
                    epochs=100, seeds=list(p.SEEDS), subjects=list(range(9)), parity=parity,
                    frozen_sha256=f.digest(frozen), parameters=frozen['parameters'], results=results,
+                   resource_audit=resource_audit, reporter_sha256=f.sha(Path(__file__)),
                    decisions=decisions, t_crit=T_CRIT,
                    aggregation='Equal mean over subjects within each seed, then equal mean over seeds; paired units are subject seed-means.',
                    confidence='Marginal, unadjusted 95% t intervals; no outer-test tuning; two predeclared transfer modes.',
@@ -150,6 +167,8 @@ def report(frozen=None):
                        'For uniform/shuffled arms, real_loss means the actual optimized target loss; corruption diagnostics use that target.',
                        'Gradient ratios/cosines compare MB-CTA to main CE on the first backbone matrix; CAM CE is separate.',
                        'Historical native MB-CTA retained no resolved training identity; saved settings, aligned predictions and exact CE teacher predictions are verified, without upgrading its provenance.',
+                       'All six new arms retain the same 130-parameter student CAM readout and five detached teacher probes (44,010 parameters); native decomposition adds no parameters.',
+                       'Controls preserve the optimization recipe but do not equalize auxiliary gradient magnitude; clipping interactions remain an alternative to a unique temporal-localization explanation.',
                        'One pair/dataset and marginal intervals do not establish generalization or a validated temporal localization mechanism.'])
     p.REPORT.mkdir(parents=True, exist_ok=True)
     f.write_json(require_report_output(p.REPORT / 'summary.json'), summary)
@@ -203,7 +222,9 @@ def report(frozen=None):
         lines += [f'{family}: {decision}. Main accuracy {d["student"]["accuracy"]:.2f}%; incremental vs CAM {stat(d["paired"]["vs_" + BASELINES[1]]["accuracy"])}.', '']
     lines += ['The predeclared retention rule requires a positive lower CI endpoint against CAM and both controls. No additional tuning or test-driven variant was run. A positive auxiliary-label supervision result alone does not show transferred peer knowledge.', '', '## Provenance and limitations', '']
     lines += ['- ' + value for value in summary['limitations']]
-    lines += ['', f'Frozen source and code manifest: `{p.ROOT / "frozen.json"}`.', f'Parity evidence: `{p.ROOT / "parity/verification.json"}`.',
+    lines += ['', f'New-arm training cost: {resource_audit["training_worker_seconds"] / 3600:.2f} worker-hours (sum of per-worker measured training/evaluation time).',
+              f'Dispatch audit: {resource_audit["dispatches"]} launches; maximum local/shared workers at launch {resource_audit["max_local_workers_at_launch"]}/{resource_audit["max_shared_workers_at_launch"]}; minimum selected free VRAM {resource_audit["min_free_mb_observed"]} MiB.',
+              '', f'Frozen source and code manifest: `{p.ROOT / "frozen.json"}`.', f'Parity evidence: `{p.ROOT / "parity/verification.json"}`.',
               f'Dispatch events and worker logs: `{p.ROOT}`. Per-run source hashes and predictions are referenced in summary.json.', '',
               'New arms use the same teacher/student models and auxiliary head parameter count. All workers use one numerical CPU thread and nice 10, at most four local workers, a shared ten-worker limit, dynamic utilization-first GPUs and an 8-GiB free-memory guard.', '']
     require_report_output(p.REPORT / 'report.md').write_text('\n'.join(lines))
