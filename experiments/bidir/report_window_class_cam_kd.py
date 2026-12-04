@@ -89,7 +89,9 @@ def audit_resources(specs):
                 selected['free_mb'] < 8192 or selected['utilization_percent'] is None or
                 (selected['utilization_percent'] >= 100 and selected['processes'] >= 3)):
             raise ValueError('Dispatch resource evidence violates policy')
-    return dict(dispatches=len(events), max_local_workers_at_launch=max(e['local_workers_before'] + 1 for e in events),
+    correction = p.ROOT / 'controller_restart.json'
+    priority = p.read(correction) if correction.exists() else None
+    return dict(effective_priority_audit=priority, dispatches=len(events), max_local_workers_at_launch=max(e['local_workers_before'] + 1 for e in events),
                 max_shared_workers_at_launch=max(e['shared_workers_before'] + 1 for e in events),
                 minimum_free_mb=min(e['selected_gpu']['free_mb'] for e in events),
                 worker_limit=4, cpu_threads=1, interop_threads=1, dataloader_workers=0, nice=10, poll_seconds=10)
@@ -256,8 +258,10 @@ def write_markdown(summary):
     lines += ['', '## Interpretation and limits', '', 'A gain is retained only if the lower paired 95% CI is positive against student CE+CAM, shuffled targets and uniform smoothing. Window-specific knowledge additionally requires superiority to trial broadcast. Any failed or uncertain contrast prevents a causal-gain claim.', '']
     lines += ['- '+item for item in summary['limitations']]
     lines += ['', summary['windows']+'.', '', summary['diagnostics_definition']+'.', '',
-              f'Training cost: {summary["resources"]["training_worker_seconds"]/3600:.2f} worker-hours across full runs; maximum local/shared workers at launch {summary["resources"]["max_local_workers_at_launch"]}/{summary["resources"]["max_shared_workers_at_launch"]}; minimum selected free VRAM {summary["resources"]["minimum_free_mb"]} MiB. One CPU thread, no loader workers, nice 10 and 10-second polling.', '',
+              f'Training cost: {summary["resources"]["training_worker_seconds"]/3600:.2f} worker-hours across full runs; maximum local/shared workers at launch {summary["resources"]["max_local_workers_at_launch"]}/{summary["resources"]["max_shared_workers_at_launch"]}; minimum selected free VRAM {summary["resources"]["minimum_free_mb"]} MiB. One CPU thread, no loader workers, nice -n 10 launch command and 10-second polling.', '',
               f'Frozen code, native recipes, input/split identities, pretrained weight hashes and source predictions: `{summary["frozen_path"]}`. Per-run sources, seed stability, all nine subject deltas, auxiliary/window contrasts and diagnostics are in summary.json and summary.csv. Dispatch logs and temporary resume states are external; completed jobs retain no trained weights.', '']
+    if summary['resources'].get('effective_priority_audit'):
+        lines += ['Execution priority note: all workers used the requested nice -n 10 command; the already-niced controller caused observed effective worker nice 19. The attempted dispatcher-only pause was ineffective; training workers were left intact. This reduces scheduling priority and does not alter optimizer, batch/update or RNG identities.', '']
     require_report_output(p.REPORT/'report.md').write_text('\n'.join(lines))
 
 
