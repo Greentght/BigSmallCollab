@@ -12,7 +12,21 @@ import re
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SHARED_DATA_ROOT = Path('/data1/llx')
+_KNOWN_SHARED_DATA_ROOTS = (Path('/data1/llx'), Path('/data/llx'))
+
+
+def detect_shared_data_root() -> Path:
+    """Resolve shared external data root via env override or existing server mount."""
+    override = os.environ.get('BIGSMALLCOLLAB_DATA_ROOT') or os.environ.get('DATA_ROOT')
+    if override:
+        return Path(override).expanduser()
+    for candidate in _KNOWN_SHARED_DATA_ROOTS:
+        if candidate.exists():
+            return candidate
+    return _KNOWN_SHARED_DATA_ROOTS[0]
+
+
+SHARED_DATA_ROOT = detect_shared_data_root()
 PROJECT_DATA_ROOT = SHARED_DATA_ROOT / 'BigSmallcollab'
 DATA_CACHE_ROOT = PROJECT_DATA_ROOT / 'cache'
 RESULTS_ROOT = PROJECT_DATA_ROOT / 'results'
@@ -58,6 +72,10 @@ _LEGACY_ABSOLUTE_ROOTS = (
     (SHARED_DATA_ROOT / 'BigSmallCollab_weights', WEIGHTS_ROOT),
     (SHARED_DATA_ROOT / 'BigSmallCollab_git_lfs', LFS_ROOT),
     (PROJECT_ROOT / '.git/lfs', LFS_ROOT),
+) + tuple(
+    (alt_root, SHARED_DATA_ROOT)
+    for alt_root in _KNOWN_SHARED_DATA_ROOTS
+    if alt_root != SHARED_DATA_ROOT
 )
 
 _LEGACY_BNCI_FILES = {
@@ -323,7 +341,7 @@ def require_external_output(path: str | os.PathLike[str]) -> Path:
     if destination == project or project in destination.parents:
         raise ValueError(
             f'禁止把数据、模型或实验产物保存在项目目录内：{destination}。'
-            '请使用 /data1/llx 下的路径。'
+            f'请使用 {SHARED_DATA_ROOT} 下的路径。'
         )
     return destination
 

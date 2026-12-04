@@ -13,7 +13,8 @@ from experiments.storage import resolve_local_file
 
 # Raw-data root. Default keeps the historical location; override for other machines:
 #   DATA_ROOT=/path/to/data python ...
-_DATA_ROOT = os.environ.get('DATA_ROOT', '/data1/llx')
+from experiments.storage import SHARED_DATA_ROOT
+_DATA_ROOT = os.environ.get('DATA_ROOT', str(SHARED_DATA_ROOT))
 
 
 class EEGDataset(Dataset):

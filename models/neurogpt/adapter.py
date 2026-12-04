@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 import config
+from experiments.storage import PRETRAINED_WEIGHTS_ROOT, external_path
 from models.base import ModelAdapter
 from .neurogpt import NeuroGPTClassifier, load_pretrained_encoder
 
@@ -37,9 +38,9 @@ class NeuroGPTAdapter(ModelAdapter):
             raise ValueError("NeuroGPTAdapter requires input_channels from the source manifest")
         channel_matrix = None
         if self.input_channels == 22:
-            matrix_path = Path(self.cfg.get(
+            matrix_path = external_path(self.cfg.get(
                 "channel_matrix",
-                "/data1/llx/pre_weight/neurogpt/tMatrix_value.npy",
+                str(PRETRAINED_WEIGHTS_ROOT / "neurogpt/tMatrix_value.npy"),
             ))
             if not matrix_path.is_file():
                 raise FileNotFoundError(

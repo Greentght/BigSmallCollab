@@ -22,11 +22,13 @@ import os
 
 import yaml
 
-from experiments.storage import WEIGHTS_ROOT, external_path, resolve_local_file
+from experiments.storage import (
+    PRETRAINED_WEIGHTS_ROOT, WEIGHTS_ROOT, external_path, resolve_local_file,
+)
 
 _ROOT = os.path.dirname(os.path.abspath(__file__))
 CONFIG_DIR = os.path.join(_ROOT, 'configs')
-WEIGHTS_DIR = '/data1/llx/pre_weight'
+WEIGHTS_DIR = str(PRETRAINED_WEIGHTS_ROOT)
 
 # model name -> (default filename under WEIGHTS_DIR, override env var)
 _WEIGHTS = {
