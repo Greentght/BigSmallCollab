@@ -59,3 +59,15 @@ workers. It reads only GPU resource metadata for unrelated jobs, never their
 command lines or artifact trees. Dispatch is serialized with the existing
 shared resource lock, and a selected GPU must register the assigned CUDA PID
 before it can be assigned again. No unrelated job is altered.
+
+The resource-only adapter `experiments.bidir.direct_fc_kd_persistent_resource`
+keeps an assigned CUDA process alive across successive independent jobs. Start
+it with the same `--workers 4 --poll-seconds 10` arguments; `--report` invokes
+its final resource auditor. The original trainer, protocol, report files and
+their frozen hashes remain unchanged. Each job rebuilds its native models,
+optimizers and RNG streams, validates predictions, and removes resume state.
+Separate policy, transition, process-launch and per-job dispatch records prove
+that reusing an already counted process does not add a host worker. Resource
+sampling within each process remains at least ten seconds apart. This adapter
+was introduced after the independent queue repeatedly filled short openings;
+completed jobs are reused without rerunning them.
