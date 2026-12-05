@@ -6,6 +6,8 @@ import time
 import numpy as np
 from experiments.bidir import fixed_fewshot as f
 from experiments.bidir import wcc_no_cam_protocol as p
+from experiments.bidir.wcc_no_cam_validation import install, verify_policy
+install()
 from experiments.bidir.report_window_class_cam_kd import paired, require_grid, T_CRIT
 from experiments.storage import require_report_output
 
@@ -124,6 +126,7 @@ def report(frozen=None):
     missing = [s for s in specs if not p.validate_job(frozen, s)]
     if missing:
         raise ValueError(f'Final report requires all 81 jobs; missing {len(missing)}')
+    verify_policy(frozen)
     resources = resource_audit(specs)
     pairs, csv_rows, checks = {}, [], []
     for pair, ds in p.CASES:
@@ -171,6 +174,7 @@ def report(frozen=None):
             all_teacher_exact_predictions=True,all_reparam_matches_avg=True,differing_predictions=sum(c['differing_predictions'] for c in checks),
             max_abs_logit_diff=max(c['max_abs_logit_diff'] for c in checks),jobs_detail=checks),
         conclusion=conclusions, decision_rule=frozen['declared_decision'],
+        validation_policy=p.read(p.ROOT/'validation_policy.json'),
         aggregation='Accuracy and Balanced Accuracy (%); equal 9-subject mean per seed, then equal mean of seeds 666,667,668. Pair 9 subject differences after averaging seeds.',
         ci=dict(df=8,t_crit=T_CRIT,units='percentage points',multiplicity='unadjusted descriptive 95% intervals; no test-based selection'),
         objective='CE(main) + w(epoch)*L_WCC; cam_weight=0; no CAM hard-label loss graph. CAM readout has WCC-only data gradients; native AdamW regularization is retained.',

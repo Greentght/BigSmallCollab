@@ -9,12 +9,15 @@ from experiments.bidir import report_wcc_no_cam as report
 def test_complete_report_exports_all_pairs_windows_diagnostics_and_contrasts(tmp_path, monkeypatch):
     output = tmp_path / 'reports'
     external = tmp_path / 'artifacts'
+    external.mkdir()
+    (external / 'validation_policy.json').write_text('{}')
     monkeypatch.setattr(p, 'REPORT', output)
     monkeypatch.setattr(p, 'ROOT', external)
     monkeypatch.setattr(p, 'verify_frozen', lambda frozen: None)
     monkeypatch.setattr(p, 'validate_job', lambda frozen, spec: True)
     monkeypatch.setattr(p, 'prediction', lambda path, model: (np.arange(2).astype(str), np.array([0, 1]), np.array([0, 1])))
     monkeypatch.setattr(report, 'require_report_output', lambda path: path)
+    monkeypatch.setattr(report, 'verify_policy', lambda frozen: None)
     monkeypatch.setattr(report, 'resource_audit', lambda specs: dict(dispatches=len(specs)))
     references = {}
     for spec in p.all_jobs():
@@ -61,3 +64,28 @@ def test_complete_report_exports_all_pairs_windows_diagnostics_and_contrasts(tmp
     markdown=(output/'report.md').read_text()
     assert 't(8)=2.306004' in markdown
     assert 'Subject deltas' in markdown and '0–1s' in markdown
+
+
+def test_isolated_rng_requires_retained_hash_without_fabricated_replay_evidence():
+    from experiments.bidir.wcc_no_cam_validation import validate_initial_trace
+    recipe=dict(implementation='model_isolated_streams_v1', model_seed_offset=0)
+    ref=dict(parameters=dict(randomness=recipe),identity=dict(initial_hashes=dict(mirepnet='known-hash')))
+    trace=dict(source_protocol=recipe,runtime='isolated_reference_stream',initial_model_sha256='known-hash')
+    validate_initial_trace(trace,'mirepnet',ref)
+    assert 'native_forward_parity' not in trace
+    with pytest.raises(ValueError,match='initialization hash'):
+        validate_initial_trace(dict(trace,initial_model_sha256='wrong'),'mirepnet',ref)
+
+
+def test_pair_replay_requires_actual_exact_native_forward_evidence():
+    from experiments.bidir.wcc_no_cam_validation import validate_initial_trace
+    recipe=dict(implementation='legacy_pair_global_stream_v1')
+    ref=dict(parameters=dict(randomness=recipe))
+    trace=dict(source_protocol=recipe,runtime='independent_replay_of_retained_pair_rng')
+    with pytest.raises(ValueError,match='Native forward parity'):
+        validate_initial_trace(trace,'eegnet',ref)
+    trace['native_forward_parity']=[dict(batch=32,exact_logits=False)]
+    with pytest.raises(ValueError,match='Native forward parity'):
+        validate_initial_trace(trace,'eegnet',ref)
+    trace['native_forward_parity'][0]['exact_logits']=True
+    validate_initial_trace(trace,'eegnet',ref)

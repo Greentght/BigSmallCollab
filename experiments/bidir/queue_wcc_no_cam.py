@@ -14,6 +14,8 @@ import time
 
 from experiments.bidir import fixed_fewshot as f
 from experiments.bidir import wcc_no_cam_protocol as p
+from experiments.bidir.wcc_no_cam_validation import install, prepare_policy
+install()
 from experiments.bidir.gpu_dispatch import settings, snapshot, eligible_gpus, provenance
 from experiments.bidir.queue_nine_tuning import RESOURCE_LOCK, workers
 
@@ -64,7 +66,7 @@ def batch(specs, frozen, limit, poll):
                     out.mkdir(parents=True, exist_ok=True)
                     f.write_json(out / 'job.json', spec)
                     command = ['nice', '-n', '10', sys.executable, '-u', '-B', '-m',
-                               'experiments.bidir.run_window_class_cam_kd',
+                               'experiments.bidir.run_wcc_no_cam_validated',
                                '--gpu', str(selected['gpu']), '--folder', str(out), '--recipe', 'no_cam', '--cam-weight', '0.0']
                     event = dict(updated_unix=time.time(), spec=spec, selected_gpu=selected,
                                  policy_sha256=identity['policy_sha256'], command=command,
@@ -97,6 +99,7 @@ def main():
     with (p.ROOT / 'controller.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         frozen = p.prepare()
+        prepare_policy(frozen)
         specs = p.all_jobs()
         batch(specs, frozen, a.workers, a.poll_seconds)
         from experiments.bidir.report_wcc_no_cam import report

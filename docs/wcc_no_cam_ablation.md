@@ -67,3 +67,13 @@ and waits for CUDA registration. Existing unrelated jobs are untouched.
 Artifacts/logs live in external `results/bidir/wcc_no_cam_v1`; compact JSON/CSV/MD
 reports live in the checkout's real `results/wcc_no_cam_100_v1` and stay unstaged.
 Resume checkpoints are temporary and removed by the runner on completion.
+
+Completion reader correction: MIRepNet's existing `isolated_reference_stream`
+records initial model hashes rather than pair-replay `native_forward_parity`.
+A versioned validation layer checks that retained isolated CE hash and protocol;
+pair-replay models still require exact native-forward parity. Numerical runner,
+original frozen protocol, parameters and frozen identity remain unchanged. The
+queue/worker wrappers and report record their separate validation policy hashes.
+Three already-finished MIRepNet evaluations were validated and finalized from
+retained predictions and full 100-epoch histories; no completed run was retrained.
+The correction is documented separately in external validation-recovery evidence.
