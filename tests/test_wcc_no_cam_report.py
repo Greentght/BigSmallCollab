@@ -89,3 +89,11 @@ def test_pair_replay_requires_actual_exact_native_forward_evidence():
         validate_initial_trace(trace,'eegnet',ref)
     trace['native_forward_parity'][0]['exact_logits']=True
     validate_initial_trace(trace,'eegnet',ref)
+
+
+def test_near_zero_ci_endpoint_preserves_its_decision_sign():
+    from experiments.bidir.report_wcc_no_cam import ci_fmt
+    assert ci_fmt(-.0038837686752231093)=='-0.003884'
+    assert ci_fmt(.0038837686752231093)=='+0.003884'
+    assert ci_fmt(0.)=='+0.00'
+    assert ci_fmt(-1.79)=='-1.79'

@@ -204,6 +204,11 @@ def fmt(v):
     return 'N/A' if v is None else f'{v:.2f}'
 
 
+def ci_fmt(v):
+    # Preserve the sign of a near-zero endpoint used by the strict decision.
+    return f'{v:+.6f}' if 0 < abs(v) < .005 else f'{v:+.2f}'
+
+
 def write_markdown(summary):
     verify=summary['verification']
     lines=['# WCC-KD: remove student CAM hard-label CE','',summary['objective'],'',summary['aggregation'],
@@ -219,7 +224,7 @@ def write_markdown(summary):
         lines += ['', 'Paired accuracy Δ in percentage points, t(8)=2.306004; unadjusted 95% CI. Subject deltas are s0 through s8, after averaging the three seeds.',
             '', '| Contrast | Δ | 95% CI | pos/zero/neg | Subject deltas |', '|---|---:|---|---|---|']
         for name,stats in data['paired'].items():
-            lines.append(f'| {name} | {stats["delta"]:+.2f} | [{stats["ci95"][0]:+.2f}, {stats["ci95"][1]:+.2f}] | {stats["pos"]}/{stats["zero"]}/{stats["neg"]} | '+', '.join(f'{v:+.2f}' for v in stats['subject_deltas'])+' |')
+            lines.append(f'| {name} | {stats["delta"]:+.2f} | [{ci_fmt(stats["ci95"][0])}, {ci_fmt(stats["ci95"][1])}] | {stats["pos"]}/{stats["zero"]}/{stats["neg"]} | '+', '.join(f'{v:+.2f}' for v in stats['subject_deltas'])+' |')
         lines += ['', '| Epoch | KD loss | Shuffled loss | Mean gate | Teacher probe Acc (%) | Grad cosine | KD/main gradient ratio |', '|---|---:|---:|---:|---:|---:|---:|']
         for epoch,diag in data['diagnostics'].items():
             lines.append('| '+' | '.join([epoch]+['N/A' if diag[k] is None else f'{diag[k]:.6f}' for k in DIAGNOSTICS])+' |')
