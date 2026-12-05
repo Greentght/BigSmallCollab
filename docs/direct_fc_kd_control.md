@@ -60,14 +60,15 @@ command lines or artifact trees. Dispatch is serialized with the existing
 shared resource lock, and a selected GPU must register the assigned CUDA PID
 before it can be assigned again. No unrelated job is altered.
 
-The resource-only adapter `experiments.bidir.direct_fc_kd_persistent_resource`
-keeps an assigned CUDA process alive across successive independent jobs. Start
-it with the same `--workers 4 --poll-seconds 10` arguments; `--report` invokes
-its final resource auditor. The original trainer, protocol, report files and
-their frozen hashes remain unchanged. Each job rebuilds its native models,
-optimizers and RNG streams, validates predictions, and removes resume state.
-Separate policy, transition, process-launch and per-job dispatch records prove
-that reusing an already counted process does not add a host worker. Resource
-sampling within each process remains at least ten seconds apart. This adapter
-was introduced after the independent queue repeatedly filled short openings;
-completed jobs are reused without rerunning them.
+Run `experiments.bidir.direct_fc_kd_resource_audit queue --workers 4
+--poll-seconds 10` for this execution, or the same module without `queue` to
+regenerate its final report. This resource-only wrapper preserves every frozen
+trainer/protocol/report byte and adds the recorded startup contention to the
+final resource summary. A trial of persistent worker reservations claimed no
+training jobs: external pre-CUDA registrations caused five registered compute
+PIDs, so its two idle reservations were released and that adapter retired.
+No unrelated process was changed and no completed experiment rerun. The
+original single-job queue remains active; its dispatches must each satisfy the
+four-worker cap. NVIDIA metadata cannot expose external pre-CUDA reservations,
+so report this observation limit rather than claiming continuous host-wide
+concurrency was provable from launch samples.
