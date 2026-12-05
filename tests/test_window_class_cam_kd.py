@@ -201,3 +201,162 @@ def test_diagnostic_zero_and_missing_are_distinguished():
     assert values['10']['kd_loss'] == 0.
     assert values['10']['grad_cosine'] is None
     assert values['20']['kd_loss'] is None and values['20']['batches'] == 0
+
+
+@pytest.mark.parametrize('epoch,expected', [
+    (1, 0.), (5, 0.), (10, .125), (15, .25), (20, .25), (35, .25),
+    (48, .125 * (1 + math.cos(math.pi * 13 / 25))), (60, 0.), (100, 0.),
+])
+def test_v2_trapezoid_cosine_schedule(epoch, expected):
+    from experiments.bidir.run_window_class_cam_kd import effective_kd_weight
+    assert effective_kd_weight(epoch, .25, 5, 10, 35, 60) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize('warmup,ramp', [(10, 10), (5, 0), (0, 10)])
+def test_schedule_none_endpoints_preserves_v1_exactly(warmup, ramp):
+    from experiments.bidir.run_window_class_cam_kd import effective_kd_weight
+    from experiments.bidir.run_multiblock_temporal_attn import _ramp
+    for epoch in range(1, 101):
+        assert effective_kd_weight(epoch, .5, warmup, ramp, hold_end_epoch=None) == .5 * _ramp(epoch, warmup, ramp)
+
+
+@pytest.mark.parametrize('hold,decay', [(35, None), (None, 60), (14, 60), (35, 35), (35, 34)])
+def test_schedule_rejects_partial_or_misordered_endpoints(hold, decay):
+    from experiments.bidir.run_window_class_cam_kd import effective_kd_weight
+    with pytest.raises(ValueError):
+        effective_kd_weight(20, .25, 5, 10, hold, decay)
+
+
+def test_decayed_objective_has_exactly_zero_late_kd_gradient():
+    from experiments.bidir.run_window_class_cam_kd import effective_kd_weight, student_objective
+    for epoch in (60, 61, 100):
+        main, cam, kd = (torch.tensor(v, requires_grad=True) for v in (1., 2., 3.))
+        student_objective(main, cam, kd, effective_kd_weight(epoch, .25, 5, 10, 35, 60)).backward()
+        assert main.grad == cam.grad == 1.
+        assert kd.grad is None
+
+
+@pytest.mark.parametrize('recipe', ['v1', 'v2_decayed'])
+def test_runner_cli_wires_frozen_schedule(tmp_path, monkeypatch, recipe):
+    import json
+    import sys
+    from experiments.bidir import run_window_class_cam_kd as runner
+    from experiments.bidir import window_class_cam_kd_protocol as v1
+    from experiments.bidir import window_class_cam_kd_v2_protocol as v2
+    p = v1 if recipe == 'v1' else v2
+    spec = p.job('cbramod_ifnet', 'BNCI2014001', 'window_cam_kd', 0, 666)
+    (tmp_path / 'job.json').write_text(json.dumps(spec))
+    (tmp_path / 'frozen.json').write_text('{}')
+    module = dict(kd_weight=.5, temperature=4., warmup_epochs=10, ramp_epochs=10)
+    if recipe == 'v2_decayed':
+        module.update(kd_weight=.25, warmup_epochs=5, hold_end_epoch=35, decay_end_epoch=60)
+    monkeypatch.setattr(p, 'ROOT', tmp_path)
+    monkeypatch.setattr(p, 'expected_module', lambda frozen, spec: module)
+    monkeypatch.setattr(runner, 'require_external_output', lambda path: path)
+    argv = ['worker', '--folder', str(tmp_path), '--gpu', '2']
+    if recipe == 'v2_decayed':
+        argv += ['--recipe', recipe, '--hold-end-epoch', '35', '--decay-end-epoch', '60']
+    monkeypatch.setattr(sys, 'argv', argv)
+    with patch.object(runner, 'run_job') as run:
+        runner.main()
+    assert run.call_args.args == ('cbramod_ifnet', 'BNCI2014001', 0, 666, 2, tmp_path)
+    assert run.call_args.kwargs == dict(target_mode='window_cam_kd', recipe=recipe,
+        **{k: module.get(k) for k in ('kd_weight', 'temperature', 'warmup_epochs', 'ramp_epochs',
+                                    'hold_end_epoch', 'decay_end_epoch')})
+
+
+def test_v2_grid_and_identical_schedule_for_all_pairs():
+    from experiments.bidir import window_class_cam_kd_v2_protocol as p
+    from experiments.bidir import fixed_fewshot as f
+    specs = p.all_jobs()
+    assert len(specs) == len({tuple(s.items()) for s in specs}) == 243
+    parameters = f.parameter_yaml(p.PARAMETERS)
+    for spec in specs:
+        module = parameters[spec['dataset']][spec['pair']][spec['arm']]['module']
+        assert (module['kd_weight'], module['temperature'], module['warmup_epochs'], module['ramp_epochs'],
+                module['hold_end_epoch'], module['decay_end_epoch']) == (.25, 4., 5, 10, 35, 60)
+        assert module['cam_weight'] == 1. and module['cam_head_seed_offset'] == 910007
+
+
+def test_v2_report_cannot_export_an_incomplete_grid(tmp_path):
+    from experiments.bidir import report_window_class_cam_kd_v2 as report
+    from experiments.bidir import window_class_cam_kd_v2_protocol as p
+    destination = tmp_path / 'final_reports'
+    with patch.object(p, 'verify_frozen'), patch.object(p, 'validate_job', return_value=False), \
+            patch.object(p, 'REPORT', destination):
+        with pytest.raises(ValueError, match='requires all 243 jobs; missing 243'):
+            report.report({})
+    assert not destination.exists()
+
+
+def test_v2_report_retention_requires_each_strictly_positive_lower_ci():
+    from experiments.bidir.report_window_class_cam_kd_v2 import retention_decision, REQUIRED
+    contrasts = {'vs_' + key: {'accuracy': {'ci95': [.01, 1.]}} for key in REQUIRED}
+    assert retention_decision(contrasts)['supported']
+    for key in REQUIRED:
+        contrasts['vs_' + key]['accuracy']['ci95'][0] = 0.
+        assert not retention_decision(contrasts)['supported']
+        contrasts['vs_' + key]['accuracy']['ci95'][0] = .01
+
+
+def test_v2_diagnostic_weight_ratio_and_missing_epoch35():
+    from experiments.bidir.report_window_class_cam_kd_v2 import aggregate_diagnostics
+    result = aggregate_diagnostics([dict(diagnostics=[dict(epoch=100, effective_weight=0.,
+        auxiliary_to_main_ratio=0., kd_loss=4., shuffled_loss=6., mean_gate=.99,
+        teacher_probe_acc=100., grad_cosine=None)])])
+    assert result['100']['effective_weight'] == result['100']['kd_to_main_ratio'] == 0.
+    assert result['100']['grad_cosine'] is None and result['100']['grad_cosine_n'] == 0
+    assert result['35']['batches'] == 0 and result['35']['effective_weight'] is None
+
+
+def test_v2_complete_report_includes_all_pairs_subjects_and_verdicts(tmp_path, monkeypatch):
+    import json
+    from experiments.bidir import report_window_class_cam_kd_v2 as report
+    from experiments.bidir import window_class_cam_kd_v2_protocol as p
+    from experiments.bidir import window_class_cam_kd_protocol as old
+    from experiments.bidir.run_window_class_cam_kd import effective_kd_weight
+    destination = tmp_path / 'synthetic_reports'
+    artifact = tmp_path / 'artifacts'
+    artifact.mkdir()
+    monkeypatch.setattr(p, 'ROOT', artifact)
+    monkeypatch.setattr(p, 'REPORT', destination)
+    monkeypatch.setattr(p, 'verify_frozen', lambda frozen: None)
+    monkeypatch.setattr(p, 'verify_retained_v1', lambda frozen: {'passed': True, 'rows': []})
+    monkeypatch.setattr(p, 'validate_job', lambda frozen, spec: True)
+    monkeypatch.setattr(old, 'validate_job', lambda frozen, spec: True)
+    monkeypatch.setattr(old, 'read', lambda path: {})
+    monkeypatch.setattr(report, 'require_report_output', lambda path: path)
+    monkeypatch.setattr(report, 'audit_resources', lambda specs: dict(
+        max_local_workers_at_launch=4, max_shared_workers_at_launch=4,
+        minimum_selected_free_mb=20000, poll_seconds=10))
+    monkeypatch.setattr(p, 'source_record', lambda path: dict(path=str(path)))
+
+    def baseline(frozen, pair, dataset, kind):
+        return [dict(subject=s, seed=z, teacher=dict(accuracy=75., balanced_accuracy=75.),
+            student=dict(accuracy=60., balanced_accuracy=60., cam_aux_accuracy=None,
+                         avg_head_accuracy=None, window_accuracy=None),
+            student_source=dict(path='synthetic-baseline')) for s in range(9) for z in p.SEEDS]
+
+    def document(spec, historical=False):
+        teacher, student = spec['pair'].split('_')
+        diagnostics = [dict(epoch=e, effective_weight=.5 if historical else effective_kd_weight(e, .25, 5, 10, 35, 60),
+            kd_loss=1., shuffled_loss=2., mean_gate=.9, teacher_probe_acc=99., grad_cosine=None,
+            auxiliary_to_main_ratio=1. if historical or e < 60 else 0.)
+            for e in ((1, 10, 20, 50, 100) if historical else report.EPOCHS)]
+        accuracy = 65. if spec['arm'] == 'window_cam_kd' and not historical else 60.
+        return dict(pair=spec['pair'], subject=spec['subject'], seed=spec['seed'], wall_seconds=1.,
+            models={teacher: dict(accuracy=75., balanced_accuracy=75.),
+                    student: dict(accuracy=accuracy, balanced_accuracy=accuracy, cam_aux_accuracy=accuracy,
+                                  avg_head_accuracy=accuracy, window_accuracy=[accuracy]*4)}, diagnostics=diagnostics)
+
+    monkeypatch.setattr(report, 'baseline_rows', baseline)
+    monkeypatch.setattr(p, 'validate_result', lambda frozen, spec: document(spec))
+    monkeypatch.setattr(old, 'validate_result', lambda frozen, spec: document(spec, True))
+    summary = report.report({})
+    assert summary['complete_jobs'] == 243 and len(summary['pairs']) == 3
+    assert {v.name for v in destination.iterdir()} == {'summary.json', 'summary.csv', 'report.md'}
+    assert json.loads((destination / 'summary.json').read_text())['resources']['training_worker_seconds'] == 243.
+    for pair in summary['pairs'].values():
+        assert len(pair['methods']) == 6 and pair['verdict']['supported']
+        assert pair['paired']['vs_CE']['accuracy']['subject_deltas'] == [5.]*9
+        assert pair['mechanism']['late_runs'] == 27 and pair['mechanism']['late_transfer_zero_all_runs']

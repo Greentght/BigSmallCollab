@@ -7,6 +7,7 @@ for _key in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'NUME
 import argparse
 import fcntl
 import json
+import math
 import random
 import time
 from pathlib import Path
@@ -28,9 +29,31 @@ def student_objective(main_ce, cam_ce, auxiliary, effective_weight):
     return base if effective_weight == 0 else base + effective_weight * auxiliary
 
 
+def effective_kd_weight(epoch, kd_weight=.5, warmup_epochs=10, ramp_epochs=10,
+                        hold_end_epoch=None, decay_end_epoch=None):
+    """One-based epochs; None endpoints preserve the exact historical flat ramp."""
+    if (hold_end_epoch is None) != (decay_end_epoch is None):
+        raise ValueError('Supply both hold_end_epoch and decay_end_epoch, or neither')
+    if hold_end_epoch is not None:
+        if hold_end_epoch < warmup_epochs + max(0, ramp_epochs) or decay_end_epoch <= hold_end_epoch:
+            raise ValueError('Require ramp end <= hold end < decay end')
+        if epoch >= decay_end_epoch:
+            return 0.
+        if epoch > hold_end_epoch:
+            return kd_weight * .5 * (1. + math.cos(math.pi *
+                    (epoch - hold_end_epoch) / (decay_end_epoch - hold_end_epoch)))
+    return kd_weight * _ramp(epoch, warmup_epochs, ramp_epochs)
+
+
 def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_kd',
-            kd_weight=.5, temperature=4., warmup_epochs=10, ramp_epochs=10):
-    from experiments.bidir import window_class_cam_kd_protocol as p
+            kd_weight=.5, temperature=4., warmup_epochs=10, ramp_epochs=10,
+            hold_end_epoch=None, decay_end_epoch=None, recipe='v1'):
+    if recipe == 'v2_decayed':
+        from experiments.bidir import window_class_cam_kd_v2_protocol as p
+    elif recipe == 'v1':
+        from experiments.bidir import window_class_cam_kd_protocol as p
+    else:
+        raise ValueError('Unknown WCC recipe')
     out_dir = require_external_output(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     spec = json.loads((out_dir / 'job.json').read_text())
@@ -38,8 +61,12 @@ def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_
     p.verify_frozen(frozen)
     if spec != p.job(pair, dataset, target_mode, subject, seed, spec['parity']):
         raise ValueError('Job identity mismatch')
-    if (kd_weight, temperature, warmup_epochs, ramp_epochs) != (0. if spec['parity'] else .5, 4., 10, 10):
+    expected = p.expected_module(frozen, spec)
+    if (kd_weight, temperature, warmup_epochs, ramp_epochs, hold_end_epoch, decay_end_epoch) != tuple(
+            expected.get(k) for k in ('kd_weight', 'temperature', 'warmup_epochs', 'ramp_epochs',
+                                     'hold_end_epoch', 'decay_end_epoch')):
         raise ValueError('Runner differs from fixed entry')
+    effective_kd_weight(1, kd_weight, warmup_epochs, ramp_epochs, hold_end_epoch, decay_end_epoch)
     protocol = frozen['protocol']
     device = torch.device(f'cuda:{gpu}')
     torch.cuda.set_device(device)
@@ -86,6 +113,8 @@ def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_
                       warmup_epochs=warmup_epochs, ramp_epochs=ramp_epochs, cam_weight=1.,
                       cam_head_seed_offset=910007, probe_lr=.001, probe_wd=.01,
                       probe_head_seed_offset=920003, target_steps=4, use_entropy_gate=True)
+        if hold_end_epoch is not None:
+            module.update(hold_end_epoch=hold_end_epoch, decay_end_epoch=decay_end_epoch)
         identity = dict(parameters={n: r['parameters'] for n, r in zip(names, refs)},
                         initial=initial, preprocessing=preprocessing, protocol=protocol, module=module,
                         source_manifest_sha256=source.source_manifest_sha256, train_uid_sha256=f.uid_hash(cal_uids),
@@ -134,7 +163,8 @@ def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_
                 probe_ce.backward()
                 torch.nn.utils.clip_grad_norm_(probe.parameters(), 1.)
                 probe_opt.step()
-            effective = kd_weight * _ramp(epoch + 1, warmup_epochs, ramp_epochs)
+            effective = effective_kd_weight(epoch + 1, kd_weight, warmup_epochs, ramp_epochs,
+                                             hold_end_epoch, decay_end_epoch)
             total = 0.
             for batch_index, rows in enumerate(order.split(batches[1])):
                 opts[1].zero_grad(set_to_none=True)
@@ -144,7 +174,8 @@ def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_
                 y = labels[rows].to(device)
                 main = F.cross_entropy(z, y, label_smoothing=float(refs[1]['parameters']['label_smoothing']))
                 cam_ce = F.cross_entropy(cam_logits, y)
-                sample = batch_index == 0 and epoch + 1 in (1, 10, 20, 50, 100)
+                diagnostic_epochs = (1, 10, 20, 35, 50, 100) if hold_end_epoch is not None else (1, 10, 20, 50, 100)
+                sample = batch_index == 0 and epoch + 1 in diagnostic_epochs
                 kd, diag = crit(epoch_maps[rows], maps, teacher_logits=epoch_logits[rows], compute_diagnostics=sample)
                 if sample:
                     grad = _gradient_probe(main, effective * kd, models[1])
@@ -217,13 +248,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--folder', required=True)
     parser.add_argument('--gpu', type=int, required=True)
+    parser.add_argument('--recipe', choices=('v1', 'v2_decayed'), default='v1')
+    parser.add_argument('--kd-weight', type=float, default=None)
+    parser.add_argument('--temperature', type=float, default=None)
+    parser.add_argument('--warmup-epochs', type=int, default=None)
+    parser.add_argument('--ramp-epochs', type=int, default=None)
+    parser.add_argument('--hold-end-epoch', type=int, default=None)
+    parser.add_argument('--decay-end-epoch', type=int, default=None)
     args = parser.parse_args()
     out = require_external_output(Path(args.folder))
     with (out / 'run.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         spec = json.loads((out / 'job.json').read_text())
+        if args.recipe == 'v2_decayed':
+            from experiments.bidir import window_class_cam_kd_v2_protocol as p
+        else:
+            from experiments.bidir import window_class_cam_kd_protocol as p
+        values = p.expected_module(p.read(p.ROOT / 'frozen.json'), spec)
+        options = {k: getattr(args, k) if getattr(args, k) is not None else values.get(k)
+                   for k in ('kd_weight', 'temperature', 'warmup_epochs', 'ramp_epochs',
+                             'hold_end_epoch', 'decay_end_epoch')}
         run_job(spec['pair'], spec['dataset'], spec['subject'], spec['seed'], args.gpu, out,
-                target_mode=spec['arm'], kd_weight=0. if spec['parity'] else .5)
+                target_mode=spec['arm'], recipe=args.recipe, **options)
 
 
 if __name__ == '__main__':
