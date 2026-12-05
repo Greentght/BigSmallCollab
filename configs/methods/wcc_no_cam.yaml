@@ -1,0 +1,213 @@
+# Fixed v1 ablation: remove only student CAM hard-label CE. Parameters only.
+BNCI2014001:
+  cbramod_ifnet:
+    window_cam_kd:
+      calibration_fraction: 0.3
+      epochs: 100
+      main_ce_weight: 1.0
+      module:
+        target_mode: window_cam_kd
+        kd_weight: 0.5
+        temperature: 4.0
+        warmup_epochs: 10
+        ramp_epochs: 10
+        cam_weight: 0.0
+        cam_head_seed_offset: 910007
+        probe_lr: 0.001
+        probe_wd: 0.01
+        probe_head_seed_offset: 920003
+        target_steps: 4
+        use_entropy_gate: true
+      seeds:
+      - 666
+      - 667
+      - 668
+      student:
+        batch_size: 16
+        clip_grad_norm: 1.0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        model_name: IFNet
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        weight_decay: 0.01
+      teacher:
+        batch_size: 16
+        clip_grad_norm: 1.0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.0003
+        lr_scheduler: epoch_cosine
+        model_name: CBraMod
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        weight_decay: 0.1
+      test_fraction: 0.7
+BNCI2014004:
+  cbramod_eegnet:
+    window_cam_kd:
+      calibration_fraction: 0.3
+      epochs: 100
+      main_ce_weight: 1.0
+      module:
+        target_mode: window_cam_kd
+        kd_weight: 0.5
+        temperature: 4.0
+        warmup_epochs: 10
+        ramp_epochs: 10
+        cam_weight: 0.0
+        cam_head_seed_offset: 910007
+        probe_lr: 0.001
+        probe_wd: 0.01
+        probe_head_seed_offset: 920003
+        target_steps: 4
+        use_entropy_gate: true
+      seeds:
+      - 666
+      - 667
+      - 668
+      student:
+        batch_size: 32
+        clip_grad_norm: 1.0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        model_name: EEGNet
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        weight_decay: 0.0001
+      teacher:
+        batch_size: 16
+        clip_grad_norm: 1.0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.0003
+        lr_scheduler: epoch_cosine
+        model_name: CBraMod
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        weight_decay: 0.1
+      test_fraction: 0.7
+  mirepnet_eegnet:
+    window_cam_kd:
+      calibration_fraction: 0.3
+      epochs: 100
+      main_ce_weight: 1.0
+      module:
+        target_mode: window_cam_kd
+        kd_weight: 0.5
+        temperature: 4.0
+        warmup_epochs: 10
+        ramp_epochs: 10
+        cam_weight: 0.0
+        cam_head_seed_offset: 910007
+        probe_lr: 0.001
+        probe_wd: 0.01
+        probe_head_seed_offset: 920003
+        target_steps: 4
+        use_entropy_gate: true
+      seeds:
+      - 666
+      - 667
+      - 668
+      student:
+        batch_size: 32
+        clip_grad_norm: 1.0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        model_name: EEGNet
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        weight_decay: 0.0001
+      teacher:
+        batch_size: 8
+        clip_grad_norm: 1.0
+        input_preprocessing: broadband_250Hz_8_30Hz_order4_filtfilt_calibration_EA_pad45
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        model_name: MIRepNet
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adam
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        weight_decay: 1.0e-06
+      test_fraction: 0.7

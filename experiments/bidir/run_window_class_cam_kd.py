@@ -15,7 +15,8 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 import config
-from collab.window_class_cam_kd import DetachedSpatialCAMProbe, WindowClassCAMKDLoss, TARGET_MODES
+from collab.window_class_cam_kd import (DetachedSpatialCAMProbe, WindowClassCAMKDLoss,
+                                      TARGET_MODES, reparameterize_student_cam)
 from collab.temporal_cam import TemporalCAM
 from experiments.bidir import fixed_fewshot as f
 from experiments.bidir.ce_rng_replay import build as build_ce_replay
@@ -24,8 +25,10 @@ from experiments.bidir.run_cam_ce import save_state
 from experiments.storage import require_external_output
 
 
-def student_objective(main_ce, cam_ce, auxiliary, effective_weight):
-    base = main_ce + 1.0 * cam_ce
+def student_objective(main_ce, cam_ce, auxiliary, effective_weight, cam_weight=1.0):
+    # Omit the graph entirely at zero: no hard-label gradient or AdamW update
+    # reaches the CAM head during the zero-KD warmup.
+    base = main_ce if cam_weight == 0 else main_ce + cam_weight * cam_ce
     return base if effective_weight == 0 else base + effective_weight * auxiliary
 
 
@@ -47,11 +50,13 @@ def effective_kd_weight(epoch, kd_weight=.5, warmup_epochs=10, ramp_epochs=10,
 
 def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_kd',
             kd_weight=.5, temperature=4., warmup_epochs=10, ramp_epochs=10,
-            hold_end_epoch=None, decay_end_epoch=None, recipe='v1'):
+            hold_end_epoch=None, decay_end_epoch=None, recipe='v1', cam_weight=1.0):
     if recipe == 'v2_decayed':
         from experiments.bidir import window_class_cam_kd_v2_protocol as p
     elif recipe == 'v1':
         from experiments.bidir import window_class_cam_kd_protocol as p
+    elif recipe == 'no_cam':
+        from experiments.bidir import wcc_no_cam_protocol as p
     else:
         raise ValueError('Unknown WCC recipe')
     out_dir = require_external_output(out_dir)
@@ -62,9 +67,9 @@ def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_
     if spec != p.job(pair, dataset, target_mode, subject, seed, spec['parity']):
         raise ValueError('Job identity mismatch')
     expected = p.expected_module(frozen, spec)
-    if (kd_weight, temperature, warmup_epochs, ramp_epochs, hold_end_epoch, decay_end_epoch) != tuple(
+    if (kd_weight, temperature, warmup_epochs, ramp_epochs, hold_end_epoch, decay_end_epoch, cam_weight) != tuple(
             expected.get(k) for k in ('kd_weight', 'temperature', 'warmup_epochs', 'ramp_epochs',
-                                     'hold_end_epoch', 'decay_end_epoch')):
+                                     'hold_end_epoch', 'decay_end_epoch', 'cam_weight')):
         raise ValueError('Runner differs from fixed entry')
     effective_kd_weight(1, kd_weight, warmup_epochs, ramp_epochs, hold_end_epoch, decay_end_epoch)
     protocol = frozen['protocol']
@@ -110,7 +115,7 @@ def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_
         labels = torch.as_tensor(split['y_cal'], dtype=torch.long)
         generator = torch.Generator().manual_seed(seed + int(protocol['shuffle_seed_offset']))
         module = dict(target_mode=target_mode, kd_weight=kd_weight, temperature=temperature,
-                      warmup_epochs=warmup_epochs, ramp_epochs=ramp_epochs, cam_weight=1.,
+                      warmup_epochs=warmup_epochs, ramp_epochs=ramp_epochs, cam_weight=cam_weight,
                       cam_head_seed_offset=910007, probe_lr=.001, probe_wd=.01,
                       probe_head_seed_offset=920003, target_steps=4, use_entropy_gate=True)
         if hold_end_epoch is not None:
@@ -185,7 +190,7 @@ def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_
                         grad_cosine=grad.get('cosine'), auxiliary_to_main_ratio=grad.get('auxiliary_to_main_ratio'),
                         effective_weight=effective, main_ce=float(main.detach()), cam_ce=float(cam_ce.detach()),
                         gradient_parameter=grad['parameter'], **diag))
-                loss = student_objective(main, cam_ce, kd, effective)
+                loss = student_objective(main, cam_ce, kd, effective, cam_weight=cam_weight)
                 if not torch.isfinite(loss): raise FloatingPointError('Nonfinite WCC loss')
                 loss.backward()
                 params = [v for group in opts[1].param_groups for v in group['params']]
@@ -206,9 +211,25 @@ def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_
             f.write_json(out_dir / 'progress.json', dict(epoch=epoch + 1, epochs=100, gpu=gpu))
             print(f'{pair} {target_mode} s{subject} seed{seed} epoch={epoch + 1}/100', flush=True)
         predictions, metrics = {}, {}
+        reparameterization = None
         for i, name in enumerate(names):
             models[i].eval()
-            parts, aux, avg, windows = [], [], [], []
+            parts, aux, avg, windows, folded = [], [], [], [], []
+            if i == 1:
+                native = reparameterize_student_cam(models[i], s_cam, name, alpha=.5)
+                count = sum(v.numel() for v in models[i].parameters())
+                folded_count = sum(v.numel() for v in native.parameters())
+                hooks = sum(len(m._forward_hooks) + len(m._forward_pre_hooks) + len(m._backward_hooks)
+                            for m in native.modules())
+                assert count == folded_count and hooks == 0
+                reparameterization = dict(alpha=.5, native_parameters=count, folded_parameters=folded_count,
+                    extra_parameters=0, extra_inference_flops=0, hooks=hooks, max_abs_logit_diff=0.,
+                    differing_predictions=0, classifier='fc' if name == 'ifnet' else 'fc1',
+                    native_module_types_preserved=all(type(a) is type(b) for a, b in
+                        zip(models[i].modules(), native.modules())),
+                    constraint_policy='effective native norm projection materialized; folded cap disabled'
+                        if name == 'ifnet' else 'native unconstrained linear',
+                    forward='native model(x); no CAM module or feature hook')
             with torch.no_grad():
                 for chunk in tests[i].split(batches[i]):
                     z = adapters[i].forward(models[i], chunk.to(device))[1]
@@ -216,21 +237,33 @@ def run_job(pair, dataset, subject, seed, gpu, out_dir, target_mode='window_cam_
                     if i == 1:
                         cam_z, cam_maps = s_cam.take(len(chunk))
                         aux.append(cam_z.argmax(-1).cpu())
-                        avg.append(((z + cam_z) / 2).argmax(-1).cpu())
+                        avg_z = (z + cam_z) / 2
+                        avg.append(avg_z.argmax(-1).cpu())
+                        folded_z = native(chunk.to(device))
+                        difference = float((folded_z - avg_z).abs().max())
+                        differing = int((folded_z.argmax(-1) != avg_z.argmax(-1)).sum())
+                        assert difference < 1e-4 and differing == 0, (difference, differing)
+                        reparameterization['max_abs_logit_diff'] = max(
+                            difference, reparameterization['max_abs_logit_diff'])
+                        reparameterization['differing_predictions'] += differing
+                        folded.append(folded_z.argmax(-1).cpu())
                         windows.append(F.adaptive_avg_pool1d(cam_maps, 4).argmax(1).cpu())
             pred = torch.cat(parts).numpy()
             predictions[name] = pred
             metrics[name] = p.metrics(split['y_test'], pred)
             if i == 1:
-                for key, values in (('cam_aux', aux), ('avg_head', avg), ('cam_windows', windows)):
+                for key, values in (('cam_aux', aux), ('avg_head', avg), ('cam_windows', windows), ('reparam', folded)):
                     predictions[name + '_' + key] = torch.cat(values).numpy()
                 metrics[name].update(cam_aux_accuracy=p.metrics(split['y_test'], predictions[name + '_cam_aux'])['accuracy'],
                     avg_head_accuracy=p.metrics(split['y_test'], predictions[name + '_avg_head'])['accuracy'],
                     window_accuracy=(predictions[name + '_cam_windows'] == split['y_test'][:, None]).mean(0).tolist())
                 metrics[name]['window_accuracy'] = [v * 100 for v in metrics[name]['window_accuracy']]
+                reparam_metrics = p.metrics(split['y_test'], predictions[name + '_reparam'])
+                metrics[name].update({'reparam_' + k: v for k, v in reparam_metrics.items()})
         result = dict(job=spec, identity=identity, pair=pair, dataset=dataset, subject=subject, seed=seed,
                       module=module, epochs=100, evaluation_scope='test', models=metrics,
-                      diagnostics=diagnostics, wall_seconds=time.monotonic() - started)
+                      diagnostics=diagnostics, reparameterization=reparameterization,
+                      wall_seconds=time.monotonic() - started)
         np.savez_compressed(out_dir / 'predictions.npz', uids=np.asarray(test_uids, dtype=str), y=split['y_test'], **predictions)
         f.write_json(out_dir / 'evaluation.json', result)
         f.write_json(out_dir / 'training.json', dict(history=history))
@@ -248,7 +281,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--folder', required=True)
     parser.add_argument('--gpu', type=int, required=True)
-    parser.add_argument('--recipe', choices=('v1', 'v2_decayed'), default='v1')
+    parser.add_argument('--recipe', choices=('v1', 'v2_decayed', 'no_cam'), default='v1')
+    parser.add_argument('--cam-weight', type=float, default=None)
     parser.add_argument('--kd-weight', type=float, default=None)
     parser.add_argument('--temperature', type=float, default=None)
     parser.add_argument('--warmup-epochs', type=int, default=None)
@@ -262,12 +296,14 @@ def main():
         spec = json.loads((out / 'job.json').read_text())
         if args.recipe == 'v2_decayed':
             from experiments.bidir import window_class_cam_kd_v2_protocol as p
+        elif args.recipe == 'no_cam':
+            from experiments.bidir import wcc_no_cam_protocol as p
         else:
             from experiments.bidir import window_class_cam_kd_protocol as p
         values = p.expected_module(p.read(p.ROOT / 'frozen.json'), spec)
         options = {k: getattr(args, k) if getattr(args, k) is not None else values.get(k)
                    for k in ('kd_weight', 'temperature', 'warmup_epochs', 'ramp_epochs',
-                             'hold_end_epoch', 'decay_end_epoch')}
+                             'hold_end_epoch', 'decay_end_epoch', 'cam_weight')}
         run_job(spec['pair'], spec['dataset'], spec['subject'], spec['seed'], args.gpu, out,
                 target_mode=spec['arm'], recipe=args.recipe, **options)
 

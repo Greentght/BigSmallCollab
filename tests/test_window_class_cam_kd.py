@@ -8,6 +8,70 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 from collab.window_class_cam_kd import DetachedSpatialCAMProbe, WindowClassCAMKDLoss, TARGET_MODES
+from collab.window_class_cam_kd import reparameterize_student_cam
+from collab.temporal_cam import TemporalCAM
+
+
+@pytest.mark.parametrize('architecture', ['ifnet', 'eegnet'])
+@pytest.mark.parametrize('alpha', [0., .25, .5, .75, 1.])
+def test_real_native_classifier_folding(architecture, alpha):
+    from models.ifnet.ifnet import IFNet
+    from models.eegnet.residual_eegnet import ResidualEEGNet
+    torch.set_num_threads(1)
+    torch.manual_seed(243)
+    model = (IFNet(22, 1000, 4) if architecture == 'ifnet' else
+             ResidualEEGNet(3, 1000, 2)).eval()
+    classes = model.num_classes
+    cam = TemporalCAM(model, architecture, classes).eval()
+    # Deliberately exceed the IFNet cap in both heads: naive folding is wrong.
+    with torch.no_grad():
+        cam.readout.weight.mul_(3.)
+        if architecture == 'ifnet':
+            model.fc.weight.mul_(30.)
+        classifier = model.fc if architecture == 'ifnet' else model.fc1
+        classifier.bias.copy_(torch.linspace(-.4, .6, classes))
+        cam.readout.bias.copy_(torch.linspace(.7, -.2, classes))
+    original = {k: v.clone() for k, v in model.state_dict().items()}
+    cam_state = {k: v.clone() for k, v in cam.state_dict().items()}
+    rng = torch.get_rng_state().clone()
+    folded = reparameterize_student_cam(model, cam, architecture, alpha)
+    assert torch.equal(torch.get_rng_state(), rng)
+    assert all(torch.equal(original[k], v) for k, v in model.state_dict().items())
+    assert all(torch.equal(cam_state[k], v) for k, v in cam.state_dict().items())
+    assert sum(p.numel() for p in folded.parameters()) == sum(p.numel() for p in model.parameters())
+    assert list(folded.state_dict()) == list(model.state_dict())
+    assert [type(m) for m in folded.modules()] == [type(m) for m in model.modules()]
+    assert not any(isinstance(m, TemporalCAM) for m in folded.modules())
+    assert all(not m._forward_hooks and not m._forward_pre_hooks and not m._backward_hooks
+               for m in folded.modules())
+    for batch in (1, 5):
+        x = torch.randn(batch, 22 if architecture == 'ifnet' else 3, 1000)
+        with torch.no_grad():
+            main = model(x)
+            auxiliary, _ = cam.take(batch)
+            expected = (1. - alpha) * main + alpha * auxiliary
+            actual = folded(x)
+        torch.testing.assert_close(actual, expected, atol=1e-5, rtol=0)
+        assert torch.equal(actual.argmax(-1), expected.argmax(-1))
+    cam.close()
+    # Native direct inference still works after the source CAM hook is deleted.
+    with torch.no_grad():
+        torch.testing.assert_close(folded(x), actual, atol=0, rtol=0)
+
+
+def test_folding_rejects_training_unsupported_architecture_and_invalid_alpha():
+    from models.eegnet.residual_eegnet import ResidualEEGNet
+    model = ResidualEEGNet(3, 1000, 2)
+    cam = TemporalCAM(model, 'eegnet', 2)
+    with pytest.raises(ValueError, match='eval'):
+        reparameterize_student_cam(model, cam, 'eegnet')
+    model.eval()
+    for alpha in (-.1, 1.1, float('nan')):
+        with pytest.raises(ValueError, match='alpha'):
+            reparameterize_student_cam(model, cam, 'eegnet', alpha)
+    with pytest.raises(ValueError, match='only IFNet and EEGNet'):
+        reparameterize_student_cam(model, cam, 'cbramod')
+    cam.close()
 
 
 class Teacher(nn.Module):
@@ -150,6 +214,45 @@ def test_zero_weight_objective_and_default_ramp():
     assert [_ramp(e, 10, 10) for e in (1, 10, 11, 20, 100)] == [0., 0., .1, 1., 1.]
 
 
+@pytest.mark.parametrize('architecture', ['ifnet', 'eegnet'])
+@pytest.mark.parametrize('kd_weight', [0.0, 0.5])
+def test_zero_cam_weight_head_receives_exclusively_wcc_gradient(architecture, kd_weight):
+    from experiments.bidir.run_window_class_cam_kd import student_objective
+    from models.ifnet.ifnet import IFNet
+    from models.eegnet.residual_eegnet import ResidualEEGNet
+    torch.set_num_threads(1)
+    torch.manual_seed(910007)
+    model = IFNet(22, 1000, 4) if architecture == 'ifnet' else ResidualEEGNet(3, 1000, 2)
+    cam = TemporalCAM(model, architecture, model.num_classes)
+    try:
+        parameters = tuple(cam.parameters())
+        optimizer = torch.optim.AdamW(list(model.parameters()) + list(parameters), lr=.01, weight_decay=.1)
+        assert all(any(p is v for g in optimizer.param_groups for v in g['params']) for p in parameters)
+        z = model(torch.randn(5, 22 if architecture == 'ifnet' else 3, 1000))
+        cam_logits, maps = cam.take(5)
+        labels = torch.arange(5) % model.num_classes
+        main, cam_ce = F.cross_entropy(z, labels), F.cross_entropy(cam_logits, labels)
+        teacher = (torch.randn(5, model.num_classes, 4) * 3).requires_grad_()
+        kd, _ = WindowClassCAMKDLoss()(teacher, maps)
+        expected = (torch.autograd.grad(kd_weight * kd, parameters, retain_graph=True)
+                    if kd_weight else [None] * len(parameters))
+        loss = student_objective(main, cam_ce, kd, kd_weight, cam_weight=0.0)
+        torch.testing.assert_close(loss, main if kd_weight == 0 else main + kd_weight * kd, atol=0, rtol=0)
+        before = [p.detach().clone() for p in parameters]
+        loss.backward()
+        assert teacher.grad is None
+        for p, target in zip(parameters, expected):
+            if target is None:
+                assert p.grad is None  # no AdamW decay/moment update during warmup
+            else:
+                torch.testing.assert_close(p.grad, target, atol=0, rtol=0)
+                assert p.grad.abs().sum() > 0
+        optimizer.step()
+        assert all(torch.equal(p, b) for p, b in zip(parameters, before)) == (kd_weight == 0)
+    finally:
+        cam.close()
+
+
 def test_manifest_size_and_parity_pairs():
     from experiments.bidir import window_class_cam_kd_protocol as p
     jobs = p.all_jobs()
@@ -236,18 +339,20 @@ def test_decayed_objective_has_exactly_zero_late_kd_gradient():
         assert kd.grad is None
 
 
-@pytest.mark.parametrize('recipe', ['v1', 'v2_decayed'])
+@pytest.mark.parametrize('recipe', ['v1', 'v2_decayed', 'no_cam'])
 def test_runner_cli_wires_frozen_schedule(tmp_path, monkeypatch, recipe):
     import json
     import sys
     from experiments.bidir import run_window_class_cam_kd as runner
     from experiments.bidir import window_class_cam_kd_protocol as v1
     from experiments.bidir import window_class_cam_kd_v2_protocol as v2
-    p = v1 if recipe == 'v1' else v2
+    from experiments.bidir import wcc_no_cam_protocol as no_cam
+    p = {'v1': v1, 'v2_decayed': v2, 'no_cam': no_cam}[recipe]
     spec = p.job('cbramod_ifnet', 'BNCI2014001', 'window_cam_kd', 0, 666)
     (tmp_path / 'job.json').write_text(json.dumps(spec))
     (tmp_path / 'frozen.json').write_text('{}')
-    module = dict(kd_weight=.5, temperature=4., warmup_epochs=10, ramp_epochs=10)
+    module = dict(kd_weight=.5, temperature=4., warmup_epochs=10, ramp_epochs=10,
+                  cam_weight=0. if recipe == 'no_cam' else 1.)
     if recipe == 'v2_decayed':
         module.update(kd_weight=.25, warmup_epochs=5, hold_end_epoch=35, decay_end_epoch=60)
     monkeypatch.setattr(p, 'ROOT', tmp_path)
@@ -256,13 +361,15 @@ def test_runner_cli_wires_frozen_schedule(tmp_path, monkeypatch, recipe):
     argv = ['worker', '--folder', str(tmp_path), '--gpu', '2']
     if recipe == 'v2_decayed':
         argv += ['--recipe', recipe, '--hold-end-epoch', '35', '--decay-end-epoch', '60']
+    elif recipe == 'no_cam':
+        argv += ['--recipe', recipe, '--cam-weight', '0.0']
     monkeypatch.setattr(sys, 'argv', argv)
     with patch.object(runner, 'run_job') as run:
         runner.main()
     assert run.call_args.args == ('cbramod_ifnet', 'BNCI2014001', 0, 666, 2, tmp_path)
     assert run.call_args.kwargs == dict(target_mode='window_cam_kd', recipe=recipe,
         **{k: module.get(k) for k in ('kd_weight', 'temperature', 'warmup_epochs', 'ramp_epochs',
-                                    'hold_end_epoch', 'decay_end_epoch')})
+                                    'hold_end_epoch', 'decay_end_epoch', 'cam_weight')})
 
 
 def test_v2_grid_and_identical_schedule_for_all_pairs():
@@ -360,3 +467,39 @@ def test_v2_complete_report_includes_all_pairs_subjects_and_verdicts(tmp_path, m
         assert len(pair['methods']) == 6 and pair['verdict']['supported']
         assert pair['paired']['vs_CE']['accuracy']['subject_deltas'] == [5.]*9
         assert pair['mechanism']['late_runs'] == 27 and pair['mechanism']['late_transfer_zero_all_runs']
+
+
+def test_no_cam_fixed_grid_and_only_declared_parameter_changes():
+    from experiments.bidir import wcc_no_cam_protocol as p
+    from experiments.bidir import window_class_cam_kd_protocol as old
+    from experiments.bidir import fixed_fewshot as f
+    specs = p.all_jobs()
+    assert len(specs) == len({str(s) for s in specs}) == 81
+    fresh = dict(parameters=f.parameter_yaml(p.PARAMETERS))
+    original = dict(parameters=f.parameter_yaml(old.PARAMETERS))
+    for spec in specs:
+        expected = dict(old.entry_for(original, spec))
+        expected['module'] = dict(expected['module'], cam_weight=0.0)
+        assert p.entry_for(fresh, spec) == expected
+    with pytest.raises(ValueError):
+        p.job(*p.CASES[0], 'window_cam_kd', 0, 666, True)
+
+
+def test_no_cam_report_refuses_incomplete_grid(tmp_path, monkeypatch):
+    from experiments.bidir import wcc_no_cam_protocol as p
+    from experiments.bidir import report_wcc_no_cam as report
+    destination = tmp_path / 'final'
+    monkeypatch.setattr(p, 'REPORT', destination)
+    monkeypatch.setattr(p, 'verify_frozen', lambda frozen: None)
+    monkeypatch.setattr(p, 'validate_job', lambda frozen, spec: False)
+    with pytest.raises(ValueError, match='requires all 81 jobs; missing 81'):
+        report.report({})
+    assert not destination.exists()
+
+
+def test_no_cam_decision_is_endpoint_specific_and_strict():
+    from experiments.bidir.report_wcc_no_cam import decision
+    assert decision(dict(ci95=[.01, 1.])) == 'remove CAM_CE'
+    assert decision(dict(ci95=[-1., -.01])) == 'keep CAM_CE'
+    assert decision(dict(ci95=[0., 1.])).startswith('inconclusive')
+    assert decision(dict(ci95=[-1., 0.])).startswith('inconclusive')

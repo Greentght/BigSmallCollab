@@ -2,12 +2,68 @@
 from __future__ import annotations
 
 import math
+import copy
 
 import torch
 from torch import nn
 from torch.nn import functional as F
 
 TARGET_MODES = ('window_cam_kd', 'trial_to_window_kd', 'shuffled_window_kd', 'uniform_smooth')
+
+
+def reparameterize_student_cam(model, cam_head, architecture, alpha=0.5):
+    """Fold a temporal average-feature classifier into a native eval classifier.
+
+    IFNet flattens stem [B,D,T] directly; EEGNet applies eval-identity dropout
+    after pooling3 [B,D,1,T], then flattens. Channel-major flattening makes each
+    CAM coefficient contribute weight/T at every temporal coordinate. The
+    original model, CAM readout, hooks and RNG are left untouched.
+
+    IFNet's LinearWithConstraint projects even during eval. Materialize its
+    effective native weights once, then disable projection on the copy: the
+    merged classifier need not satisfy the original head's training norm cap.
+    This changes no module types, state-dict keys, parameter counts or graph
+    operations. The result is an inference model; retraining is not equivalent.
+    """
+    if architecture not in ('ifnet', 'eegnet'):
+        raise ValueError('CAM folding supports only IFNet and EEGNet')
+    if not math.isfinite(alpha) or not 0. <= alpha <= 1.:
+        raise ValueError('alpha must be finite and in [0,1]')
+    if any(m.training for m in model.modules()):
+        raise ValueError('CAM folding requires model.eval()')
+    if cam_head.architecture != architecture:
+        raise ValueError('CAM architecture differs from student')
+    name = 'fc' if architecture == 'ifnet' else 'fc1'
+    classifier, readout = getattr(model, name), cam_head.readout
+    if (not isinstance(classifier, nn.Linear) or not isinstance(readout, nn.Conv1d)
+            or readout.kernel_size != (1,) or readout.groups != 1
+            or readout.out_channels != classifier.out_features
+            or classifier.in_features % readout.in_channels):
+        raise ValueError('Incompatible native classifier / temporal readout')
+    # Do not deepcopy the hook's owner (which can hold non-leaf feature tensors).
+    merged = copy.deepcopy(model, {id(cam_head): cam_head})
+    for module in merged.modules():
+        module._forward_hooks.clear()
+        module._forward_pre_hooks.clear()
+        module._backward_hooks.clear()
+    target = getattr(merged, name)
+    d, k = readout.in_channels, classifier.out_features
+    steps = classifier.in_features // d
+    with torch.no_grad():
+        weight = classifier.weight.detach()
+        if architecture == 'ifnet':
+            weight = torch.renorm(weight, p=2, dim=0, maxnorm=classifier.max_norm)
+            target.max_norm = float('inf')
+        cam_weight = readout.weight.detach().to(weight).squeeze(-1)
+        target.weight.copy_(((1. - alpha) * weight.reshape(k, d, steps)
+                            + (alpha / steps) * cam_weight.unsqueeze(-1)).reshape(k, d * steps))
+        if target.bias is None:
+            if readout.bias is not None and alpha != 0:
+                raise ValueError('Native classifier has no bias to fold CAM bias into')
+        else:
+            cam_bias = 0. if readout.bias is None else readout.bias.detach().to(target.bias)
+            target.bias.copy_((1. - alpha) * classifier.bias.detach() + alpha * cam_bias)
+    return merged.eval()
 
 
 class DetachedSpatialCAMProbe(nn.Module):
