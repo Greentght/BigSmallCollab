@@ -357,7 +357,8 @@ def prune_replay_checkpoints(records,summary):
             if key not in teachers:
                 source=ARTIFACT/'teacher_terminals'/g['dataset']/f's{g["subject"]}_seed666.pt'
                 state=torch.load(source,map_location='cpu',weights_only=False)
-                save_tensor(teacher_target,dict(teacher=state['teacher'],dataset=g['dataset'],subject=g['subject'],seed=666))
+                save_tensor(teacher_target,dict(teacher=state['teacher'],probe=state.get('probe'),
+                    dataset=g['dataset'],subject=g['subject'],seed=666,original_terminal_sha256=sha(source)))
                 teachers[key]=teacher_target
                 retained.append(dict(path=str(teacher_target),sha256=sha(teacher_target),kind='Teacher CE'))
             for arm in g['parity']:
