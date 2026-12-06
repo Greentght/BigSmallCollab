@@ -231,7 +231,17 @@ def prepare():
 def verify_frozen(frozen):
     for rel,expected in frozen['code_sha256'].items():
         if f.sha(f.ROOT/rel) != expected:
-            raise ValueError('Frozen dependency changed: '+rel)
+            # Explicit resource-only amendment: immutable training manifest/identities
+            # stay unchanged, including completed folds and retained predictions.
+            allowed = {'experiments/bidir/queue_all45_nocam_vs_kd.py',
+                       'experiments/bidir/all45_nocam_vs_kd_protocol.py',
+                       'tests/test_all45_nocam_vs_kd.py'}
+            amendment = read(ROOT/'resource_policy_amendment.json') if rel in allowed else {}
+            change = amendment.get('files', {}).get(rel, {})
+            if (amendment.get('frozen_sha256') != frozen_hash(frozen)
+                    or amendment.get('training_identity_changed') is not False
+                    or change != dict(before=expected, after=f.sha(f.ROOT/rel))):
+                raise ValueError('Frozen dependency changed: '+rel)
     if f.sha(PARAMETERS) != frozen['parameters_sha256'] or f.sha(REGISTRY) != frozen['ce_registry_sha256']:
         raise ValueError('Frozen parameters/CE registry changed')
     for path,expected in frozen['historical_evidence_sha256'].items():

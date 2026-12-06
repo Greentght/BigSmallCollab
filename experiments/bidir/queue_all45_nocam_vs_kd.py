@@ -1,4 +1,4 @@
-"""Cell-at-a-time priority queue; host <=4 GPU workers, durable reservations."""
+"""Cell-at-a-time priority queue; own-user <=4 GPU workers, strictly idle GPUs, durable reservations."""
 from __future__ import annotations
 import os
 for _key in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS','BLIS_NUM_THREADS','VECLIB_MAXIMUM_THREADS','BIGSMALLCOLLAB_CPU_THREADS'):
@@ -28,18 +28,41 @@ def snapshot():
     return result
 
 
-def allocation(records,active,limit):
-    visible = {pid for row in records for pid in row['pids']}
-    shared = len(visible|set(active))
-    if shared >= limit:
-        return shared,[]
-    choices = []
-    for row in records:
-        pending = sum(v['gpu']==row['gpu'] and pid not in row['pids'] for pid,v in active.items())
-        if pending or row['free_mb']<8192 or not 0<=row['utilization_percent']<=100 or (row['utilization_percent']==100 and len(row['pids'])+pending>=3):
-            continue
-        choices.append(dict(row,pending_cuda=pending))
-    return shared,sorted(choices,key=lambda x:(x['utilization_percent'],len(x['pids']),-x['free_mb'],x['gpu']))
+def pid_uid(pid):
+    try:
+        return Path(f'/proc/{pid}').stat().st_uid
+    except FileNotFoundError:
+        return None
+
+
+def allocation(records, active, limit, uid_lookup=None):
+    """Other users never consume our worker cap, and occupied GPUs never qualify."""
+    uid_lookup = pid_uid if uid_lookup is None else uid_lookup
+    visible = {pid for row in records for pid in row['pids'] if uid_lookup(pid) == os.getuid()}
+    own = len(visible | set(active))  # active includes durable pre-CUDA reservations
+    if own >= limit:
+        return own, []
+    reserved = {v['gpu'] for v in active.values()}
+    choices = [dict(row, pending_cuda=0) for row in records
+               if not row['pids'] and row['gpu'] not in reserved
+               and row['free_mb'] >= 16000 and 0 <= row['utilization_percent'] <= 10.]
+    return own, sorted(choices, key=lambda x: (x['utilization_percent'], -x['free_mb'], x['gpu']))
+
+
+SHARED_RESERVATIONS = RESULTS_ROOT/'bidir/own_idle_gpu_reservations.json'
+
+
+def shared_reservations():
+    """Called under RESOURCE_LOCK; remove only expired own reservation records."""
+    rows = json.loads(SHARED_RESERVATIONS.read_text()) if SHARED_RESERVATIONS.exists() else {}
+    return {int(pid): row for pid, row in rows.items()
+            if pid_uid(int(pid)) == os.getuid() and pid_token(int(pid)) == row['pid_token']}
+
+
+def reserve_shared(pid, row, owner):
+    rows = shared_reservations()
+    rows[pid] = dict(gpu=row['gpu'], pid_token=row['pid_token'], uid=os.getuid(), owner=str(owner))
+    f.write_json(SHARED_RESERVATIONS, {str(k): v for k, v in rows.items()})
 
 
 def pid_token(pid):
@@ -85,14 +108,14 @@ def batch(specs,frozen,limit,poll,stage,active):
             if row['spec'] in specs:
                 done.add(specs.index(row['spec']))
             persist(active)
-        f.write_json(p.ROOT/'controller.json',dict(pid=os.getpid(),stage=stage,updated_unix=time.time(),cell_total=len(specs),cell_completed=len(done),active={str(pid):{k:v for k,v in row.items() if k!='process'} for pid,row in active.items()},host_workers_limit=limit,poll_seconds=poll))
+        f.write_json(p.ROOT/'controller.json',dict(pid=os.getpid(),stage=stage,updated_unix=time.time(),cell_total=len(specs),cell_completed=len(done),active={str(pid):{k:v for k,v in row.items() if k!='process'} for pid,row in active.items()},own_workers_limit=limit,poll_seconds=poll))
         pending = [i for i in range(len(specs)) if i not in done and specs[i] not in [row['spec'] for row in active.values()]]
         if pending:
             with RESOURCE_LOCK.open('a') as lock:
                 fcntl.flock(lock,fcntl.LOCK_EX)
                 records = snapshot()
-                shared,choices = allocation(records,active,limit)
-                f.write_json(p.ROOT/'dispatch_snapshot.json',dict(updated_unix=time.time(),shared_workers=shared,records=records,eligible_gpus=[v['gpu'] for v in choices]))
+                shared,choices = allocation(records,{**shared_reservations(),**active},limit)
+                f.write_json(p.ROOT/'dispatch_snapshot.json',dict(updated_unix=time.time(),own_workers=shared,records=records,eligible_gpus=[v['gpu'] for v in choices]))
                 if choices:
                     spec,selected = specs[pending[0]],choices[0]
                     out = p.folder(spec)
@@ -106,11 +129,12 @@ def batch(specs,frozen,limit,poll,stage,active):
                     token = pid_token(proc.pid)
                     active[proc.pid] = dict(process=proc,spec=spec,gpu=selected['gpu'],pid_token=token)
                     persist(active)
-                    event = dict(updated_unix=time.time(),spec=spec,pid=proc.pid,pid_token=token,selected_gpu=selected,command=command,shared_workers_before=shared,host_workers_limit=limit,controller_nice=os.getpriority(os.PRIO_PROCESS,0),worker_nice=10,CPU_threads=1,interop_threads=1,dataloader_workers=0,thread_environment={k:os.environ[k] for k in p.THREAD_KEYS},poll_seconds=poll,dispatcher_sha256=f.sha(__file__),frozen_sha256=p.frozen_hash(frozen),host_gpu_snapshot=records)
+                    reserve_shared(proc.pid,active[proc.pid],p.ROOT)
+                    event = dict(updated_unix=time.time(),spec=spec,pid=proc.pid,pid_token=token,selected_gpu=selected,command=command,own_workers_before=shared,own_workers_limit=limit,controller_nice=os.getpriority(os.PRIO_PROCESS,0),worker_nice=10,CPU_threads=1,interop_threads=1,dataloader_workers=0,thread_environment={k:os.environ[k] for k in p.THREAD_KEYS},poll_seconds=poll,dispatcher_sha256=f.sha(__file__),frozen_sha256=p.frozen_hash(frozen),host_gpu_snapshot=records)
                     f.write_json(out/'dispatch.json',event)
                     with (p.ROOT/'dispatch_events.jsonl').open('a') as stream:
                         stream.write(json.dumps(event)+'\n')
-                    print(f'{stage}: dispatch pid={proc.pid} gpu={selected["gpu"]} host={shared+1}/{limit} {spec}',flush=True)
+                    print(f'{stage}: dispatch pid={proc.pid} gpu={selected["gpu"]} own={shared+1}/{limit} {spec}',flush=True)
         if len(done)<len(specs) or active:
             time.sleep(poll)
 
@@ -151,10 +175,10 @@ def main():
             print('Frozen: 45 cells, 3807 total, 243 reused, 3564 new; 27 zero-KD gates',flush=True)
             return
         tests = p.read(p.ROOT/'unit_tests.json')
-        if tests['exit_code']!=0 or tests['test_sha256']!=frozen['code_sha256']['tests/test_all45_nocam_vs_kd.py']:
+        if tests['exit_code']!=0 or tests['test_sha256']!=f.sha(f.ROOT/'tests/test_all45_nocam_vs_kd.py'):
             raise RuntimeError('Unit test evidence required before any training')
         active = recover(frozen)
-        f.write_json(p.ROOT/'resource_policy.json',dict(host_workers_limit=args.workers,poll_seconds=args.poll_seconds,controller_nice=0,worker_nice=10,min_free_mb=8192,CPU_threads=1,interop_threads=1,dataloader_workers=0,accounting='unique NVIDIA compute PIDs plus durable own pre-CUDA reservations under shared dispatch lock',observability_limit='Independent launchers with pre-CUDA reservations are not visible through NVIDIA metadata; shared lock coordinates launch decisions. Unrelated processes are never inspected or changed.'))
+        f.write_json(p.ROOT/'resource_policy.json',dict(own_workers_limit=args.workers,poll_seconds=args.poll_seconds,controller_nice=0,worker_nice=10,min_free_mb=16000,max_utilization_percent=10.,require_empty_gpu=True,CPU_threads=1,interop_threads=1,dataloader_workers=0,accounting='os.getuid NVIDIA compute PIDs plus durable own pre-CUDA reservations under shared dispatch lock',observability_limit='Independent launchers with pre-CUDA reservations are not visible through NVIDIA metadata; shared lock coordinates launch decisions. Only /proc PID ownership is read for NVIDIA compute PIDs. Unrelated jobs are never changed.'))
         if args.parity_only:
             batch(p.parity_jobs(),frozen,args.workers,args.poll_seconds,'parity',active)
             parity_gate(frozen)

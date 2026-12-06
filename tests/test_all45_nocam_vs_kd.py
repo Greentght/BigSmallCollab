@@ -149,17 +149,16 @@ def test_matrix_counts_order_and_parity_coverage():
         p.job('neurogpt_adfcnn','AlexMI',p.ARMS[0],8,666)
 
 
-def test_resource_accounting_includes_pending_and_unrelated_compute_pids():
-    records = [dict(gpu=0,free_mb=9000,utilization_percent=0,pids=[101]),dict(gpu=1,free_mb=9000,utilization_percent=100,pids=[102,103])]
-    shared,choices = allocation(records,{104:dict(gpu=0)},4)
-    assert shared==4 and choices==[]
-    shared,choices = allocation(records,{},4)
-    assert shared==3 and choices[0]['gpu']==0
-    shared,choices = allocation(records,{101:dict(gpu=0)},4)
-    assert shared==3
-    assert allocation([dict(gpu=0,free_mb=9000,utilization_percent=100,pids=[1,2,3])],{},4)[1]==[]
-    assert allocation([dict(gpu=0,free_mb=8191,utilization_percent=0,pids=[])],{},4)[1]==[]
-    assert allocation([dict(gpu=0,free_mb=9000,utilization_percent=0,pids=[])],{1:dict(gpu=0)},4)[1]==[]
+def test_resource_accounting_own_uid_and_strict_idle():
+    uid = os.getuid()
+    lookup = lambda pid: uid if pid == 104 else uid + 1
+    records = [dict(gpu=0,free_mb=24256,utilization_percent=0,pids=[]),
+               dict(gpu=1,free_mb=22506,utilization_percent=0,pids=[101,102,103])]
+    own, choices = allocation(records,{},4,lookup)
+    assert own == 0 and [r['gpu'] for r in choices] == [0]
+    assert allocation(records,{104:dict(gpu=0)},4,lookup)[1] == []
+    assert allocation([dict(gpu=0,free_mb=15999,utilization_percent=0,pids=[])],{},4,lookup)[1] == []
+    assert allocation([dict(gpu=0,free_mb=24256,utilization_percent=11,pids=[])],{},4,lookup)[1] == []
 
 
 def test_subject_seed_aggregation_and_paired_ci():
