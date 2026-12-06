@@ -129,6 +129,15 @@ def test_dispatch_policy():
     assert s.eligible([dict(rows[0],utilization_percent=None)],{},0)==[]
 
 
+@pytest.mark.parametrize('field,value',[('extra_inference_flops',None),('max_abs_logit_diff',1e-4),
+    ('max_abs_logit_diff',float('nan')),('extra_parameters',1),('hooks',1)])
+def test_folding_metadata_requires_explicit_finite_zero_cost(field,value):
+    row=dict(max_abs_logit_diff=1e-6,differing_predictions=0,extra_parameters=0,
+        extra_inference_flops=0,hooks=0,native_module_types_preserved=True)
+    s.verify_folding(row);row[field]=value
+    with pytest.raises(ValueError,match='Native folding'):s.verify_folding(row)
+
+
 def test_native_folding_both_architectures():
     from models.ifnet.ifnet import IFNet
     from models.eegnet.residual_eegnet import ResidualEEGNet

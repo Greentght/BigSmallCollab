@@ -55,8 +55,14 @@ def verify_parity_record(row):
     if sha(row['reference'])!=row['reference_sha256'] or sha(Path(row['reference']).with_name('predictions.npz'))!=row['reference_predictions_sha256']:
         raise ValueError('Retained prediction source changed')
     folding=row.get('folding')
-    if folding and (folding['max_abs_logit_diff']>=1e-4 or folding['differing_predictions'] or
-        folding['extra_parameters'] or folding['extra_inference_flops'] or folding['hooks'] or
+    if folding is not None:
+        verify_folding(folding)
+
+
+def verify_folding(folding):
+    if (folding is None or not np.isfinite(folding['max_abs_logit_diff']) or
+        folding['max_abs_logit_diff']>=1e-4 or
+        any(folding[k]!=0 for k in ('differing_predictions','extra_parameters','extra_inference_flops','hooks')) or
         not folding['native_module_types_preserved']):
         raise ValueError('Native folding parity mismatch')
 
@@ -73,8 +79,10 @@ def validated_record(pair, dataset, subject, seed):
         or (value['pair'],value['dataset'],value['subject'],value['seed'])!=(pair,dataset,subject,seed)
         or set(value['parity'])!=set(ARMS)):
         raise ValueError('Completed analysis identity mismatch: '+str(path))
-    for row in value['parity'].values():
+    for arm,row in value['parity'].items():
         verify_parity_record(row)
+        if arm in ('wcc_no_cam_folded','aux_fc_kd_folded'):
+            verify_folding(row['folding'])
     for section in ('confidence','geometry','representation','neurophysiology','temporal','faithfulness'):
         if not value.get(section):
             raise ValueError('Incomplete analysis module: '+section)
@@ -294,9 +302,8 @@ def reproduce(pair,ds,arm,subject,seed,gpu):
                 comparisons.append(dict(head=name+'_vs_fixed_ce',differing_predictions=0,trials=len(y)))
         doc=json.loads((output/'evaluation.json').read_text())
         r=doc.get('reparameterization')
-        if r is not None and (r['max_abs_logit_diff']>=1e-4 or r['differing_predictions'] or
-            r['extra_parameters'] or r['extra_inference_flops'] or r['hooks'] or not r['native_module_types_preserved']):
-            raise ValueError('Native folding parity mismatch')
+        if r is not None or arm in ('wcc_no_cam_folded','aux_fc_kd_folded'):
+            verify_folding(r)
         return doc
     facade.validate_result=validate
     teacher_dir=require_external_output(DATA_CACHE_ROOT/'diagnostics/wcc_nocam_folded_step2_v1/teacher_replay'/ds/f's{subject}_seed{seed}')
