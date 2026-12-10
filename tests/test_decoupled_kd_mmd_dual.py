@@ -178,7 +178,10 @@ def test_completed_identity_failure_never_silently_retrains(tmp_path,monkeypatch
 
 
 def test_storage_routes():
-    assert str(p.EXT_ROOT)=='/data1/llx/BigSmallcollab/results/diagnostics/decoupled_kd_mmd_dual_v1'
+    # Other installations can resolve the historical /data1 root through the
+    # storage migration layer; the active host's actual path is audited at run time.
+    assert p.EXT_ROOT==p.require_external_output(p.RESULTS_ROOT/'diagnostics'/p.NAME)
+    assert p.f.ROOT not in p.EXT_ROOT.parents
     assert p.REPORT_DIR==p.REPORTS_ROOT/'decoupled_kd_mmd_dual_v1'
     assert not p.REPORTS_ROOT.is_symlink()
 
