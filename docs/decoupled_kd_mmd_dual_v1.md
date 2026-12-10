@@ -64,7 +64,7 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export NUMEXPR_NUM_THREADS=1 BLIS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 export BIGSMALLCOLLAB_CPU_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 PY=/home/lixinli/anaconda3/envs/mirepnet/bin/python
-nice -n 10 "$PY" -B -m pytest -q tests/test_decoupled_kd_mmd_dual.py
+nice -n 10 "$PY" -B -m pytest -p no:cacheprovider -q tests/test_decoupled_kd_mmd_dual.py
 nice -n 10 "$PY" -u -B -m diagnostics.decoupled_kd_mmd_dual_experiment --parity-only --workers 4 --poll-seconds 10
 nice -n 10 "$PY" -u -B -m diagnostics.decoupled_kd_mmd_dual_experiment --workers 4 --poll-seconds 10
 ```
