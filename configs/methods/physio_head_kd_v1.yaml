@@ -1,0 +1,716 @@
+# Independent fixed physiological-head recipes; no scores or run identities.
+seeds:
+- 666
+- 667
+- 668
+epochs: 100
+outer_folds: 5
+beta_align: 1.0
+beta_feat: 1.0
+joint_lambda_grid:
+- 0.01
+- 0.1
+- 1.0
+joint_max_iter: 60
+selection_nll_min_gain: 0.01
+selection_allow_accuracy_loss: false
+form2_residual: false
+entries:
+  BNCI2014001:
+    cbramod_ifnet:
+      student:
+        batch_size: 16
+        clip_grad_norm: 1.0
+        cpu_threads: 1
+        dataloader_workers: 0
+        dataset: BNCI2014001
+        epochs: 100
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        method: ce
+        model_name: IFNet
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        test_percentage: 0.7
+        train_percentage: 0.3
+        warmup_epochs: 0
+        weight_decay: 0.01
+      arms:
+        physio_only_form1_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        frozen_fm_only_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+    cbramod_eegnet:
+      student:
+        batch_size: 32
+        clip_grad_norm: 1.0
+        cpu_threads: 1
+        dataloader_workers: 0
+        dataset: BNCI2014001
+        epochs: 100
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        method: ce
+        model_name: EEGNet
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        test_percentage: 0.7
+        train_percentage: 0.3
+        warmup_epochs: 0
+        weight_decay: 0.0001
+      arms:
+        physio_only_form1_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        frozen_fm_only_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+    cbramod_adfcnn:
+      student:
+        batch_size: 32
+        clip_grad_norm: 1.0
+        cpu_threads: 1
+        dataloader_workers: 0
+        dataset: BNCI2014001
+        epochs: 100
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        method: ce
+        model_name: ADFCNN
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        test_percentage: 0.7
+        train_percentage: 0.3
+        warmup_epochs: 0
+        weight_decay: 0.0001
+      arms:
+        physio_only_form1_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        frozen_fm_only_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+  BNCI2014001-4:
+    cbramod_ifnet:
+      student:
+        batch_size: 16
+        clip_grad_norm: 1.0
+        cpu_threads: 1
+        dataloader_workers: 0
+        dataset: BNCI2014001-4
+        epochs: 100
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        method: ce
+        model_name: IFNet
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        test_percentage: 0.7
+        train_percentage: 0.3
+        warmup_epochs: 0
+        weight_decay: 0.01
+      arms:
+        physio_only_form1_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        frozen_fm_only_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+    mirepnet_ifnet:
+      student:
+        batch_size: 16
+        clip_grad_norm: 1.0
+        cpu_threads: 1
+        dataloader_workers: 0
+        dataset: BNCI2014001-4
+        epochs: 100
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        method: ce
+        model_name: IFNet
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        test_percentage: 0.7
+        train_percentage: 0.3
+        warmup_epochs: 0
+        weight_decay: 0.01
+      arms:
+        physio_only_form1_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        frozen_fm_only_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+    mirepnet_eegnet:
+      student:
+        batch_size: 32
+        clip_grad_norm: 1.0
+        cpu_threads: 1
+        dataloader_workers: 0
+        dataset: BNCI2014001-4
+        epochs: 100
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        label_smoothing: 0.0
+        lr: 0.001
+        lr_scheduler: epoch_cosine
+        method: ce
+        model_name: EEGNet
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        optimizer_eps: 1.0e-08
+        optimizer_type: adamw
+        randomness:
+          dropout_stream: shared_global_teacher_then_student
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          shuffle_seed_offset: 100003
+        scheduler_update: epoch_end
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        test_percentage: 0.7
+        train_percentage: 0.3
+        warmup_epochs: 0
+        weight_decay: 0.0001
+      arms:
+        physio_only_form1_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        frozen_fm_only_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form1_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_oof_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
+        form2_insample_folded:
+          kd_weight: 0.5
+          temperature: 4.0
+          warmup_epochs: 5
+          ramp_epochs: 5
+          aux_ce_weight: 0.0
+          alpha: 0.5
+          head_lr_multiplier: 1.0
+          head_seed_offset: 910007
+          feature_loss: smooth_l1
+          feature_loss_weight: 1.0
+          column_gate: simplex_pi
+          native_max_norm: true
