@@ -47,6 +47,12 @@ BNCI2015001_chn_names=['FC3', 'FCZ', 'FC4', 'C5', 'C3', 'C1', 'CZ', 'C2', 'C4', 
 
 BNCI2014004_chn_names=['C3', 'CZ', 'C4']
 
+# Native MOABB EEG order, verified against every exported raw session/run.
+BNCI2014008_chn_names = ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8']
+BNCI2014009_chn_names = ['Fz', 'Cz', 'Pz', 'Oz', 'P3', 'P4', 'PO7', 'PO8',
+                       'F3', 'F4', 'FCz', 'C3', 'C4', 'CP3', 'CPz', 'CP4']
+Nakanishi2015_chn_names = ['PO7', 'PO3', 'POz', 'PO4', 'PO8', 'O1', 'Oz', 'O2']
+
 Zhou_chn_names=['FP1','FP2','FC3', 'FCZ', 'FC4',  'C3',  'CZ', 'C4', 'CP3', 'CPZ', 'CP4','O1', 'OZ', 'O2']
 
 Weibo_chn_names = [

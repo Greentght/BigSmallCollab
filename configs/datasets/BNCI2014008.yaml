@@ -1,0 +1,19 @@
+# All-session source; EEG-FM-Compass evaluates native session 0 (alias 0train).
+paradigm: P300
+primary_metric: balanced_accuracy
+num_classes: 2
+channels: 8
+num_subjects: 8
+sample_rate: 256
+channel_names: [Fz, Cz, Pz, Oz, P3, P4, PO7, PO8]
+class_mapping: {Target: 0, NonTarget: 1}
+source_directory: /data1/llx/BNCI2014008/wide_fre_band
+source_bandpass_hz: [0.1, 75.0]
+fewshot_train_fraction: 0.05
+val_split: 0.95
+seeds: [0, 1, 2]
+split_order: chronological_per_subject_per_class
+loso:
+  source_directory: /data1/llx/BNCI2014008/wide_fre_band
+  selected_session: 0train
+  native_selected_session: '0'

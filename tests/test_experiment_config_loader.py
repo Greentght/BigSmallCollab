@@ -162,11 +162,14 @@ pairs:
 
 
 def test_shipped_configs_are_one_method_with_every_selected_pair_unique():
-    paths = sorted(EXPERIMENT_CONFIG_DIR.glob("*.yaml"))
-    assert {path.stem for path in paths} == {
+    # This contract covers the published single-method entry points. Other
+    # experiment families and local tuning YAMLs can coexist in this directory.
+    names = {
         "distill_kd", "distill_kd_masked", "distill_mmd", "distill_kd_mmd", "distill_mi",
         "fusion_avg_prob", "fusion_concat_mlp", "fusion_gate_conf_acc",
     }
+    paths = [EXPERIMENT_CONFIG_DIR / f"{name}.yaml" for name in sorted(names)]
+    assert all(path.is_file() for path in paths)
     methods = set()
     for path in paths:
         raw = yaml.safe_load(path.read_text())
@@ -186,7 +189,11 @@ def test_shipped_configs_are_one_method_with_every_selected_pair_unique():
 
 def test_probability_mi_config_is_subjectwise_and_has_exact_three_conditions():
     loaded = load_experiment(ROOT / "configs/experiments/distill_mi.yaml")
-    assert len(loaded["runs"]) == 5  # one pair x five datasets x fewshot
+    # The published MI pilot config selects four datasets and excludes 001-4.
+    assert {run["dataset"] for run in loaded["runs"]} == {
+        "BNCI2014001", "BNCI2014004", "BNCI2015001", "AlexMI",
+    }
+    assert len(loaded["runs"]) == 4  # one pair x four datasets x fewshot
     assert {run["protocol"] for run in loaded["runs"]} == {"fewshot"}
     assert all(run["subjects"] is None for run in loaded["runs"])
     assert all(run["methods"] == ["Base", "KD_all", "CE_MI"]

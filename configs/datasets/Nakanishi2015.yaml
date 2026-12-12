@@ -1,0 +1,31 @@
+paradigm: SSVEP
+alias: Dial
+primary_metric: balanced_accuracy
+num_classes: 12
+channels: 8
+num_subjects: 10
+sample_rate: 256
+channel_names: [PO7, PO3, POz, PO4, PO8, O1, Oz, O2]
+class_mapping:
+  '10.25': 0
+  '10.75': 1
+  '11.25': 2
+  '11.75': 3
+  '12.25': 4
+  '12.75': 5
+  '13.25': 6
+  '13.75': 7
+  '14.25': 8
+  '14.75': 9
+  '9.25': 10
+  '9.75': 11
+source_directory: /data1/llx/Nakanishi2015/wide_fre_band
+source_bandpass_hz: [1.0, 70.0]
+baseline: null
+fewshot_train_fraction: 0.80
+val_split: 0.20
+seeds: [0, 1, 2]
+split_order: chronological_per_subject_per_class
+loso:
+  source_directory: /data1/llx/Nakanishi2015/wide_fre_band
+  selected_session: null
