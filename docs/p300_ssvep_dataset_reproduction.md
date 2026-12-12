@@ -131,6 +131,12 @@ independent stochastic repetitions. Differences above one percentage point
 are reported as numerical parity failures with limitations and alternative
 explanations; no test-score tuning is performed.
 
+The final summary keeps fold metrics and SHA-256 references to companion
+prediction reports. Its merger independently recomputes each fold's balanced
+accuracy and the equal-weight subject mean, verifies prediction counts and
+source identities, and rejects conflicting records. This keeps summary.json
+compact while retaining all predictions for audit without refitting.
+
 The fixed cohort diagnostic is `experiments.finetune.diagnose_ssvep_legacy_cohort`.
 It uses the original MOABB 1.2.0 list (subjects 1–9), the same ten-subject
 verified source, and the unchanged reference TRCA defaults. It creates no new

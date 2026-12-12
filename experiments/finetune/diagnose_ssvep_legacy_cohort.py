@@ -18,9 +18,10 @@ import time
 
 import mne
 import numpy as np
+from sklearn.metrics import balanced_accuracy_score
 from threadpoolctl import threadpool_limits
 
-from data.p300_ssvep_source import SOURCE_ROOTS, load_source, sha256
+from data.p300_ssvep_source import SOURCE_ROOTS, file_record, load_source, sha256
 from experiments.finetune.export_p300_ssvep_wideband import atomic_json
 from experiments.finetune.p300_ssvep_runtime import configure_torch, resource_record
 from experiments.finetune.verify_p300_ssvep_eegfm_parity import (
@@ -87,6 +88,55 @@ def diagnose(preset="model_defaults"):
             "resources": resource_record(), "results": results}
 
 
+def metric_view(row):
+    """Compact metrics while predictions remain in checksummed companion files."""
+    result = {k: v for k, v in row.items() if k != "prediction_report"}
+    if "folds" in row:
+        result["folds"] = [{k: v for k, v in fold.items()
+                            if k not in {"test_source_rows", "truth", "prediction"}}
+                           for fold in row["folds"]]
+    return result
+
+
+def compact_diagnostic(value, filename):
+    compact = dict(value)
+    compact["results"] = [metric_view(r) for r in value["results"]]
+    compact["prediction_report"] = {"path": filename,
+                                     **file_record(require_report_output(REPORT_ROOT / filename))}
+    return compact
+
+
+def compact_primary(summary):
+    manifests = {d["dataset"]: d["manifest_sha256"] for d in summary["datasets"]}
+    checked_folds = 0
+    for index, row in enumerate(summary["results"]):
+        filename = f"progress_{row['dataset']}_{row['preset']}_{row['protocol']}.json"
+        paths = [REPORT_ROOT / filename, REPORT_ROOT / "remaining_primary" / filename]
+        path = next((p for p in paths if p.exists()), None)
+        if path is None:
+            raise ValueError(f"Missing retained predictions: {filename}")
+        path = require_report_output(path)
+        payload = json.loads(path.read_text())
+        if (payload["manifest_sha256"] != manifests[row["dataset"]]
+                or metric_view({"folds": payload["folds"]})["folds"] != metric_view(row)["folds"]):
+            raise ValueError(f"Prediction/metric provenance mismatch: {filename}")
+        for fold in payload["folds"]:
+            if len(fold["truth"]) != fold["test_count"] or len(fold["test_source_rows"]) != fold["test_count"]:
+                raise ValueError(f"Retained test count mismatch: {filename}")
+            score = 100 * balanced_accuracy_score(fold["truth"], fold["prediction"])
+            if not np.isclose(score, fold["balanced_accuracy_percent"], atol=1e-10, rtol=0):
+                raise ValueError(f"Retained predictions disagree with BCA: {filename}")
+            checked_folds += 1
+        mean = float(np.mean([f["balanced_accuracy_percent"] for f in payload["folds"]]))
+        if not np.isclose(mean, row["balanced_accuracy_percent"], atol=1e-10, rtol=0):
+            raise ValueError(f"Subject aggregation mismatch: {filename}")
+        record = {"path": str(path.relative_to(REPORT_ROOT)), **file_record(path)}
+        if "prediction_report" in row and row["prediction_report"] != record:
+            raise ValueError(f"Retained predictions changed: {filename}")
+        summary["results"][index] = {**metric_view(row), "prediction_report": record}
+    summary["validation"]["retained_prediction_folds_verified"] = checked_folds
+
+
 def merge_report(diagnostic):
     path = require_report_output(REPORT_ROOT / "summary.json")
     summary = json.loads(path.read_text())
@@ -100,9 +150,10 @@ def merge_report(diagnostic):
         identities = {(r["dataset"], r["preset"], r["protocol"]): r for r in summary["results"]}
         for row in other["results"]:
             key = row["dataset"], row["preset"], row["protocol"]
-            if key in identities and identities[key] != row:
+            if key in identities and metric_view(identities[key]) != metric_view(row):
                 raise ValueError(f"Conflicting primary identity: {key}")
-            identities[key] = row
+            if key not in identities:
+                identities[key] = row
         summary["results"] = list(identities.values())
         datasets = {d["dataset"]: d for d in summary["datasets"]}
         for info in other["datasets"]:
@@ -110,7 +161,7 @@ def merge_report(diagnostic):
                 raise ValueError("Conflicting dataset source identity")
             datasets[info["dataset"]] = info
         summary["datasets"] = list(datasets.values())
-    summary["historical_cohort_diagnostic"] = diagnostic
+    summary["historical_cohort_diagnostic"] = compact_diagnostic(diagnostic, "ssvep_legacy9_diagnostic.json")
     for info in summary["datasets"]:
         verification = json.loads((SOURCE_ROOTS[info["dataset"]] / "verification.json").read_text())
         info["all_subject_session_class_counts"] = verification["per_subject_session_class_counts"]
@@ -127,7 +178,7 @@ def merge_report(diagnostic):
     cli_path = require_report_output(REPORT_ROOT / "ssvep_legacy9_cli_diagnostic.json")
     if cli_path.exists():
         cli = json.loads(cli_path.read_text())
-        summary["historical_cli_diagnostic"] = cli
+        summary["historical_cli_diagnostic"] = compact_diagnostic(cli, "ssvep_legacy9_cli_diagnostic.json")
         cli_text = "Historical-cohort CLI-preprocessing diagnostic (subjects 1–9): " + "; ".join(
             f"{r['protocol']} {r['balanced_accuracy_percent']:.4f}% versus paper {r['paper_percent']:.2f}% "
             f"(delta {r['difference_pp']:+.4f} pp)" for r in cli["results"])
@@ -137,7 +188,7 @@ def merge_report(diagnostic):
     native_path = require_report_output(REPORT_ROOT / "ssvep_legacy9_source_only_diagnostic.json")
     if native_path.exists():
         native = json.loads(native_path.read_text())
-        summary["historical_source_only_diagnostic"] = native
+        summary["historical_source_only_diagnostic"] = compact_diagnostic(native, "ssvep_legacy9_source_only_diagnostic.json")
         native_text = "Historical-cohort direct-source diagnostic (subjects 1–9; native MOABB epochs, reference TRCA): " + "; ".join(
             f"{r['protocol']} {r['balanced_accuracy_percent']:.4f}% versus paper {r['paper_percent']:.2f}% "
             f"(delta {r['difference_pp']:+.4f} pp)" for r in native["results"])
@@ -166,6 +217,7 @@ def merge_report(diagnostic):
                        "no preset is selected or substituted by test performance.")
     summary["diagnosis"] = [t for t in summary["diagnosis"] if not t.startswith("Validation:")]
     summary["diagnosis"].append(validation_text)
+    compact_primary(summary)
     write_report(summary)
 
 
