@@ -195,7 +195,17 @@ def write_report(summary):
                   f"Manifest SHA-256: `{item['manifest_sha256']}`.",
                   f"Native session trial counts: `{item['native_session_counts']}`.",
                   f"Class map: `{item['class_map']}`.", ""]
-    lines += ["## Discrepancy diagnosis", "", *summary["diagnosis"], "",
+        counts = item.get("all_subject_session_class_counts", item["benchmark_subject_session_class_counts"])
+        subjects = sorted({r["subject"] for r in counts})
+        lines += [f"Subjects: {len(subjects)}; IDs: `{subjects}`."]
+        if "all_class_counts" in item:
+            lines += [f"All-session class totals: `{item['all_class_counts']}`."]
+        per_class = {label: sorted({r["count"] for r in counts if r["class_name"] == label})
+                     for label in sorted(item["class_map"])}
+        lines += [f"Per-subject/session class counts (unique counts): `{per_class}`.", ""]
+        if item["dataset"] == "Nakanishi2015" and item["raw_moabb_shape"] == item["export_shape"]:
+            lines += ["This MOABB release returned 3D directly; no filter-axis squeeze was applied.", ""]
+    lines += ["## Discrepancy diagnosis", "", "\n\n".join(summary["diagnosis"]), "",
               "Full subject/session/class distributions, retained predictions, resolved preprocessing, reference "
               "hashes, package versions and measured CPU thread pools are in summary.json and the source manifests.",
               "Raw files, arrays, dependencies and temporary caches are external; compact reports are unstaged checkout files."]
