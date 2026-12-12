@@ -216,6 +216,7 @@ def export_workbook(doc, path):
                  f"{doc['verified_reused_runs']} verified reused runs; {doc['newly_trained_runs']}/432 new runs (423 ADFCNN + 9 BNCI2014004 subject=1 EEGNet).",
                  f"Literal folding: {doc['folding']['verified_runs']}/1269 verified; zero extra parameters/FLOPs and zero differing predictions required.",
                  'IFNet 0.4x; EEGNet 20.0x; ADFCNN 20.0x native student LR, all scaled by max(1,40/N_cal).',
+                 'MIRepNet inputs use the retained CPU numerical environment and a content-validated external cache; training remains in labram.',
                  f"WCC-Final zero-KD parity: {doc['parity']['passed']}/{doc['parity']['total']}; equivalence spot-check: {doc['spotcheck']['passed']}/{doc['spotcheck']['total']}.",
                  'All 45 MI pairings were previously inspected. Direct KD/Aux-FC retain original method recipes; these are performance comparisons.',
                  '15 ADFCNN cells change alignment; 6 BNCI2014004 cells have LR-affected subject=1 (3 overlap). Native attention unchanged.']
@@ -287,6 +288,7 @@ def export_all():
              'Multiply native student LR by the table and max(1,40/N_cal). Probe LR is 0.0003 × max(1,40/N_cal). Every new evaluation/identity records exact counts and LRs.', '',
              'All 45 MI pairings have prior development exposure. Historical test inspection prevents a blind generalization claim. This release preserves original run modules, paths, effective LRs and version provenance. Direct KD/Aux-FC baselines retain their original schedules; they do not isolate a causal temporal mechanism.', '',
              'CBraMod uses retained filter initial conditions to reproduce historical preprocessing exactly in labram. The original failed Phase A build and package/input comparisons are preserved under external phase_a/attempt1_original_labram_filters/.', '',
+             'MIRepNet uses the original CPU NumPy/SciPy environment for calibration-only EA and input preparation, with source/content-validated caches under the external cache tree. Its EA hash must equal the retained CE record before training. GPU training remains in labram. The earlier labram-input formal attempt, including all valid and failed records, is preserved under phase_a/attempt2_labram_mirepnet_inputs/.', '',
              '## Attention locality', '', doc['attention_locality']['limitation'], '',
              '|Feature/pooling|Diagonal energy share|Off-diagonal leakage|', '|---|---:|---:|']
     for key, values in doc['attention_locality']['measurements'].items():

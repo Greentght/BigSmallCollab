@@ -376,6 +376,10 @@ def validate_result(frozen: dict, spec: dict) -> dict:
             if ident[k] != ref["identity"][k]:
                 raise ValueError("Source/split mismatch")
         validate_initial_trace(ident["initial"][n], n, ref)
+        if n == 'mirepnet':
+            original_ea = read(ref['path'])['identity']['mirepnet_ea_sha256']
+            if ident['preprocessing'][n]['ea_sha256'] != original_ea:
+                raise ValueError('MIRepNet calibration EA differs from retained CE')
         u, y, pred = prediction(path, n)
         a, b, baseline = prediction(ref["path"], n)
         if not np.array_equal(u, a) or not np.array_equal(y, b):

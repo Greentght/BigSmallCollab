@@ -88,6 +88,10 @@ def _run_teacher_trajectory(
         teacher_name, dataset, split, classes, seed, device, ref_teacher, protocol
     )
     t_x_cal, t_x_test, t_prep = prepare_input(teacher_name, dataset, split, t_adapter)
+    if teacher_name == 'mirepnet':
+        original_ea = p.read(ref_teacher['path'])['identity']['mirepnet_ea_sha256']
+        if t_prep['ea_sha256'] != original_ea:
+            raise ValueError('Retained MIRepNet calibration EA differs from original CE')
     t_native = ref_teacher["parameters"]
     t_cls = {"adam": torch.optim.Adam, "adamw": torch.optim.AdamW}[t_native["optimizer_type"]]
     t_lr = float(t_native["lr"])

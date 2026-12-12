@@ -23,6 +23,34 @@ if torch.get_num_interop_threads() != 1:
     torch.set_num_interop_threads(1)
 
 
+def test_retained_mirepnet_cache_rejects_content_corruption(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from experiments.bidir import wcc_final_preprocessing as prep
+    monkeypatch.setattr(prep, 'DATA_CACHE_ROOT', tmp_path)
+    monkeypatch.setattr(prep, 'require_external_output', lambda path: Path(path))
+    split = dict(x_cal_raw=np.zeros((2, 3, 1000), np.float32),
+                 x_test_raw=np.ones((1, 3, 1000), np.float32))
+    adapter = SimpleNamespace(cfg=dict(dataset_name='BNCI2014004', skip_preprocess=True))
+    request = prep._mirepnet_request('BNCI2014004', split, adapter)
+    directory = tmp_path / 'wcc-final/model_inputs' / prep.MIREPNET_VERSION / prep.f.digest(request)
+    directory.mkdir(parents=True)
+    cal, test = np.zeros((2, 45, 1000), np.float32), np.ones((1, 45, 1000), np.float32)
+    output = directory / 'model_inputs.npz'
+    np.savez(output, cal=cal, test=test)
+    prep.f.write_json(directory / 'manifest.json', dict(request=request, packages=prep.REFERENCE_PACKAGES,
+                      CPU_threads=1, interop_threads=1, dataloader_workers=0, effective_nice=10,
+                      input_file_sha256=prep.f.sha(output), cal_input_sha256=prep.f.array_sha(cal),
+                      test_input_sha256=prep.f.array_sha(test), ea_sha256='fixture'))
+    actual_cal, actual_test, details = prep.retained_mirepnet_inputs('BNCI2014004', split, adapter)
+    assert np.array_equal(actual_cal.numpy(), cal) and np.array_equal(actual_test.numpy(), test)
+    assert details['fit_trials'] == 'calibration_only'
+    # Appended ZIP bytes are accepted by NumPy; the manifest must still reject them.
+    with output.open('ab') as stream:
+        stream.write(b'corrupted-cache-content')
+    with pytest.raises(ValueError, match='cache manifest/resource/content mismatch'):
+        prep.retained_mirepnet_inputs('BNCI2014004', split, adapter)
+
+
 @pytest.mark.parametrize('samples', [500, 750, 1000, 1125])
 @pytest.mark.parametrize('steps', [1, 4, 7])
 def test_branch_geometry(samples, steps):

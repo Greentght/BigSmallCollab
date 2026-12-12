@@ -106,3 +106,27 @@ fields, preparation audited the original 837/432 reuse split again and froze
 identity `811da0a28cc923ec3d4cf2a07637b101c96b3b2cd33867f1addb3b6c3dce05a7`.
 An explicit comparison verified that only the reporter dependency hash changed;
 training code, parameters, preprocessing, splits, references and weights did not.
+
+The first formal attempt then exposed MIRepNet numerical differences on
+BNCI2014001 subject 1, seeds 666/667/668: labram and the retained environment
+received byte-identical raw inputs, but filter/EA rounding changed native
+teacher predictions. All nine parity checks and three spot-checks, 31 completed
+formal runs, three failed formal records and queue logs remain preserved under
+`phase_a/attempt2_labram_mirepnet_inputs/`; none is relabeled or reused as a run
+under the corrected identity.
+
+MIRepNet inputs are now prepared on CPU in its original NumPy 1.24.4, SciPy
+1.11.4 and MNE 1.6.1 environment, with one thread and inherited nice >=10.
+The helper constructs no model and fits EA using calibration trials only.
+Labram trains the models from a manifest-validated, content-addressed input cache
+under `/data1/llx/BigSmallcollab/cache/wcc-final/model_inputs/`.
+Requests include source-array hashes, adapter settings and preprocessing code
+hashes; manifests include tensor/file hashes and actual resource/package values.
+Training rejects an EA hash that differs from the original CE record. Real
+calibration and test tensors for subjects 0 and 1 were byte-identical to the
+retained environment. A regression test rejects corrupted cache files even
+when NumPy would accept their ZIP content. The three requested test files pass
+128 tests. Identity
+`99c4417be9131ec5bf18241e8fbdce241281feb984147a6b3130d869b2ec95b3`
+reruns all parity, spot-check and formal jobs. Parameters, protocols, splits,
+references, official weights and historical frozen identities remain unchanged.
