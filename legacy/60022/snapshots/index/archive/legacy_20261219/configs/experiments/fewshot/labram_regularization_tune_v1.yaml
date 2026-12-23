@@ -1,0 +1,29 @@
+name: labram_regularization_tune_v1
+protocol: within_subject_30_70
+baseline_run: labram_benchmark_aligned_20261124_v1
+datasets: [BNCI2014001-4, BNCI2014004, BNCI2015001]
+seeds: [666, 667, 668]
+# Eight-run half factorial (even parity of four binary factor levels),
+# including the original baseline. This is screening, not an exhaustive grid.
+selection: equal_subject_mean_final_validation_accuracy_then_cross_entropy
+inner_validation_fraction: 0.2
+fixed:
+  epochs: 20
+  lr: 0.001
+  readout: flatten
+  label_smoothing: 0.0
+  warmup_epochs: 5
+  min_lr: 0.000001
+  weight_decay_policy: all_trainable_parameters_including_bias_and_norm
+  scheduler: benchmark_warmup_cosine_updated_after_epoch
+candidates:
+  low_all: {dropout_rate: 0.25, weight_decay: 0.0001, batch_size: 8, layer_decay: 0.75}
+  low_dropout_wd: {dropout_rate: 0.25, weight_decay: 0.0001, batch_size: 16, layer_decay: 1.0}
+  low_dropout_batch: {dropout_rate: 0.25, weight_decay: 0.01, batch_size: 8, layer_decay: 1.0}
+  low_dropout_decay: {dropout_rate: 0.25, weight_decay: 0.01, batch_size: 16, layer_decay: 0.75}
+  low_wd_batch: {dropout_rate: 0.5, weight_decay: 0.0001, batch_size: 8, layer_decay: 1.0}
+  low_wd_decay: {dropout_rate: 0.5, weight_decay: 0.0001, batch_size: 16, layer_decay: 0.75}
+  low_batch_decay: {dropout_rate: 0.5, weight_decay: 0.01, batch_size: 8, layer_decay: 0.75}
+  baseline: {dropout_rate: 0.5, weight_decay: 0.01, batch_size: 16, layer_decay: 1.0}
+cpu_threads: 1
+dataloader_workers: 0

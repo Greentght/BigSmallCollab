@@ -1,0 +1,44 @@
+experiment_id: dml_ds_parameter_batch1_fewshot_100_v1
+epochs: 100
+seeds: [666, 667, 668]
+calibration_fraction: 0.3
+test_fraction: 0.7
+inner_validation_fraction: 0.2
+inner_seed_offset: 81013
+alpha_big: 0.5
+cases:
+  - {pair: cbramod_ifnet, dataset: BNCI2014001, subjects: 9}
+  - {pair: cbramod_ifnet, dataset: BNCI2014001-4, subjects: 9}
+  - {pair: mirepnet_adfcnn, dataset: BNCI2014004, subjects: 9}
+  - {pair: mirepnet_ifnet, dataset: BNCI2014004, subjects: 9}
+  - {pair: neurogpt_ifnet, dataset: BNCI2014004, subjects: 9}
+  - {pair: neurogpt_ifnet, dataset: BNCI2014001, subjects: 9}
+  - {pair: neurogpt_ifnet, dataset: BNCI2014001-4, subjects: 9}
+  - {pair: neurogpt_ifnet, dataset: BNCI2015001, subjects: 12}
+  - {pair: neurogpt_ifnet, dataset: AlexMI, subjects: 8}
+# All profiles retain DS and both detached main-output KL directions.
+# WD is scaled relative to IFNet=0.01 / ADFCNN=0.0001.
+profiles:
+  P0: {alpha: 0.5, weight: 0.25, weight_big: 0.25, temperature: 2.0, student_lr: 0.001, student_wd_scale: 1.0, batch_size: native}
+  P1: {alpha: 0.25, weight: 0.1, weight_big: 0.25, temperature: 2.0, student_lr: 0.001, student_wd_scale: 1.0, batch_size: 16}
+  P2: {alpha: 0.1, weight: 0.05, weight_big: 0.25, temperature: 4.0, student_lr: 0.0003, student_wd_scale: 1.0, batch_size: 16}
+  P3: {alpha: 0.25, weight: 0.025, weight_big: 0.5, temperature: 2.0, student_lr: 0.001, student_wd_scale: 0.1, batch_size: 8}
+  P4: {alpha: 0.5, weight: 0.1, weight_big: 0.1, temperature: 1.0, student_lr: 0.0003, student_wd_scale: 10.0, batch_size: 32}
+  P5: {alpha: 0.1, weight: 0.25, weight_big: 0.05, temperature: 4.0, student_lr: 0.003, student_wd_scale: 0.1, batch_size: 16}
+  P6: {alpha: 0.25, weight: 0.05, weight_big: 0.5, temperature: 1.0, student_lr: 0.003, student_wd_scale: 10.0, batch_size: 32}
+  P7: {alpha: 0.5, weight: 0.025, weight_big: 0.1, temperature: 4.0, student_lr: 0.001, student_wd_scale: 0.1, batch_size: 8}
+teacher_training:
+  cbramod: {optimizer: adamw, lr: 0.0003, weight_decay: 0.1, batch_size: 16}
+  mirepnet: {optimizer: adam, lr: 0.001, weight_decay: 0.000001, batch_size: 8}
+  neurogpt: {optimizer: adamw, lr: 0.0001, weight_decay: 0.1, batch_size: 32}
+student_training:
+  ifnet: {optimizer: adamw, lr: 0.001, weight_decay: 0.01}
+  adfcnn: {optimizer: adamw, lr: 0.001, weight_decay: 0.0001}
+workers: 4
+shared_workers_limit: 10
+gpu_process_limit: 3
+min_free_gpu_mb: 8192
+checkpoint_interval: 5
+gradient_probe_epochs: [1, 10, 50, 100]
+output_root: /data1/llx/BigSmallcollab/results/bidir/dml_ds_parameter_batch1_fewshot_100_v1
+report_root: results/dml_ds_parameter_batch1_fewshot_100_v1

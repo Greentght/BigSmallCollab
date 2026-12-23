@@ -1,0 +1,66 @@
+{
+  "additive_compatibility": {
+    "configs/models/universal_brain.yaml": {
+      "approved_execution_sha256": [
+        "4e568e192c428ad7acd4d43883afc9c0eaf43ad6342a4cac5cbdae6f414616c9"
+      ],
+      "pilot_v1_sha256": "4e568e192c428ad7acd4d43883afc9c0eaf43ad6342a4cac5cbdae6f414616c9"
+    },
+    "experiments/finetune/run_universal_brain.py": {
+      "approved_execution_sha256": [
+        "ea2ef331cc02a5ed901a1049edac213624f457b68cdd1683e5e36b4d3658155d",
+        "41cd616663a014f47b002f5fb197584732755ae67f157f04e430c5a6ba17ffb6"
+      ],
+      "pilot_v1_sha256": "762b227da63ea3d8371f1e57ab99ec16fe02593674a93c4c1854d6172a8f76e3"
+    }
+  },
+  "pilot_code_sha256": {
+    "config.py": "aab4775234c5f8d39fc508d2f74ce064a808112e6a6acb25dbe762db96f0e17f",
+    "configs/models/universal_brain.yaml": "4e568e192c428ad7acd4d43883afc9c0eaf43ad6342a4cac5cbdae6f414616c9",
+    "configs/protocols/fewshot_fixed.yaml": "a820ceda1c1421e801ce267aa1228a365500935e43e68854dc2b752c04d07882",
+    "data/channels.py": "2b40446eab6a76464e7da91572d332641c8cf1c6853bfe0894b412dfc099a1fa",
+    "data/eeg_dataset.py": "d78a388a7f474f5486a8ee022bf1ace1ada74c874295b1adb10e500702a113eb",
+    "data/loso_source.py": "98c1d14d39b75ca40630842e8d46ef611c08ff15f6b181456757edd109cb8d8f",
+    "data/split.py": "feb21e501334367e4badf122d45e870ce770f5996efbf03239a19eb577527515",
+    "experiments/distill/run_fewshot_structure_kd.py": "996061fa46d740d079443433461af6babdf2dc931ba2eb5044394761f7cc3824",
+    "experiments/finetune/labram_alexmi_broadband.py": "9218f219f36fdd85d504cf7ae15fa23134f0281687ef6ec1fbf3fac5a8426905",
+    "experiments/finetune/run_universal_brain.py": "762b227da63ea3d8371f1e57ab99ec16fe02593674a93c4c1854d6172a8f76e3",
+    "experiments/storage.py": "f29e58e63f92eaeb94276e6211e12d7f7ff29ad396b211f336f9132c59d3013a",
+    "models/universal_brain/__init__.py": "b3313498ca997116940b74dd330b703676dd266787bc87f17f6e0f378b24bc6f",
+    "models/universal_brain/adapter.py": "0e4be170e331aaa5aabcec4e1dbdb43734b11d4dc133f76002051afcc19cd186",
+    "models/universal_brain/compat.py": "1da010fff325aa51594f0355df84d0f5081f92b638fe0486a8e2e91e954bf89b",
+    "models/universal_brain/model.py": "e5f6d422c4c06f61ad695b6ef219e35b0842f19469072b19885176fb8278ddc1",
+    "models/universal_brain/montage.py": "6fd286bcc949f7e2f2ebf0626cf93e2264d8f79d14fadb16e642625ac54797e2",
+    "models/universal_brain/preprocessing.py": "6d4b1c4b33d375866bc413c685eccbeea225b94b9959c07097ee337dff550dab"
+  },
+  "pilot_default_recipe_identity_sha256": "2320b221224f21f10ea37a242a44424099af52c560ab9bc37e2fdfb5e6c2a927",
+  "pilot_fewshot_training": {
+    "attentive_heads": 8,
+    "batch_size": 16,
+    "checkpoint_monitor": "val_bal_acc",
+    "class_weights": true,
+    "cpu_threads": 1,
+    "early_stopping": false,
+    "early_stopping_min_delta": 0.0001,
+    "early_stopping_monitor": "val_loss",
+    "env": "universal_brain",
+    "epochs": 40,
+    "evaluation": "fixed_final_epoch",
+    "grad_clip": 1.0,
+    "label_smoothing": 0.1,
+    "lr": 0.0001,
+    "num_workers": 0,
+    "optimizer": "adamw",
+    "patience": 10,
+    "pct_start": 0.1,
+    "precision_cpu": "float32",
+    "precision_cuda": "bf16-mixed",
+    "probe_epochs": 3,
+    "probe_lr": 0.0005,
+    "probe_weight_decay": 0.0,
+    "scheduler": "TwoPhaseCosine",
+    "size": "big",
+    "weight_decay": 0.05
+  },
+  "reason": "Additive CLI overrides, resolved-config extraction and stricter completion validation preserve omitted-flag numerical behavior. Exact approved execution bytes only; raw execution hashes retained separately. Resource dispatch logs are append-only when extending an existing tag; numerical behavior is unchanged."
+}

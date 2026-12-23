@@ -1,0 +1,246 @@
+# Parameters only. Frozen cross-paradigm transfer; MI v4 KD settings are unchanged.
+{
+  "epochs": 100,
+  "numerics": {"matmul_allow_tf32": false, "cudnn_allow_tf32": false},
+  "seeds": [
+    666,
+    667,
+    668
+  ],
+  "scheduler": "epoch_cosine",
+  "optimizer_eps": 1.0e-8,
+  "optimizer_betas": [
+    0.9,
+    0.999
+  ],
+  "clip_grad_norm": 1,
+  "label_smoothing": 0,
+  "model_dropout_seed_offset": 40001,
+  "shuffle_seed_offset": 100003,
+  "model_seed_offsets": {
+    "cbramod": 0,
+    "neurogpt": 0,
+    "labram": 0,
+    "ifnet": 1009,
+    "eegnet": 2017,
+    "adfcnn": 3019
+  },
+  "student_head_lr_mult": {
+    "ifnet": 0.4,
+    "eegnet": 20,
+    "adfcnn": 20
+  },
+  "module": {
+    "kd_weight": 0.5,
+    "temperature": 4,
+    "warmup_epochs": 5,
+    "ramp_epochs": 5,
+    "use_entropy_gate": true,
+    "aux_ce_weight": 0,
+    "alpha": 0.5,
+    "target_steps": 4,
+    "probe_lr": 0.0003,
+    "probe_wd": 0.1,
+    "probe_clip": 1,
+    "low_shot_lr_ref_trials": 40,
+    "head_seed_offset": 910007,
+    "probe_head_seed_offset": 920003
+  },
+  "datasets": {
+    "BNCI2014008": {
+      "fraction": 0.05,
+      "samples_250": 250,
+      "channels": 8,
+      "classes": 2,
+      "selected_session": "0train",
+      "weighted_ce": true
+    },
+    "BNCI2014009": {
+      "fraction": 0.1,
+      "samples_250": 200,
+      "channels": 16,
+      "classes": 2,
+      "selected_session": "0train",
+      "weighted_ce": true
+    },
+    "Nakanishi2015": {
+      "fraction": 0.8,
+      "samples_250": 1000,
+      "channels": 8,
+      "classes": 12,
+      "selected_session": null,
+      "weighted_ce": false
+    }
+  },
+  "architecture": {
+    "cbramod": {
+      "dropout": 0.5,
+      "feature_head": "flatten",
+      "scale": 100,
+      "normalization": "per_trial_car"
+    },
+    "neurogpt": {
+      "head_dropout": 0.5,
+      "normalization": "per_trial_channel_zscore"
+    },
+    "labram": {
+      "dropout_rate": 0.5,
+      "readout": "flatten",
+      "scale": 100
+    },
+    "ifnet": {
+      "erp_patch_size": 25,
+      "ssvep_patch_size": 125,
+      "use_filter_bank": true
+    },
+    "eegnet": {},
+    "adfcnn": {}
+  },
+  "methods": {
+    "teacher_ce": {
+      "models": {
+        "cbramod": {
+          "optimizer": "adamw",
+          "lr": 0.0003,
+          "weight_decay": 0.1,
+          "batch_size": 16
+        },
+        "neurogpt": {
+          "optimizer": "adamw",
+          "lr": 0.0005,
+          "weight_decay": 0.01,
+          "batch_size": 16
+        },
+        "labram": {
+          "optimizer": "adamw",
+          "lr": 0.0003,
+          "weight_decay": 0.1,
+          "batch_size": 16
+        }
+      }
+    },
+    "student_ce": {
+      "models": {
+        "ifnet": {
+          "optimizer": "adamw",
+          "lr": 0.001,
+          "weight_decay": 0.01,
+          "batch_size": 16
+        },
+        "eegnet": {
+          "optimizer": "adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "batch_size": 32
+        },
+        "adfcnn": {
+          "optimizer": "adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "batch_size": 32
+        }
+      },
+      "module": {
+        "kd_weight": 0
+      }
+    },
+    "direct_fc_kd": {
+      "models": {
+        "ifnet": {
+          "optimizer": "adamw",
+          "lr": 0.001,
+          "weight_decay": 0.01,
+          "batch_size": 16
+        },
+        "eegnet": {
+          "optimizer": "adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "batch_size": 32
+        },
+        "adfcnn": {
+          "optimizer": "adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "batch_size": 32
+        }
+      },
+      "module": {
+        "kd_weight": 0.5,
+        "temperature": 4,
+        "warmup_epochs": 5,
+        "ramp_epochs": 5,
+        "use_entropy_gate": true
+      }
+    },
+    "aux_fc_folded": {
+      "models": {
+        "ifnet": {
+          "optimizer": "adamw",
+          "lr": 0.001,
+          "weight_decay": 0.01,
+          "batch_size": 16
+        },
+        "eegnet": {
+          "optimizer": "adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "batch_size": 32
+        },
+        "adfcnn": {
+          "optimizer": "adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "batch_size": 32
+        }
+      },
+      "module": {
+        "kd_weight": 0.5,
+        "temperature": 4,
+        "warmup_epochs": 5,
+        "ramp_epochs": 5,
+        "use_entropy_gate": true,
+        "alpha": 0.5,
+        "head_lr_mult": 1
+      }
+    },
+    "wcc_unified_pack4_v4_folded": {
+      "models": {
+        "ifnet": {
+          "optimizer": "adamw",
+          "lr": 0.001,
+          "weight_decay": 0.01,
+          "batch_size": 16
+        },
+        "eegnet": {
+          "optimizer": "adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "batch_size": 32
+        },
+        "adfcnn": {
+          "optimizer": "adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "batch_size": 32
+        }
+      },
+      "module": {
+        "kd_weight": 0.5,
+        "temperature": 4,
+        "warmup_epochs": 5,
+        "ramp_epochs": 5,
+        "use_entropy_gate": true,
+        "aux_ce_weight": 0,
+        "alpha": 0.5,
+        "target_steps": 4,
+        "probe_lr": 0.0003,
+        "probe_wd": 0.1,
+        "probe_clip": 1,
+        "low_shot_lr_ref_trials": 40,
+        "head_seed_offset": 910007,
+        "probe_head_seed_offset": 920003
+      }
+    }
+  }
+}

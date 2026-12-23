@@ -1,0 +1,239 @@
+# Use promote to replace just one method / dataset / key.
+method: kd_offline
+entries:
+  BNCI2014001:
+    mirepnet_ifnet:
+      status: configured
+      params: &id001
+        temperature: 2.0
+        lam_kd: 0.5
+    mirepnet_eegnet:
+      status: configured
+      params: &id002
+        temperature: 3.0
+        lam_kd: 0.3
+    mirepnet_adfcnn:
+      status: configured
+      params: &id003
+        temperature: 2.0
+        lam_kd: 0.4
+    cbramod_ifnet:
+      status: configured
+      params: &id004
+        temperature: 1.0
+        lam_kd: 0.25
+    cbramod_eegnet:
+      status: configured
+      params: &id005
+        temperature: 2.0
+        lam_kd: 0.2
+    cbramod_adfcnn:
+      status: configured
+      params: &id006
+        temperature: 2.0
+        lam_kd: 0.3
+    neurogpt_ifnet:
+      status: candidate
+      params: *id001
+    neurogpt_eegnet:
+      status: candidate
+      params: *id002
+    neurogpt_adfcnn:
+      status: candidate
+      params: *id003
+  BNCI2014001-4:
+    mirepnet_ifnet:
+      status: configured
+      params: *id001
+    mirepnet_eegnet:
+      status: configured
+      params: *id002
+    mirepnet_adfcnn:
+      status: configured
+      params: *id003
+    cbramod_ifnet:
+      status: configured
+      params: *id004
+    cbramod_eegnet:
+      status: configured
+      params: *id005
+    cbramod_adfcnn:
+      status: configured
+      params: *id006
+    neurogpt_ifnet:
+      status: candidate
+      params: *id001
+    neurogpt_eegnet:
+      status: candidate
+      params: *id002
+    neurogpt_adfcnn:
+      status: candidate
+      params: *id003
+  BNCI2014004:
+    mirepnet_ifnet:
+      status: configured
+      params: *id001
+    mirepnet_eegnet:
+      status: configured
+      params: *id002
+    mirepnet_adfcnn:
+      status: configured
+      params: *id003
+    cbramod_ifnet:
+      status: configured
+      params: *id004
+    cbramod_eegnet:
+      status: configured
+      params: *id005
+    cbramod_adfcnn:
+      status: configured
+      params: *id006
+    neurogpt_ifnet:
+      status: candidate
+      params: *id001
+    neurogpt_eegnet:
+      status: candidate
+      params: *id002
+    neurogpt_adfcnn:
+      status: candidate
+      params: *id003
+  BNCI2015001:
+    mirepnet_ifnet:
+      status: configured
+      params: *id001
+    mirepnet_eegnet:
+      status: configured
+      params: *id002
+    mirepnet_adfcnn:
+      status: configured
+      params: *id003
+    cbramod_ifnet:
+      status: configured
+      params: *id004
+    cbramod_eegnet:
+      status: configured
+      params: *id005
+    cbramod_adfcnn:
+      status: configured
+      params: *id006
+    neurogpt_ifnet:
+      status: candidate
+      params: *id001
+    neurogpt_eegnet:
+      status: candidate
+      params: *id002
+    neurogpt_adfcnn:
+      status: candidate
+      params: *id003
+  AlexMI:
+    mirepnet_ifnet:
+      status: configured
+      params: *id001
+    mirepnet_eegnet:
+      status: configured
+      params: *id002
+    mirepnet_adfcnn:
+      status: configured
+      params: *id003
+    cbramod_ifnet:
+      status: configured
+      params: *id004
+    cbramod_eegnet:
+      status: configured
+      params: *id005
+    cbramod_adfcnn:
+      status: configured
+      params: *id006
+    neurogpt_ifnet:
+      status: candidate
+      params: *id001
+    neurogpt_eegnet:
+      status: candidate
+      params: *id002
+    neurogpt_adfcnn:
+      status: candidate
+      params: *id003
+  BNCI2014008:
+    mirepnet_ifnet:
+      status: candidate
+      params: *id001
+    mirepnet_eegnet:
+      status: candidate
+      params: *id002
+    mirepnet_adfcnn:
+      status: candidate
+      params: *id003
+    cbramod_ifnet:
+      status: candidate
+      params: *id004
+    cbramod_eegnet:
+      status: candidate
+      params: *id005
+    cbramod_adfcnn:
+      status: candidate
+      params: *id006
+    neurogpt_ifnet:
+      status: candidate
+      params: *id001
+    neurogpt_eegnet:
+      status: candidate
+      params: *id002
+    neurogpt_adfcnn:
+      status: candidate
+      params: *id003
+  BNCI2014009:
+    mirepnet_ifnet:
+      status: candidate
+      params: *id001
+    mirepnet_eegnet:
+      status: candidate
+      params: *id002
+    mirepnet_adfcnn:
+      status: candidate
+      params: *id003
+    cbramod_ifnet:
+      status: candidate
+      params: *id004
+    cbramod_eegnet:
+      status: candidate
+      params: *id005
+    cbramod_adfcnn:
+      status: candidate
+      params: *id006
+    neurogpt_ifnet:
+      status: candidate
+      params: *id001
+    neurogpt_eegnet:
+      status: candidate
+      params: *id002
+    neurogpt_adfcnn:
+      status: candidate
+      params: *id003
+  Nakanishi2015:
+    mirepnet_ifnet:
+      status: candidate
+      params: *id001
+    mirepnet_eegnet:
+      status: candidate
+      params: *id002
+    mirepnet_adfcnn:
+      status: candidate
+      params: *id003
+    cbramod_ifnet:
+      status: candidate
+      params: *id004
+    cbramod_eegnet:
+      status: candidate
+      params: *id005
+    cbramod_adfcnn:
+      status: candidate
+      params: *id006
+    neurogpt_ifnet:
+      status: candidate
+      params: *id001
+    neurogpt_eegnet:
+      status: candidate
+      params: *id002
+    neurogpt_adfcnn:
+      status: candidate
+      params: *id003
