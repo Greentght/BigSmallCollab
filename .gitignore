@@ -31,3 +31,11 @@ venv/
 *.edf
 *.bdf
 .DS_Store
+# Local report exports and command logs
+/reports/
+*.log
+# Editor and transient files
+*.tmp
+*.temp
+*.swp
+*~

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from experiments.storage import require_external_output, require_report_output
 
+from . import records
 from .records import ARTIFACTS, REPORTS, archive_sources, identity, measure, write
 from .registry import Registry, digest, require
 
@@ -128,9 +129,16 @@ def execute(plan, run_id, gpu, confirm):
     report_path = require_report_output(REPORTS / "runs" / (run_id + ".json"))
     require(not report_path.exists(), "report already exists")
     folder.mkdir(parents=True, exist_ok=False)
-    write(folder / "plan.json", plan)
-    print(f"run {run_id}, configuration {plan['config_sha256']}", flush=True)
+
+    started_at = records.utc_now()
+    started_clock = time.monotonic()
+    run_record = records.new_run_record(
+        run_id, plan, folder, report_path, started_at, records.git_identity()
+    )
+    records.write_run_record(folder, run_record, create=True)
     try:
+        write(folder / "plan.json", plan)
+        print(f"run {run_id}, configuration {plan['config_sha256']}", flush=True)
         if os.getpriority(os.PRIO_PROCESS, 0) < 10:
             os.setpriority(os.PRIO_PROCESS, 0, 10)
         import numpy as np
@@ -157,8 +165,20 @@ def execute(plan, run_id, gpu, confirm):
         np.random.seed(seed)
         torch.manual_seed(seed)
         code = identity()
-        archive_sources(code)
-        write(folder / "sources.json", code)
+        run_record["git"] = code.get("git", {})
+        records.write_run_record(folder, run_record)
+        source_archive = archive_sources(code)
+        source_manifest = dict(code, source_archive=source_archive)
+        write(folder / "sources.json", source_manifest)
+        run_record["source"] = {
+            "source_sha256": code["source_sha256"],
+            "archive_manifest_sha256": code["archive_sha256"],
+            "archive_path": source_archive["path"],
+            "archive_relative_path": source_archive["relative_path"],
+            "archive_sha256": source_archive["sha256"],
+            "source_file_count": len(code["files"]),
+        }
+        records.write_run_record(folder, run_record)
         env = dict(
             **loaded,
             gpu=torch.cuda.get_device_name(device),
@@ -174,7 +194,12 @@ def execute(plan, run_id, gpu, confirm):
         )
         scheduling = {}
         write(folder / "runtime.json", dict(env, device=str(device), scheduling=scheduling))
+        run_record["runtime"] = records.runtime_record(env, device)
+        records.write_run_record(folder, run_record)
+
         task = load_task(plan, device)
+        run_record["data"] = records.data_record(task.trace, plan)
+        records.write_run_record(folder, run_record)
         write(folder / "split.json", task.trace)
         outputs = run_method(task)
         metrics, prediction_sha256 = measure(task, outputs, folder)
@@ -183,7 +208,7 @@ def execute(plan, run_id, gpu, confirm):
         # are not a change to the source or this run's verified training plan.
         require(identity()["source_sha256"] == code["source_sha256"], "source changed during run")
         checked_plan(plan)
-        runtime = digest(
+        runtime_sha = digest(
             dict(
                 source=code["source_sha256"],
                 env=env,
@@ -194,7 +219,7 @@ def execute(plan, run_id, gpu, confirm):
             run_id=run_id,
             metrics=metrics,
             config_sha256=plan["config_sha256"],
-            runtime_sha256=runtime,
+            runtime_sha256=runtime_sha,
             data_sha256=digest(task.trace["arrays"]),
             prediction_sha256=prediction_sha256,
             metric=task.protocol["metric"],
@@ -206,9 +231,31 @@ def execute(plan, run_id, gpu, confirm):
         )
         write(folder / "completed.json", result)
         write(report_path, result)
+        run_record["runtime"]["training_runtime_sha256"] = runtime_sha
+        run_record["status"] = "succeeded"
+        run_record["finished_at_utc"] = records.utc_now()
+        run_record["duration_seconds"] = round(time.monotonic() - started_clock, 6)
+        run_record["artifacts"] = records.artifact_manifest(folder)
+        report_artifact = records.external_artifact(report_path)
+        run_record["external_artifacts"] = (
+            {"report": report_artifact} if report_artifact is not None else {}
+        )
+        records.write_run_record(folder, run_record)
         return result
-    except BaseException:
-        write(folder / "failure.json", dict(error=traceback.format_exc()))
+    except BaseException as error:
+        failure_path = folder / "failure.json"
+        if not failure_path.exists():
+            write(failure_path, dict(error=traceback.format_exc()))
+        run_record["status"] = "failed"
+        run_record["failure"] = {"type": type(error).__name__}
+        run_record["finished_at_utc"] = records.utc_now()
+        run_record["duration_seconds"] = round(time.monotonic() - started_clock, 6)
+        run_record["artifacts"] = records.artifact_manifest(folder)
+        report_artifact = records.external_artifact(report_path)
+        run_record["external_artifacts"] = (
+            {"report": report_artifact} if report_artifact is not None else {}
+        )
+        records.write_run_record(folder, run_record)
         raise
     finally:
         (ARTIFACTS / "active" / f"{os.getpid()}.json").unlink(missing_ok=True)
