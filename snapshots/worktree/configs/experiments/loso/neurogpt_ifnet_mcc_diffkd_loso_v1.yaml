@@ -1,0 +1,56 @@
+experiment_id: NEUROGPT_IFNET_MCC_DIFFKD_LOSO_V1
+dataset: BNCI2014004
+selected_session: session_3
+source_variant: wide_fre_band
+teacher: neurogpt
+student: ifnet
+run_id_prefix: neurogpt_ifnet_mcc_diffkd_loso_v1
+
+# Reuse only the audited 7/1/1 split and IFNet recipe for each seed. These
+# configs also pin the MCC and DiffKD implementation parameters.
+base_protocol_configs:
+  666: configs/experiments/loso/mcc_diffkd_loso_v1.yaml
+  667: configs/experiments/loso/mcc_diffkd_loso_v1_seed667.yaml
+  668: configs/experiments/loso/mcc_diffkd_loso_v1_seed668.yaml
+
+neurogpt_config: configs/experiments/loso/neurogpt.yaml
+neurogpt_model_config: configs/models/neurogpt.yaml
+neurogpt_feature_dimension: 2160
+neurogpt_feature_tap: concatenated NeuroGPT encoder tokens before classifier head
+
+teacher_pretraining:
+  source_subjects: D_train_only
+  steps: inherit_from_neurogpt_loso_config
+  checkpoint: final_optimizer_step
+  target_data_use: final_evaluation_only
+
+conditions:
+  - CE_FEATURE
+  - MCC_FEATURE
+  - CE_DIFFKD
+  - MCC_DIFFKD
+
+seeds: [666, 667, 668]
+folds: 9
+protocol:
+  train_subjects: 7
+  feedback_subjects: 1
+  target_subjects: 1
+  feedback_is_diagnostic_only: true
+  student_and_teacher_share_trial_uid_pairs: true
+  target_evaluation_after_fold_training_is_complete: true
+
+student_reference_run_prefix: mcc_diffkd_loso_v1
+storage:
+  artifacts: /data/llx/BigSmallcollab/results/neurogpt_ifnet_mcc_diffkd_loso_v1
+  cache: /data/llx/BigSmallcollab/cache/neurogpt_ifnet_mcc_diffkd_loso_v1
+  weights: /data/llx/BigSmallcollab/weights/neurogpt_ifnet_mcc_diffkd_loso_v1
+  report: loso/distill/neurogpt_ifnet_mcc_diffkd_loso_v1
+
+report:
+  primary_metric: balanced_accuracy
+  seeds: [666, 667, 668]
+  subjects: 9
+  bootstrap_draws: 10000
+  bootstrap_seed: 20261112
+  bootstrap_unit: target_subject_after_seed_averaging
