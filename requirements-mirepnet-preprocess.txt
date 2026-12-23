@@ -1,0 +1,9 @@
+# CPU helper numerical environment used only to build MIRepNet teacher inputs.
+# Install compatible PyTorch separately as documented in README.md.
+numpy==1.24.4
+scipy==1.11.4
+mne==1.6.1
+scikit-learn==1.7.2
+PyYAML==6.0.3
+pandas==2.0.3
+einops==0.8.2

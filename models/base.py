@@ -1,7 +1,7 @@
 """ModelAdapter — the uniform contract that hides each model's idiosyncrasies.
 
 Every model (small specialist or big foundation model) is wrapped in an adapter
-that owns three things the rest of the framework refuses to know about:
+that owns the model-specific operations used by the experiment runner:
 
   1. **preprocess** — turn the canonical raw epoch ``(N, C_native, 1000)`` @ 250 Hz
      into whatever tensor this model eats (EA+45ch pad for MIRepNet, resample +
@@ -10,8 +10,7 @@ that owns three things the rest of the framework refuses to know about:
   3. **forward** — return a uniform ``(feat[B,D], logits[B,C])`` regardless of the
      model's native return signature.
 
-With those, the base class provides a generic ``finetune`` loop and an ``export``
-that dumps standardized artifacts. Subclasses override only what differs.
+Subclasses override only the operations that differ between backbones.
 """
 from abc import ABC, abstractmethod
 
@@ -20,8 +19,6 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import DataLoader, TensorDataset
-
-from collab import artifacts
 
 
 class ModelAdapter(ABC):
@@ -99,12 +96,6 @@ class ModelAdapter(ABC):
             feats.append(f.cpu().numpy())
             logits.append(lg.cpu().numpy())
         return np.concatenate(feats, 0), np.concatenate(logits, 0)
-
-    def export(self, model, X, y, dataset, subject, seed, split):
-        """Run inference and persist a standardized artifact."""
-        feats, logits = self.infer(model, X)
-        return artifacts.save(dataset, self.name, subject, seed, split,
-                              logits=logits, feats=feats, y=y)
 
     @torch.no_grad()
     def mc_uncertainty(self, model, X, K=20):

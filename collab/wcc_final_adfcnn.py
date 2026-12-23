@@ -9,8 +9,7 @@ import copy
 import math
 import torch
 from torch import nn
-from torch.nn import functional as F
-from collab.all45_nocam_vs_kd import classifier
+from collab.wcc_heads import classifier
 
 VERSION = 'branch_aligned_interval_overlap_v1'
 
@@ -135,78 +134,3 @@ def fold_branch_aligned_adfcnn(model, head, alpha=.5):
         target.weight.copy_((1 - alpha) * native.weight + alpha * extra)
         target.bias.copy_((1 - alpha) * native.bias + alpha * head.readout.bias)
     return merged.eval()
-
-
-def audit_adfcnn_attention_locality(in_channels=22, samples=1000, num_classes=4, seed=666):
-    """Exact local squared-Jacobian energy and deterministic signed impulse audit.
-
-    Matrix rows are input windows, columns output windows. Jacobian sums all
-    channels/features at one seeded Gaussian input in eval mode, not a population
-    claim. Impulses add 1e-3 signed channel vectors at each window's center.
-    Native line 102 reshape and residual are executed unchanged by backbone(x).
-    """
-    from models.adfcnn.adfcnn import ADFCNN_Net
-    with torch.random.fork_rng(devices=[]):
-        torch.default_generator.manual_seed(seed)
-        model = ADFCNN_Net(in_channels, samples, num_classes).eval()
-        geometry = adfcnn_branch_alignment(model, samples)
-        x = torch.randn(1, 1, in_channels, samples, requires_grad=True)
-        # Materialize native max-norm projections before building audit graphs.
-        with torch.no_grad():
-            model(x)
-        pre = torch.cat([model.backbone.spatial_1(model.backbone.spectral_1(x)),
-                         model.backbone.spatial_2(model.backbone.spectral_2(x))], dim=-1)
-        post = model.backbone(x)
-        l1, a1, a2 = geometry['L1'], geometry['A1'], geometry['A2']
-
-        def pool(h, aligned):
-            h = h[:, :, 0]
-            return .5 * (h[:, :, :l1] @ a1.T + h[:, :, l1:] @ a2.T) if aligned else F.adaptive_avg_pool1d(h, 4)
-
-        def measure(y):
-            energy = torch.zeros(4, 4, dtype=torch.float64)
-            for d in range(y.shape[1]):
-                for t in range(4):
-                    grad = torch.autograd.grad(y[0, d, t], x, retain_graph=True)[0].double().square()
-                    for w in range(4):
-                        energy[w, t] += grad[..., w * samples // 4:(w + 1) * samples // 4].sum()
-            total = float(energy.sum())
-            diagonal = float(energy.diag().sum()) / total
-            return dict(sensitivity_matrix=energy.tolist(), diagonal_energy_share=diagonal,
-                        off_diagonal_leakage_ratio=1 - diagonal, total_squared_jacobian=total)
-
-        result = {}
-        for stage, h in (('pre_attention', pre), ('post_attention', post)):
-            for aligned in (False, True):
-                key = stage + ('_branch_aligned' if aligned else '_old_concat')
-                result[key] = measure(pool(h, aligned))
-        with torch.no_grad():
-            signed = torch.where(torch.arange(in_channels) % 2 == 0, 1., -1.)
-            impulses = {key: torch.zeros(4, 4, dtype=torch.float64) for key in result}
-            for w in range(4):
-                perturbed = x.detach().clone()
-                perturbed[0, 0, :, int((w + .5) * samples / 4)] += 1e-3 * signed
-                hp = torch.cat([model.backbone.spatial_1(model.backbone.spectral_1(perturbed)),
-                                model.backbone.spatial_2(model.backbone.spectral_2(perturbed))], -1)
-                hq = model.backbone(perturbed)
-                for stage, h, original in (('pre_attention', hp, pre), ('post_attention', hq, post)):
-                    for aligned in (False, True):
-                        key = stage + ('_branch_aligned' if aligned else '_old_concat')
-                        impulses[key][w] = ((pool(h, aligned) - pool(original, aligned)) / 1e-3).double().square().sum((0, 1))
-            for key, energy in impulses.items():
-                result[key]['impulse_sensitivity_matrix'] = energy.tolist()
-                result[key]['impulse_diagonal_energy_share'] = float(energy.diag().sum() / energy.sum())
-        old = F.adaptive_avg_pool1d(torch.eye(model.time_out)[None], 4)[0].T
-        contributions = torch.stack((old[:, :l1].sum(1), old[:, l1:].sum(1)), 1)
-        mixed = ((contributions > 0).sum(1) > 1)
-        return dict(seed=seed, CPU_threads=torch.get_num_threads(), samples=samples, in_channels=in_channels,
-                    L1=geometry['L1'], L2=geometry['L2'], measurements=result,
-                    boundary=dict(old_concat_branch_mass=contributions.tolist(),
-                                  old_concat_mixed_windows=int(mixed.sum()),
-                                  old_concat_boundary_overlap_positions=[int((old[t, :l1] > 0).sum()) for t in range(4) if mixed[t]] +
-                                                                       [int((old[t, l1:] > 0).sum()) for t in range(4) if mixed[t]],
-                                  new_cross_branch_leakage=geometry['cross_branch_leakage'],
-                                  new_fusion_branch_mass=[.5, .5],
-                                  fold_weight_sum=float(geometry['c'].sum())),
-                    definition='Squared local Jacobian: input-window rows/output-window columns; all channels/features; seeded Gaussian eval input.',
-                    limitation='Pooling intervals exclude spectral convolution context. Native (attn @ v).reshape(B,N,C) and residual remain unchanged. Alignment does not restore strict post-attention locality.')

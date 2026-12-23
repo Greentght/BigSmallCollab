@@ -1,5 +1,5 @@
 # NeuroGPT author checkpoint, encoder-only downstream classification.
-# Canonical weights: /data1/llx/pre_weight/neurogpt/pytorch_model.bin
+# Set BSC_PRETRAINED_WEIGHTS or NEUROGPT_WEIGHT to locate NeuroGPT checkpoint files.
 env: mirepnet
 size: big
 pretraining: official_neurogpt_encoder
@@ -17,5 +17,5 @@ encoder:
   convolution_dropout: 0.5
 downstream_head:
   hidden_dims: [256, 32]
-  dropout: 0.5
+  # Few-shot head dropout is defined in configs/final/.
   output: raw_logits

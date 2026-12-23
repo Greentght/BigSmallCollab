@@ -3,17 +3,13 @@
 Configs live in ``configs/datasets/<name>.yaml`` and ``configs/models/<name>.yaml``.
 Dataset config carries dataset facts and shared split policy (num_classes,
 num_subjects, seeds, val_split). Model config carries model identity/static shape
-settings plus ``finetune`` hyperparameters resolved by dataset + protocol.
+settings. The unified few-shot trainer reads optimization settings from configs/final.
 
-Pretrained weights are resolved from ``/data/llx/pre_weight/`` by default, so
-the benchmark is decoupled from upstream repo copies under ``/home/lixinli``.
-Per-model weight files can be overridden with an environment variable, e.g. when
-running against a freshly fine-tuned checkpoint:
+Pretrained weights are read from an explicitly configured external directory.
+Set ``BSC_PRETRAINED_WEIGHTS`` or use the per-model environment variables:
 
     MIREPNET_WEIGHT=/path/to/mirepnet.pth
     CBRAMOD_WEIGHT=/path/to/cbramod.pth
-    LABRAM_WEIGHT=/path/to/labram-base.pth
-    CODEBRAIN_WEIGHT=/path/to/CodeBrain.pth
 """
 import copy
 from functools import lru_cache
@@ -22,18 +18,17 @@ import os
 
 import yaml
 
-from experiments.storage import WEIGHTS_ROOT, external_path, resolve_local_file
+from experiments.storage import external_path, resolve_local_file
 
 _ROOT = os.path.dirname(os.path.abspath(__file__))
 CONFIG_DIR = os.path.join(_ROOT, 'configs')
-WEIGHTS_DIR = '/data/llx/pre_weight'
+WEIGHTS_DIR = os.path.expanduser(os.environ.get('BSC_PRETRAINED_WEIGHTS', '~/.cache/bigsmallcollab/pretrained'))
+NEUROGPT_CHANNEL_MATRIX = os.path.expanduser(os.environ.get('NEUROGPT_CHANNEL_MATRIX', os.path.join(WEIGHTS_DIR, 'neurogpt', 'tMatrix_value.npy')))
 
 # model name -> (default filename under WEIGHTS_DIR, override env var)
 _WEIGHTS = {
     'mirepnet': ('mirepnet.pth', 'MIREPNET_WEIGHT'),
     'cbramod': ('cbramod.pth', 'CBRAMOD_WEIGHT'),
-    'labram': ('labram-base.pth', 'LABRAM_WEIGHT'),
-    'codebrain': ('codebrain.pth', 'CODEBRAIN_WEIGHT'),
     'neurogpt': ('neurogpt/pytorch_model.bin', 'NEUROGPT_WEIGHT'),
 }
 _FINETUNE_KEY = 'finetune'
@@ -81,7 +76,18 @@ def load_loso_dataset_config(name):
     dataset = load_dataset_config(name)
     if 'loso' not in dataset:
         raise KeyError(f'no current LOSO source registered for {name!r}')
-    return dict(dataset['loso'])
+    loso = dict(dataset['loso'])
+    source = loso.get('source_directory')
+    if source:
+        from pathlib import Path
+        source_path = Path(source).expanduser()
+        if not source_path.is_absolute():
+            root = os.environ.get('BSC_DATA_ROOT')
+            if not root:
+                raise ValueError('Set BSC_DATA_ROOT to the parent directory containing broadband dataset folders')
+            source_path = Path(root).expanduser() / source_path
+        loso['source_directory'] = str(source_path.resolve())
+    return loso
 
 
 def normalize_loso_model_config(name, cfg):
@@ -130,7 +136,8 @@ def load_model_yaml(name):
 def resolve_finetune_config(model_cfg, dataset=None, protocol=None):
     """Resolve model finetune params for ``dataset`` + ``protocol``.
 
-    Merge order is ``finetune.defaults`` < ``finetune.<dataset>.<protocol>``.
+    Unified few-shot adapters take preprocessing from ``fewshot_inputs`` alone.
+    Legacy merge order is defaults, dataset, then protocol.
     If dataset/protocol are omitted, only defaults are returned for legacy
     callers that still need a model's natural training schedule.
     """
@@ -149,8 +156,17 @@ def resolve_finetune_config(model_cfg, dataset=None, protocol=None):
     ds_cfg = ft.get(dataset)
     if ds_cfg is None:
         raise KeyError(f'missing finetune config for dataset {dataset!r}')
+    if protocol == 'fewshot' and 'fewshot_inputs' in ds_cfg:
+        # Do not merge the legacy finetune defaults into the input adapter.
+        inputs = ds_cfg['fewshot_inputs']
+        allowed = {'scale', 'norm_method', 'apply_EA', 'l_freq', 'h_freq', 'notch_freq',
+                   'target_fs', 'use_filter_bank'}
+        if 'fewshot' in ds_cfg or not isinstance(inputs, dict) or set(inputs) - allowed:
+            raise ValueError('fewshot_inputs accepts preprocessing only, use configs/final for training')
+        return dict(inputs)
     dataset_defaults = {
-        k: v for k, v in ds_cfg.items() if k not in ('fewshot', 'loso', 'within')
+        k: v for k, v in ds_cfg.items()
+        if k not in ('fewshot_inputs', 'fewshot', 'loso', 'within', 'neuralbench_ext')
     }
     resolved.update(dataset_defaults)
     proto_cfg = ds_cfg.get(protocol)
@@ -164,12 +180,18 @@ def resolve_finetune_config(model_cfg, dataset=None, protocol=None):
 def load_model_config(name, dataset=None, protocol=None):
     """Model config for runtime adapter construction.
 
-    Returns static model keys plus resolved finetune hyperparameters. The raw
+    Few-shot models expose architecture and input options only. The raw
     nested ``finetune`` table is intentionally stripped before configs flow into
     adapters.
     """
     cfg = load_model_yaml(name)
     runtime = {k: v for k, v in cfg.items() if k != _FINETUNE_KEY}
+    if (_canonical_protocol(protocol) == 'fewshot'
+            and name in ('mirepnet', 'cbramod', 'adfcnn', 'ifnet', 'eegnet')):
+        if 'fewshot_inputs' not in cfg.get('finetune', {}).get(dataset, {}):
+            raise ValueError(f'missing fewshot_inputs for {name}/{dataset}')
+        if set(runtime) - {'env', 'size', 'emb_size', 'depth'}:
+            raise ValueError('unexpected model config field in few-shot adapter')
     runtime.update(resolve_finetune_config(cfg, dataset, protocol))
     return runtime
 
@@ -183,7 +205,7 @@ def weight_path(name):
     if key not in _WEIGHTS:
         raise KeyError(f'unknown model {name!r}; known: {list(_WEIGHTS)}')
     fname, env = _WEIGHTS[key]
-    default_path = str(WEIGHTS_ROOT / fname) if key == 'codebrain' else os.path.join(WEIGHTS_DIR, fname)
+    default_path = os.path.join(WEIGHTS_DIR, fname)
     path = str(external_path(os.environ.get(env, default_path)))
     if not os.path.exists(path):
         raise FileNotFoundError(

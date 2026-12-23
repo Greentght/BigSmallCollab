@@ -2,8 +2,8 @@
 env: mirepnet
 size: small
 
-# Model-specific finetune hyperparameters.
-# Merge order: defaults < dataset < protocol. Data splits/seeds stay in configs/datasets/.
+# Few-shot entries define inputs only. Training is configured in configs/final/.
+# The defaults below apply to legacy protocols including LOSO.
 finetune:
   defaults:
     epochs: 100
@@ -12,11 +12,8 @@ finetune:
     weight_decay: 0.01
     use_filter_bank: True
   BNCI2014001:
-    fewshot:
-      epochs: 100
-      lr: 0.001
-      batch_size: 16
-      weight_decay: 0.01
+    fewshot_inputs:
+      use_filter_bank: true
     loso:
       epochs: 100
       lr: 0.001
@@ -36,11 +33,8 @@ finetune:
       - - 16.0
         - 40.0
   BNCI2014001-4:
-    fewshot:
-      epochs: 100
-      lr: 0.001
-      batch_size: 16
-      weight_decay: 0.01
+    fewshot_inputs:
+      use_filter_bank: true
     loso:
       epochs: 100
       lr: 0.001
@@ -60,11 +54,8 @@ finetune:
       - - 16.0
         - 40.0
   BNCI2014004:
-    fewshot:
-      epochs: 100
-      lr: 0.001
-      batch_size: 16
-      weight_decay: 0.01
+    fewshot_inputs:
+      use_filter_bank: true
     loso:
       epochs: 100
       lr: 0.001
@@ -84,11 +75,8 @@ finetune:
       - - 16.0
         - 40.0
   BNCI2015001:
-    fewshot:
-      epochs: 100
-      lr: 0.001
-      batch_size: 16
-      weight_decay: 0.01
+    fewshot_inputs:
+      use_filter_bank: true
     loso:
       epochs: 100
       lr: 0.001
@@ -108,11 +96,8 @@ finetune:
       - - 16.0
         - 40.0
   AlexMI:
-    fewshot:
-      epochs: 100
-      lr: 0.001
-      batch_size: 16
-      weight_decay: 0.01
+    fewshot_inputs:
+      use_filter_bank: true
     loso:
       epochs: 100
       lr: 0.001

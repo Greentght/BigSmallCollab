@@ -2,8 +2,8 @@
 env: cbramod
 size: big
 
-# Model-specific finetune hyperparameters.
-# Merge order: defaults < dataset < protocol. Data splits/seeds stay in configs/datasets/.
+# Few-shot entries define inputs only. Training is configured in configs/final/.
+# The defaults below apply to legacy protocols including LOSO.
 finetune:
   defaults:
     epochs: 50
@@ -22,22 +22,14 @@ finetune:
     warmup_epochs: 0
     min_lr: 0.0
   BNCI2014001:
-    fewshot:
-      epochs: 20
-      lr: 0.001
-      batch_size: 16
-      weight_decay: 0.1
-      dropout: 0.5
+    fewshot_inputs:
       scale: 1
-      label_smoothing: 0.0
-      target_fs: 200
+      norm_method: car
+      apply_EA: false
       l_freq: 0.3
       h_freq: 75.0
       notch_freq: 60.0
-      norm_method: car
-      apply_EA: false
-      warmup_epochs: 5
-      min_lr: 0.000001
+      target_fs: 200
     loso:
       epochs: 20
       lr: 0.001
@@ -64,22 +56,14 @@ finetune:
       samples: 1000
       skip_preprocess: true
   BNCI2014001-4:
-    fewshot:
-      epochs: 20
-      lr: 0.0003
-      batch_size: 16
-      weight_decay: 0.1
-      dropout: 0.5
+    fewshot_inputs:
       scale: 1
-      label_smoothing: 0.0
-      target_fs: 200
+      norm_method: car
+      apply_EA: false
       l_freq: 0.3
       h_freq: 75.0
       notch_freq: 60.0
-      norm_method: car
-      apply_EA: false
-      warmup_epochs: 5
-      min_lr: 0.000001
+      target_fs: 200
     loso:
       epochs: 20
       lr: 0.001
@@ -106,21 +90,14 @@ finetune:
       samples: 1000
       skip_preprocess: true
   BNCI2014004:
-    fewshot:
-      epochs: 20
-      lr: 0.001
-      batch_size: 16
-      weight_decay: 0.01
-      dropout: 0.5
+    fewshot_inputs:
       scale: 1
-      label_smoothing: 0.0
-      target_fs: 200
+      norm_method: null
+      apply_EA: false
       l_freq: 0.3
       h_freq: 75.0
       notch_freq: 60.0
-      apply_EA: false
-      warmup_epochs: 5
-      min_lr: 0.000001
+      target_fs: 200
     loso:
       epochs: 50
       lr: 0.0001
@@ -147,22 +124,14 @@ finetune:
       samples: 1000
       skip_preprocess: true
   BNCI2015001:
-    fewshot:
-      epochs: 20
-      lr: 0.001
-      batch_size: 8
-      weight_decay: 0.01
-      dropout: 0.5
+    fewshot_inputs:
       scale: 1
-      label_smoothing: 0.0
-      target_fs: 200
+      norm_method: car
+      apply_EA: false
       l_freq: 0.3
       h_freq: 75.0
       notch_freq: 60.0
-      norm_method: car
-      apply_EA: false
-      warmup_epochs: 5
-      min_lr: 0.000001
+      target_fs: 200
     loso:
       epochs: 50
       lr: 0.0001
@@ -189,14 +158,14 @@ finetune:
       samples: 1000
       skip_preprocess: true
   AlexMI:
-    fewshot:
-      epochs: 50
-      lr: 0.0001
-      batch_size: 64
-      weight_decay: 0.05
-      dropout: 0.1
+    fewshot_inputs:
       scale: 1
-      label_smoothing: 0.1
+      norm_method: null
+      apply_EA: false
+      l_freq: null
+      h_freq: null
+      notch_freq: null
+      target_fs: 200
     loso:
       epochs: 50
       lr: 0.0001
@@ -206,4 +175,4 @@ finetune:
       scale: 1
       label_smoothing: 0.1
 
-# pretrain: defaults to /data1/llx/pre_weight/cbramod.pth
+# Set BSC_PRETRAINED_WEIGHTS or CBRAMOD_WEIGHT to locate CBraMod checkpoint files.

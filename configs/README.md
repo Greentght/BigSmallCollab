@@ -1,0 +1,11 @@
+# Configuration and provenance
+
+This release expands 165 method entries over five motor-imagery tasks and nine teacher–student pairs. `wcc_p`, `wcc`, and `kd_offline` each retain 45 expanded pair entries. `student_ce` and `teacher_ce_100` each retain 15 single-model entries. The held-out outer test is not used for selecting parameters.
+
+`verified.csv` contains the 120 checked entries for `wcc`, `student_ce`, `teacher_ce_100`, and `kd_offline`. WCC-P has a separate 45-row `wcc_p_recipes.csv` because its recipe provenance includes a CSP-strength identity. The YAML files remain expanded by dataset and pair. No wildcard or runtime-generated sweep is used.
+
+Each `config_sha256` is the SHA-256 digest of the canonical, fully resolved configuration returned by `experiments.registry.Registry.resolve`. It includes the selected native model recipe, method parameters, dataset protocol, numerical backend flags, and readout when applicable. It is checked at load time against the YAML and protocol files. `source_config_sha256` preserves the digest of the source recipe from which that final entry was derived. It identifies the prior source configuration and is distinct from `config_sha256`.
+
+For WCC-P, `strength_source_sha256` preserves the historical digest for the CSP-strength implementation used when the recipe was assembled. The source script is not shipped. The `strength_source` field points to the maintained method explanation in [`docs/reproducibility.md`](../docs/reproducibility.md#wcc-p-and-comparison-boundaries), avoiding a machine-specific mount path. Recipe `source` fields beginning with `external:` identify evidence retained outside this release. The path after that prefix is relative to the former project or results root and is a provenance locator, not a local file expected to exist. The former `docs/wcc_p.md#explicit-lr` reference is normalized to the current, resolvable WCC-P documentation section.
+
+These records preserve source digests and identifiers while omitting data, checkpoints, result tables, and legacy implementation files. The release-only regression test checks all 165 resolved entries, the 45 WCC/WCC-P alignment, student recipe matching, and that evidence paths contain no workstation-specific absolute paths. It reads configuration files only.

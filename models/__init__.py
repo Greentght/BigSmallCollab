@@ -11,10 +11,9 @@ own conda env) can still construct that adapter without importing the others
 """
 import importlib
 
-KNOWN = ('ifnet', 'eegnet', 'adfcnn', 'mirepnet', 'cbramod', 'labram', 'codebrain',
-         'neurogpt')
+KNOWN = ('ifnet', 'eegnet', 'adfcnn', 'mirepnet', 'cbramod', 'neurogpt')
 
-BIG_MODELS = ('mirepnet', 'cbramod', 'labram', 'codebrain', 'neurogpt')
+BIG_MODELS = ('mirepnet', 'cbramod', 'neurogpt')
 SMALL_MODELS = ('ifnet', 'eegnet', 'adfcnn')
 
 

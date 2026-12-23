@@ -86,9 +86,7 @@ class CBraModAdapter(ModelAdapter):
     name = 'cbramod'
 
     REQUIRED_MODEL_CONFIG = (
-        'lr', 'epochs', 'weight_decay', 'batch_size',
-        'dropout', 'scale', 'label_smoothing',
-        'target_fs', 'norm_method', 'apply_EA', 'warmup_epochs', 'min_lr',
+        'dropout', 'scale', 'target_fs', 'norm_method', 'apply_EA',
     )
 
     def __init__(self, device='cpu', **cfg):
@@ -97,8 +95,8 @@ class CBraModAdapter(ModelAdapter):
         if missing:
             raise KeyError(
                 'CBraModAdapter missing model config keys: '
-                f'{", ".join(missing)}. Load configs/models/cbramod.yaml via '
-                "config.load_model_config('cbramod') and pass it to get_adapter()."
+                f'{", ".join(missing)}. For few-shot runs, pass the model inputs '
+                'and the head dropout resolved from configs/final.'
             )
         from data.preproc import DST_FS, SRC_FS, EA, bandpass, notch
         self._EA = EA
@@ -248,6 +246,15 @@ class CBraModAdapter(ModelAdapter):
 
     def finetune(self, model, X_tr, y_tr, num_classes):
         """Benchmark-style native-channel recipe: AdamW + step-indexed LR schedule."""
+        required = {
+            'epochs', 'lr', 'batch_size', 'weight_decay', 'label_smoothing',
+            'warmup_epochs', 'min_lr',
+        }
+        if not required <= self.cfg.keys():
+            raise ValueError(
+                'Legacy finetune needs explicit training parameters. '
+                'Use experiments for few-shot training.'
+            )
         epochs = int(self.cfg['epochs'])
         lr = float(self.cfg['lr'])
         wd = float(self.cfg['weight_decay'])

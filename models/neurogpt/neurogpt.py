@@ -121,10 +121,11 @@ class NeuroGPTEncoder(nn.Module):
     def __init__(self, n_chans=22, n_times=500, n_filters_time=40,
                  filter_time_length=25, pool_time_length=75,
                  pool_time_stride=15, drop_prob=0.5, att_depth=6,
-                 att_heads=10, att_drop_prob=0.5):
+                 att_heads=10, att_drop_prob=0.5, allow_short_chunk=False):
         super().__init__()
         if n_chans != 22 or n_times != 500:
             raise ValueError("published NeuroGPT encoder expects 22 channels x 500 samples")
+        self.allow_short_chunk = bool(allow_short_chunk)
         self.patch_embedding = _PatchEmbedding(
             n_filters_time=n_filters_time,
             filter_time_length=filter_time_length,
@@ -139,7 +140,8 @@ class NeuroGPTEncoder(nn.Module):
         )
 
     def forward(self, x: Tensor) -> Tensor:
-        if x.ndim != 3 or x.shape[1:] != (22, 500):
+        valid_times = (200, 250, 500) if self.allow_short_chunk else (500,)
+        if x.ndim != 3 or x.shape[1] != 22 or x.shape[2] not in valid_times:
             raise ValueError(f"encoder expects (B,22,500), got {tuple(x.shape)}")
         return self.transformer(self.patch_embedding(x.unsqueeze(1)))
 
@@ -158,7 +160,7 @@ class _ChannelProjection(nn.Conv1d):
 
 
 class NeuroGPTClassifier(nn.Module):
-    """Two-chunk encoder-only NeuroGPT classifier.
+    """Encoder-only NeuroGPT: native two chunks, or explicit one-chunk ERP.
 
     ``features`` are the 2160-D concatenated encoder tokens. The author's
     downstream head maps 2160 -> 256 -> 32 -> classes; the returned logits are
@@ -166,10 +168,16 @@ class NeuroGPTClassifier(nn.Module):
     """
     def __init__(self, num_classes: int, input_channels: int,
                  fixed_channel_matrix: np.ndarray | None = None,
-                 head_dropout: float = 0.5):
+                 head_dropout: float = 0.5, samples: int = 1000):
         super().__init__()
         self.input_channels = int(input_channels)
-        self.encoder = NeuroGPTEncoder()
+        if samples not in (200, 250, 1000):
+            raise ValueError("NeuroGPT supports native 1000 or explicit short ERP 200/250 samples")
+        self.samples = int(samples)
+        self.chunks = 2 if samples == 1000 else 1
+        self.chunk_samples = samples // self.chunks
+        self.tokens_per_chunk = (self.chunk_samples - 25 + 1 - 75) // 15 + 1
+        self.encoder = NeuroGPTEncoder(allow_short_chunk=samples != 1000)
         if fixed_channel_matrix is not None:
             matrix = torch.as_tensor(fixed_channel_matrix, dtype=torch.float32)
             if matrix.shape != (22, 22):
@@ -180,24 +188,24 @@ class NeuroGPTClassifier(nn.Module):
             self.register_buffer("fixed_channel_matrix", None)
             self.channel_projection = _ChannelProjection(self.input_channels)
         self.fc = nn.Sequential(
-            nn.Linear(2160, 256), nn.ELU(), nn.Dropout(head_dropout),
+            nn.Linear(self.chunks * self.tokens_per_chunk * 40, 256), nn.ELU(), nn.Dropout(head_dropout),
             nn.Linear(256, 32), nn.ELU(),
         )
         self.final_layer = nn.Linear(32, int(num_classes))
 
     def forward(self, x: Tensor) -> tuple[Tensor, Tensor]:
-        if x.ndim != 3 or x.shape[1] != self.input_channels or x.shape[2] != 1000:
+        if x.ndim != 3 or x.shape[1] != self.input_channels or x.shape[2] != self.samples:
             raise ValueError(
-                f"classifier expects (B,{self.input_channels},1000), got {tuple(x.shape)}")
+                f"classifier expects (B,{self.input_channels},{self.samples}), got {tuple(x.shape)}")
         if self.fixed_channel_matrix is not None:
             x = torch.einsum("oc,bct->bot", self.fixed_channel_matrix, x)
         else:
             x = self.channel_projection(x)
         batch = x.shape[0]
-        chunks = x.reshape(batch, 22, 2, 500).permute(0, 2, 1, 3)
-        tokens = self.encoder(chunks.reshape(batch * 2, 22, 500))
+        chunks = x.reshape(batch, 22, self.chunks, self.chunk_samples).permute(0, 2, 1, 3)
+        tokens = self.encoder(chunks.reshape(batch * self.chunks, 22, self.chunk_samples))
         chunk_features = tokens.flatten(start_dim=1)
-        features = chunk_features.reshape(batch, 2, 1080).reshape(batch, 2160)
+        features = chunk_features.reshape(batch, -1)
         hidden = self.fc(features)
         return features, self.final_layer(hidden)
 

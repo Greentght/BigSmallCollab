@@ -1,4 +1,4 @@
-"""NeuroGPT adapter for canonical four-second EEG epochs at 250 Hz."""
+"""NeuroGPT adapter: native four-second epochs or explicit short ERP samples."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,9 +24,9 @@ class NeuroGPTAdapter(ModelAdapter):
         x = np.asarray(X_raw, dtype=np.float32)
         if x.ndim != 3:
             raise ValueError(f"NeuroGPT expects (N,C,T), got {x.shape}")
-        if x.shape[-1] != 1000:
+        if x.shape[-1] != int(self.cfg.get("samples", 1000)):
             raise ValueError(
-                f"NeuroGPT expects the canonical 1000-point, 4 s window; got {x.shape[-1]}")
+                f"NeuroGPT expects {self.cfg.get('samples', 1000)} points; got {x.shape[-1]}")
         mean = x.mean(axis=-1, keepdims=True, dtype=np.float64).astype(np.float32)
         std = x.std(axis=-1, keepdims=True, dtype=np.float64).astype(np.float32)
         x = (x - mean) / np.maximum(std, np.float32(1e-6))
@@ -39,7 +39,7 @@ class NeuroGPTAdapter(ModelAdapter):
         if self.input_channels == 22:
             matrix_path = Path(self.cfg.get(
                 "channel_matrix",
-                "/data1/llx/pre_weight/neurogpt/tMatrix_value.npy",
+                config.NEUROGPT_CHANNEL_MATRIX,
             ))
             if not matrix_path.is_file():
                 raise FileNotFoundError(
@@ -55,6 +55,7 @@ class NeuroGPTAdapter(ModelAdapter):
             input_channels=self.input_channels,
             fixed_channel_matrix=channel_matrix,
             head_dropout=float(self.cfg.get("head_dropout", 0.5)),
+            samples=int(self.cfg.get("samples", 1000)),
         )
         weight = self.cfg.get("pretrain") or config.weight_path(self.name)
         self.pretrained_report = load_pretrained_encoder(model, weight)

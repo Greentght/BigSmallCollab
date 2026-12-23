@@ -1,0 +1,9 @@
+# Validated in the labram runtime on Linux x86_64, Python 3.10.18.
+# Install the CUDA 11.8 PyTorch wheel separately using the command in README.md.
+numpy==1.24.3
+scipy==1.15.3
+mne==1.11.0
+scikit-learn==1.7.2
+PyYAML==6.0.3
+pandas==2.0.3
+einops==0.8.2
