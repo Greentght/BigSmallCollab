@@ -1,0 +1,37 @@
+{
+  "additive_compatibility": {
+    "data/channels.py": {
+      "approved_execution_sha256": [
+        "78793f7139c283eac4b4d45fa72780a6ca29ec0bb47f0eacd1c3fb0276cf3f7f"
+      ],
+      "pilot_v1_sha256": "2b40446eab6a76464e7da91572d332641c8cf1c6853bfe0894b412dfc099a1fa",
+      "review": "Existing unrelated changes add only BNCI2014008/009/Nakanishi channel/source constants; all pilot dataset values and functions are byte-identical to HEAD."
+    },
+    "experiments/finetune/run_universal_brain.py": {
+      "approved_execution_sha256": [
+        "142de537ebb838955db5b8d4f1d64b615efc9fa4a59a8277cdb3283d5ebddd83"
+      ],
+      "pilot_v1_sha256": "762b227da63ea3d8371f1e57ab99ec16fe02593674a93c4c1854d6172a8f76e3"
+    },
+    "experiments/storage.py": {
+      "approved_execution_sha256": [
+        "1ab7bad52cdd0ed41df0ecec8d56874e771668ff72f8e6cda85ed3fafaa0d24b"
+      ],
+      "pilot_v1_sha256": "f29e58e63f92eaeb94276e6211e12d7f7ff29ad396b211f336f9132c59d3013a",
+      "review": "Existing unrelated changes add only BNCI2014008/009/Nakanishi channel/source constants; all pilot dataset values and functions are byte-identical to HEAD."
+    },
+    "models/universal_brain/adapter.py": {
+      "approved_execution_sha256": [
+        "9505ae8ca2c2e3b7da166aeb0f317861f2854092992d299d4a18f9abceef737d"
+      ],
+      "pilot_v1_sha256": "0e4be170e331aaa5aabcec4e1dbdb43734b11d4dc133f76002051afcc19cd186"
+    },
+    "models/universal_brain/preprocessing.py": {
+      "approved_execution_sha256": [
+        "e4af0af82519d962cb9194a4cbb3bba55994c82e58b348f8d32e8bcd968035cc"
+      ],
+      "pilot_v1_sha256": "6d4b1c4b33d375866bc413c685eccbeea225b94b9959c07097ee337dff550dab"
+    }
+  },
+  "reason": "Reviewed additive CAR/bandpass/zero-probe support; omitted flags preserve pilot training and code identity. Original ledger stays unchanged."
+}

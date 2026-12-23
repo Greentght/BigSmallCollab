@@ -1,0 +1,428 @@
+BNCI2014001:
+  CBraMod-IFNet:
+    head_real:
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      calibration_fraction: 0.3
+      test_fraction: 0.7
+      main_ce_weight: 1.0
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      module:
+        student_mode: student_cam_head
+        temperature: 1.0
+        student_weight: 0.5
+        probe_lr: 0.001
+        probe_wd: 0.01
+        warmup_epochs: 5
+        ramp_epochs: 5
+        block_weighting: uniform
+        target_class_only: false
+        shuffle_target: false
+        uniform_target: false
+        cam_weight: 1.0
+        cam_head_seed_offset: 910007
+    head_uniform:
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      calibration_fraction: 0.3
+      test_fraction: 0.7
+      main_ce_weight: 1.0
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      module:
+        student_mode: student_cam_head
+        temperature: 1.0
+        student_weight: 0.5
+        probe_lr: 0.001
+        probe_wd: 0.01
+        warmup_epochs: 5
+        ramp_epochs: 5
+        block_weighting: uniform
+        target_class_only: false
+        shuffle_target: false
+        uniform_target: true
+        cam_weight: 1.0
+        cam_head_seed_offset: 910007
+    head_shuffled:
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      calibration_fraction: 0.3
+      test_fraction: 0.7
+      main_ce_weight: 1.0
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      module:
+        student_mode: student_cam_head
+        temperature: 1.0
+        student_weight: 0.5
+        probe_lr: 0.001
+        probe_wd: 0.01
+        warmup_epochs: 5
+        ramp_epochs: 5
+        block_weighting: uniform
+        target_class_only: false
+        shuffle_target: true
+        uniform_target: false
+        cam_weight: 1.0
+        cam_head_seed_offset: 910007
+    native_real:
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      calibration_fraction: 0.3
+      test_fraction: 0.7
+      main_ce_weight: 1.0
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      module:
+        student_mode: native_logit_cam_with_cam
+        temperature: 1.0
+        student_weight: 0.5
+        probe_lr: 0.001
+        probe_wd: 0.01
+        warmup_epochs: 5
+        ramp_epochs: 5
+        block_weighting: uniform
+        target_class_only: false
+        shuffle_target: false
+        uniform_target: false
+        cam_weight: 1.0
+        cam_head_seed_offset: 910007
+    native_uniform:
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      calibration_fraction: 0.3
+      test_fraction: 0.7
+      main_ce_weight: 1.0
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      module:
+        student_mode: native_logit_cam_with_cam
+        temperature: 1.0
+        student_weight: 0.5
+        probe_lr: 0.001
+        probe_wd: 0.01
+        warmup_epochs: 5
+        ramp_epochs: 5
+        block_weighting: uniform
+        target_class_only: false
+        shuffle_target: false
+        uniform_target: true
+        cam_weight: 1.0
+        cam_head_seed_offset: 910007
+    native_shuffled:
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      calibration_fraction: 0.3
+      test_fraction: 0.7
+      main_ce_weight: 1.0
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+      module:
+        student_mode: native_logit_cam_with_cam
+        temperature: 1.0
+        student_weight: 0.5
+        probe_lr: 0.001
+        probe_wd: 0.01
+        warmup_epochs: 5
+        ramp_epochs: 5
+        block_weighting: uniform
+        target_class_only: false
+        shuffle_target: true
+        uniform_target: false
+        cam_weight: 1.0
+        cam_head_seed_offset: 910007

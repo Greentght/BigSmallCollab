@@ -1,0 +1,64 @@
+# Multi-Block Temporal Attention Transfer (MBTA) fixed method parameters.
+# Model optimizer/batch/RNG recipes are bound verbatim from configs/experiments/fewshot_ce_fixed.yaml
+# and results/fixed_ce_reference_v1/source_registry.json at runtime.
+method: mbta_t2s
+epochs: 100
+seeds:
+- 666
+- 667
+- 668
+calibration_fraction: 0.3
+test_fraction: 0.7
+main_ce_weight: 1.0
+module:
+  direction: teacher_to_student
+  student_mode: affinity_kl
+  attention_type: matrix_2d
+  temperature: 0.5
+  center_time: true
+  block_weighting: uniform
+  student_weight: 1.0
+  warmup_epochs: 5
+  ramp_epochs: 5
+  head_seed_offset: 510007
+  proj_dim: null
+  teacher_blocks:
+    cbramod:
+    - backbone.encoder.layers.3
+    - backbone.encoder.layers.5
+    - backbone.encoder.layers.7
+    - backbone.encoder.layers.9
+    - backbone.encoder.layers.11
+    mirepnet:
+    - transformer.1
+    - transformer.3
+    - transformer.5
+    neurogpt:
+    - encoder.transformer.1
+    - encoder.transformer.3
+    - encoder.transformer.5
+  student_layers:
+    ifnet:
+    - stem.power
+    eegnet:
+    - pooling3
+    adfcnn:
+    - backbone.spatial_1
+    - backbone.spatial_2
+    - backbone
+cases:
+- pair: cbramod_ifnet
+  dataset: BNCI2014001
+  subjects: 9
+- pair: neurogpt_ifnet
+  dataset: BNCI2014004
+  subjects: 9
+- pair: neurogpt_ifnet
+  dataset: AlexMI
+  subjects: 8
+- pair: mirepnet_ifnet
+  dataset: BNCI2014004
+  subjects: 9
+- pair: cbramod_eegnet
+  dataset: BNCI2014004
+  subjects: 9

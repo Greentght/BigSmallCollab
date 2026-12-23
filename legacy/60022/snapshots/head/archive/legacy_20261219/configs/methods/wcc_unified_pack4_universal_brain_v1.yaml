@@ -1,0 +1,126 @@
+# Universal Brain teacher integration into BigSmallCollab WCC Unified-Pack4 v4 and baselines.
+# Pure parameters only; no scores or provenance.
+teacher_name: universal_brain
+students:
+- ifnet
+- eegnet
+- adfcnn
+datasets:
+  BNCI2014001: 9
+  BNCI2014001-4: 9
+  BNCI2014004: 9
+  BNCI2015001: 12
+  AlexMI: 8
+seeds:
+- 666
+- 667
+- 668
+student_epochs: 100
+epoch_alignment: progress_floor_index
+numerics:
+  matmul_allow_tf32: false
+  cudnn_allow_tf32: true
+teacher:
+  model_name: UniversalBrain
+  protocol: fewshot
+  epochs: 40
+  probe_epochs: 3
+  probe_lr: 0.0005
+  probe_weight_decay: 0.0
+  lr: 0.0001
+  weight_decay: 0.05
+  label_smoothing: 0.1
+  batch_size: 16
+  class_weights: true
+  grad_clip: 1.0
+  sample_rate: 250
+  duration: 4.0
+  source_band:
+  - 0.1
+  - 75.0
+  seq_tokens: 8
+  per_dataset_preprocessing:
+    BNCI2014001:
+      reference: car
+      bandpass_hz:
+      - 4.0
+      - 40.0
+    BNCI2014001-4:
+      reference: null
+      bandpass_hz:
+      - 0.1
+      - 75.0
+    BNCI2014004:
+      reference: null
+      bandpass_hz:
+      - 0.1
+      - 75.0
+    BNCI2015001:
+      reference: null
+      bandpass_hz:
+      - 0.1
+      - 75.0
+    AlexMI:
+      reference: null
+      bandpass_hz:
+      - 0.1
+      - 75.0
+arms:
+  direct_fc_kd_gated:
+    kd_weight: 0.5
+    warmup_epochs: 10
+    ramp_epochs: 10
+    temperature: 4.0
+    use_entropy_gate: true
+    target_key: trial
+  aux_fc_kd_folded:
+    kd_weight: 0.5
+    warmup_epochs: 10
+    ramp_epochs: 10
+    temperature: 4.0
+    use_entropy_gate: true
+    aux_ce_weight: 0.0
+    head_lr_mult: 1.0
+    head_seed_offset: 910007
+    alpha: 0.5
+    target_key: trial
+  wcc_default_folded:
+    kd_weight: 0.5
+    warmup_epochs: 10
+    ramp_epochs: 10
+    temperature: 4.0
+    use_entropy_gate: true
+    aux_ce_weight: 0.0
+    head_lr_mult: 1.0
+    head_seed_offset: 910007
+    alpha: 0.5
+    target_steps: 4
+    probe_lr: 0.001
+    probe_wd: 0.01
+    probe_clip: 1.0
+    probe_head_seed_offset: 920003
+    probe_scheduler: epoch_cosine
+    teacher_probe_type: unified_pack4_shared_linear
+    target_key: maps_default
+  wcc_unified_pack4_v4_folded:
+    kd_weight: 0.5
+    warmup_epochs: 5
+    ramp_epochs: 5
+    temperature: 4.0
+    use_entropy_gate: true
+    aux_ce_weight: 0.0
+    student_head_lr_mult:
+      ifnet: 0.4
+      eegnet: 20.0
+      adfcnn: 20.0
+    head_seed_offset: 910007
+    alpha: 0.5
+    target_steps: 4
+    probe_lr: 0.0003
+    probe_wd: 0.1
+    probe_clip: 1.0
+    probe_head_seed_offset: 920003
+    probe_scheduler: epoch_cosine
+    teacher_probe_type: unified_pack4_shared_linear
+    low_shot_lr_ref_trials: 40
+    target_key: maps_v4
