@@ -1,0 +1,19 @@
+paradigm: P300
+primary_metric: balanced_accuracy
+num_classes: 2
+channels: 16
+num_subjects: 10
+sample_rate: 256
+# Verified MAT/MOABB native order; the reference's hard-coded list differs.
+channel_names: [Fz, Cz, Pz, Oz, P3, P4, PO7, PO8, F3, F4, FCz, C3, C4, CP3, CPz, CP4]
+class_mapping: {Target: 0, NonTarget: 1}
+source_directory: /data1/llx/BNCI2014009/wide_fre_band
+source_bandpass_hz: [0.1, 75.0]
+fewshot_train_fraction: 0.10
+val_split: 0.90
+seeds: [0, 1, 2]
+split_order: chronological_per_subject_per_class
+loso:
+  source_directory: /data1/llx/BNCI2014009/wide_fre_band
+  selected_session: 0train
+  native_selected_session: '0'

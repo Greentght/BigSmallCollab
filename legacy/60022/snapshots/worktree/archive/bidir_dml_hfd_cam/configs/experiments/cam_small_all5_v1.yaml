@@ -1,0 +1,60 @@
+# Fixed canonical per-model recipes for 3 small CNNs x 5 broadband datasets (no scores or paths).
+epochs: 100
+final_epoch_selection: fixed_terminal_epoch
+main_ce_weight: 1.0
+aux_ce_weight: 1.0
+aux_head_lr_multiplier: 1.0
+conditions: [ce_matched, dual_flatten_ce, cam_ce]
+
+models:
+  ifnet:
+    model_name: IFNet
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.01
+    batch_size: 16
+    optimizer_eps: 1.0e-08
+    optimizer_betas: [0.9, 0.999]
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+  eegnet:
+    model_name: EEGNet
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    batch_size: 32
+    optimizer_eps: 1.0e-08
+    optimizer_betas: [0.9, 0.999]
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+  adfcnn:
+    model_name: ADFCNN
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    batch_size: 32
+    optimizer_eps: 1.0e-08
+    optimizer_betas: [0.9, 0.999]
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+
+datasets:
+  - name: BNCI2014004
+    subjects: 9
+  - name: BNCI2014001
+    subjects: 9
+  - name: BNCI2014001-4
+    subjects: 9
+  - name: BNCI2015001
+    subjects: 12
+  - name: AlexMI
+    subjects: 8

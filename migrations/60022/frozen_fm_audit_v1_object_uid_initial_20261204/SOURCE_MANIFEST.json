@@ -1,0 +1,74 @@
+{
+  "description": "Frozen-foundation-model feature audit implementation only; generated features and evaluation artifacts are omitted.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 111404292,
+    "excluded_count": 88,
+    "excluded_suffixes": {
+      ".json": {
+        "bytes": 908216,
+        "count": 44
+      },
+      ".lock": {
+        "bytes": 0,
+        "count": 1
+      },
+      ".log": {
+        "bytes": 5781,
+        "count": 1
+      },
+      ".npz": {
+        "bytes": 110490295,
+        "count": 42
+      }
+    },
+    "included_untracked_bytes": 37670,
+    "included_untracked_files": [
+      "implementation.py"
+    ],
+    "regular_bytes": 111441962,
+    "regular_files": 89,
+    "selected_bytes": 37670,
+    "selected_count": 1,
+    "source_like_bytes": 945886,
+    "source_like_files": 45,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 1,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 37670,
+  "selected_file_count": 1,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "implementation.py",
+      "sha256": "79d68e5a92b4d85f6e9ac51e5b72e68eaa5509bb605103d22b9bf89f45344f1c",
+      "size_bytes": 37670,
+      "source_relpath": "implementation.py",
+      "tracking": "no_git"
+    }
+  ],
+  "snapshot": "frozen_fm_audit_v1_object_uid_initial_20261204",
+  "source_git": {
+    "dirty_state": "unavailable",
+    "source_git_sha": null,
+    "status_entry_count": null,
+    "type": "no_git_metadata"
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/frozen_fm_audit_v1_object_uid_initial_20261204",
+  "source_zip": null
+}

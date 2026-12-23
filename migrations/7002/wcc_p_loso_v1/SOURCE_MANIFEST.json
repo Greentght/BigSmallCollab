@@ -1,0 +1,201 @@
+{
+  "description": "WCC-P LOSO controls, data preparation and supporting scripts from 7002.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 0,
+    "excluded_count": 0,
+    "excluded_suffixes": {},
+    "included_untracked_bytes": 321656,
+    "included_untracked_files": [
+      "audit.py",
+      "common.py",
+      "controls.py",
+      "dispatch.py",
+      "inner.py",
+      "jobs.py",
+      "kd_offline.yaml",
+      "launch.py",
+      "paired.py",
+      "plain.py",
+      "prep.py",
+      "report.py",
+      "run.py",
+      "student_ce.yaml",
+      "teacher.py",
+      "teacher_ft.yaml",
+      "wcc.yaml"
+    ],
+    "regular_bytes": 321656,
+    "regular_files": 17,
+    "selected_bytes": 321656,
+    "selected_count": 17,
+    "source_like_bytes": 321656,
+    "source_like_files": 17,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "7002",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 17,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 321656,
+  "selected_file_count": 17,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "audit.py",
+      "sha256": "3ceb71677b889eb564980620bc9d930b5263410bef18869cca18f75f72e194b8",
+      "size_bytes": 1855,
+      "source_relpath": "audit.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "common.py",
+      "sha256": "3010eaffd4aa847d26c9122c78c67cd702ece21ba362b00195eccfad36722163",
+      "size_bytes": 2347,
+      "source_relpath": "common.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "controls.py",
+      "sha256": "47719bcee508b6de6d84096445c802de1bd98f658a6da6b3d6bf1e523f05b8a6",
+      "size_bytes": 594,
+      "source_relpath": "controls.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "dispatch.py",
+      "sha256": "8e0ef2b2018d48d39948a71eafd171eabab182e5b33bf2fe4672443574df484f",
+      "size_bytes": 3028,
+      "source_relpath": "dispatch.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "inner.py",
+      "sha256": "e5d8d5a443f362d6adf890959873a232630bf0ce0c033c1e3352b5890e377424",
+      "size_bytes": 16924,
+      "source_relpath": "inner.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "jobs.py",
+      "sha256": "779e1b53127238547eb19639d9b3a2c146a983e2a3c4d9cd24a6daf726b1eb51",
+      "size_bytes": 1430,
+      "source_relpath": "jobs.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "kd_offline.yaml",
+      "sha256": "2ca16c4d64cc7bb2b0295e61cc73096529403115dbd9d407339cf419156297ec",
+      "size_bytes": 82000,
+      "source_relpath": "kd_offline.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "launch.py",
+      "sha256": "9c61874ffbeb8624361bb0a909e7d647739325eb938e93c5b28660f9196d229a",
+      "size_bytes": 685,
+      "source_relpath": "launch.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "paired.py",
+      "sha256": "977131dcce2ba092ebda63a2671a70a78f732cf97e86cde6cdf694c948cff94e",
+      "size_bytes": 11302,
+      "source_relpath": "paired.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "plain.py",
+      "sha256": "fe870abe0124721c9f00db738b55a766eb6f5630713bba848f37ba9b750be43e",
+      "size_bytes": 2812,
+      "source_relpath": "plain.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "prep.py",
+      "sha256": "1f0a521878491cbbfc631cb63b5d8b78d54643ada12f6bc44725b0f4b898b662",
+      "size_bytes": 7346,
+      "source_relpath": "prep.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "report.py",
+      "sha256": "3e89a668ce84ba705039a4fb99a80dfadea427e1f30bb1889f2255b8c14016be",
+      "size_bytes": 2506,
+      "source_relpath": "report.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "run.py",
+      "sha256": "eddf7e04cbcf2d23cee3a6c8a30871fc1b3c8b342d01fcc6a72f3bd3b9b56cbd",
+      "size_bytes": 3940,
+      "source_relpath": "run.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "student_ce.yaml",
+      "sha256": "99017ae1a695e87f8406c57b69ea4299250f398cb194ca3a2a9fdf950a1e2a22",
+      "size_bytes": 19037,
+      "source_relpath": "student_ce.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "teacher.py",
+      "sha256": "a07ae29fa6392bdf0d1e973d2b28ea621be8dedfb87ab1bc38da42ad3348ef42",
+      "size_bytes": 1539,
+      "source_relpath": "teacher.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "teacher_ft.yaml",
+      "sha256": "b012b3eb5c71962422655a631e5c96a9f706680a08edc6d16601a3d625a9cf14",
+      "size_bytes": 16343,
+      "source_relpath": "teacher_ft.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "wcc.yaml",
+      "sha256": "428292f2dfc0df32ed21549f2798e801751c60b51210fcb5e3bc3114185e932f",
+      "size_bytes": 147968,
+      "source_relpath": "wcc.yaml",
+      "tracking": "no_git"
+    }
+  ],
+  "snapshot": "wcc_p_loso_v1",
+  "source_git": {
+    "dirty_state": "unavailable",
+    "source_git_sha": null,
+    "status_entry_count": null,
+    "type": "no_git_metadata"
+  },
+  "source_path": "/data/llx/BigSmallcollab/migrations/wcc_p_loso_v1",
+  "source_zip": null
+}

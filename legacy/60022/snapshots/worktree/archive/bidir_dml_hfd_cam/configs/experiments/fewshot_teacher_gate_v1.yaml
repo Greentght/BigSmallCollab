@@ -1,0 +1,31 @@
+# Fixed-rule teacher-timescale pilot motivated by dml_dynamics_diag_fewshot_100_v1.
+# No hyperparameter search; fixed terminal epoch; outer test split evaluated once at the end.
+experiment_id: teacher_gate_fewshot_100_v1
+output_root: /data1/llx/BigSmallcollab/results/bidir/teacher_gate_fewshot_100_v1
+report_root: results/teacher_gate_fewshot_100_v1
+base_recipe: configs/experiments/fewshot_dml_ds_final.yaml
+base_method: dml_ds
+phase: final
+epochs: 100
+seeds: [666, 667, 668]
+calibration_fraction: 0.3
+test_fraction: 0.7
+selection: fixed_terminal_epoch_no_hyperparameter_search
+workers: 4
+cpu_threads: 1
+num_workers: 0
+nice: 10
+poll_seconds: 10
+# Trigger uses only the big model's own epoch training accuracy (train-mode logits).
+trigger: {train_accuracy_percent: 99.0, consecutive_epochs: 2}
+conditions:
+  dml_ds: {mode: none, overrides: {}}
+  big_ce_joint: {mode: none, overrides: {alpha_teacher: 0.0, lambda_teacher_from_student: 0.0}}
+  teacher_converge_gate: {mode: converge_gate, overrides: {}}
+  teacher_freeze_at_converge: {mode: converge_freeze, overrides: {}}
+  cos_gate: {mode: cos_gate, overrides: {}}
+probe_epochs: [1, 5, 10, 20, 30, 50, 75, 100]
+cases:
+  - {pair: cbramod_ifnet, dataset: BNCI2014001, subjects: 9, purpose: big_model_negative_transfer}
+  - {pair: cbramod_eegnet, dataset: BNCI2014004, subjects: 9, purpose: big_model_negative_transfer}
+  - {pair: mirepnet_ifnet, dataset: BNCI2014004, subjects: 9, purpose: healthy_control}

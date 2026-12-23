@@ -1,0 +1,467 @@
+method: teacher_ce_100
+entries:
+  AlexMI:
+    cbramod:
+      epochs: 100
+      batch_size: 16
+      optimizer_type: adamw
+      lr: 0.0003
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - CBraMod
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.1
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    mirepnet:
+      epochs: 100
+      batch_size: 8
+      optimizer_type: adam
+      lr: 0.001
+      weight_decay: 1.0e-06
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: model_isolated_streams_v1
+        model_seed_offset: 0
+        model_dropout_seed_offset: 40001
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    neurogpt:
+      epochs: 100
+      batch_size: 32
+      optimizer_type: adamw
+      lr: 0.0001
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - NeuroGPT
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.5
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+  BNCI2014001:
+    cbramod:
+      epochs: 100
+      batch_size: 16
+      optimizer_type: adamw
+      lr: 0.0003
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - CBraMod
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.5
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    mirepnet:
+      epochs: 100
+      batch_size: 8
+      optimizer_type: adam
+      lr: 0.001
+      weight_decay: 1.0e-06
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: model_isolated_streams_v1
+        model_seed_offset: 0
+        model_dropout_seed_offset: 40001
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    neurogpt:
+      epochs: 100
+      batch_size: 32
+      optimizer_type: adamw
+      lr: 0.0001
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - NeuroGPT
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.5
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+  BNCI2014001-4:
+    cbramod:
+      epochs: 100
+      batch_size: 16
+      optimizer_type: adamw
+      lr: 0.0003
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - CBraMod
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.5
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    mirepnet:
+      epochs: 100
+      batch_size: 8
+      optimizer_type: adam
+      lr: 0.001
+      weight_decay: 1.0e-06
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: model_isolated_streams_v1
+        model_seed_offset: 0
+        model_dropout_seed_offset: 40001
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    neurogpt:
+      epochs: 100
+      batch_size: 32
+      optimizer_type: adamw
+      lr: 0.0001
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - NeuroGPT
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.5
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+  BNCI2014004:
+    cbramod:
+      epochs: 100
+      batch_size: 16
+      optimizer_type: adamw
+      lr: 0.0003
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - CBraMod
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.5
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    mirepnet:
+      epochs: 100
+      batch_size: 8
+      optimizer_type: adam
+      lr: 0.001
+      weight_decay: 1.0e-06
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: model_isolated_streams_v1
+        model_seed_offset: 0
+        model_dropout_seed_offset: 40001
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    neurogpt:
+      epochs: 100
+      batch_size: 32
+      optimizer_type: adamw
+      lr: 0.0001
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - NeuroGPT
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.5
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+  BNCI2015001:
+    cbramod:
+      epochs: 100
+      batch_size: 16
+      optimizer_type: adamw
+      lr: 0.0003
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - CBraMod
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.5
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    mirepnet:
+      epochs: 100
+      batch_size: 8
+      optimizer_type: adam
+      lr: 0.001
+      weight_decay: 1.0e-06
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: model_isolated_streams_v1
+        model_seed_offset: 0
+        model_dropout_seed_offset: 40001
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false
+    neurogpt:
+      epochs: 100
+      batch_size: 32
+      optimizer_type: adamw
+      lr: 0.0001
+      weight_decay: 0.1
+      optimizer_eps: 1.0e-08
+      optimizer_betas:
+      - 0.9
+      - 0.999
+      clip_grad_norm: 1.0
+      label_smoothing: 0.0
+      randomness:
+        implementation: legacy_pair_global_stream_v1
+        initialization_order:
+        - NeuroGPT
+        - IFNet
+        model_seed_offset: 0
+        dropout_stream: shared_global_teacher_then_student
+        shuffle_seed_offset: 100003
+      lr_schedule:
+        type: epoch_cosine
+        update: epoch_end
+        warmup_epochs: 0
+        min_lr: 0.0
+      weighted_ce: false
+      head_dropout: 0.5
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: true
+        matmul_allow_tf32: false

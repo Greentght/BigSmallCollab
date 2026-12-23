@@ -1,0 +1,184 @@
+# Use promote to replace just one method / dataset / key.
+method: student_ce
+entries:
+  AlexMI:
+    adfcnn:
+      status: configured
+      params: &id001
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+    eegnet:
+      status: configured
+      params: &id002
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+    ifnet:
+      status: configured
+      params: &id003
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+  BNCI2014001:
+    adfcnn:
+      status: configured
+      params: *id001
+    eegnet:
+      status: configured
+      params: *id002
+    ifnet:
+      status: configured
+      params: *id003
+  BNCI2014001-4:
+    adfcnn:
+      status: configured
+      params: *id001
+    eegnet:
+      status: configured
+      params: *id002
+    ifnet:
+      status: configured
+      params: *id003
+  BNCI2014004:
+    adfcnn:
+      status: configured
+      params: *id001
+    eegnet:
+      status: configured
+      params: *id002
+    ifnet:
+      status: configured
+      params: *id003
+  BNCI2015001:
+    adfcnn:
+      status: configured
+      params: *id001
+    eegnet:
+      status: configured
+      params: *id002
+    ifnet:
+      status: configured
+      params: *id003
+  BNCI2014008:
+    adfcnn:
+      status: configured
+      params: &id005
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas: &id004
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 3019
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+    eegnet:
+      status: configured
+      params: &id006
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas: *id004
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 2017
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+    ifnet:
+      status: configured
+      params: &id007
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas: *id004
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 1009
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+  BNCI2014009:
+    adfcnn:
+      status: configured
+      params: *id005
+    eegnet:
+      status: configured
+      params: *id006
+    ifnet:
+      status: configured
+      params: *id007
+  Nakanishi2015:
+    adfcnn:
+      status: configured
+      params: *id005
+    eegnet:
+      status: configured
+      params: *id006
+    ifnet:
+      status: configured
+      params: *id007

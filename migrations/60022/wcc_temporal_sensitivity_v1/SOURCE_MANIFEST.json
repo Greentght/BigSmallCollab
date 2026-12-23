@@ -1,0 +1,189 @@
+{
+  "description": "WCC temporal-sensitivity source and input audit.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 13514000,
+    "excluded_count": 858,
+    "excluded_suffixes": {
+      ".csv": {
+        "bytes": 664614,
+        "count": 4
+      },
+      ".json": {
+        "bytes": 1332271,
+        "count": 8
+      },
+      ".md": {
+        "bytes": 783449,
+        "count": 80
+      },
+      ".patch": {
+        "bytes": 3765,
+        "count": 1
+      },
+      ".py": {
+        "bytes": 8981432,
+        "count": 617
+      },
+      ".sh": {
+        "bytes": 16407,
+        "count": 6
+      },
+      ".yaml": {
+        "bytes": 1720585,
+        "count": 140
+      },
+      "<none>": {
+        "bytes": 11477,
+        "count": 2
+      }
+    },
+    "included_untracked_bytes": 0,
+    "included_untracked_files": [],
+    "regular_bytes": 13630748,
+    "regular_files": 871,
+    "selected_bytes": 116748,
+    "selected_count": 13,
+    "source_like_bytes": 13615506,
+    "source_like_files": 868,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 13,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 116748,
+  "selected_file_count": 13,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "collab/envelope_wcc.py",
+      "sha256": "f2892b8b4628d3526228b97f1a8606cb105303ac502e890e8cb28710050393c9",
+      "size_bytes": 10249,
+      "source_relpath": "collab/envelope_wcc.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/temporal_cam.py",
+      "sha256": "c54e11498581c31fbb5fea0e5b1072f6f89dd48ca0f626d693075fcd81602099",
+      "size_bytes": 2270,
+      "source_relpath": "collab/temporal_cam.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/unified_pack4_probe.py",
+      "sha256": "42da04756c76094b6c6a278216dd2e2ba43f29b6751842ea044592f19adaf265",
+      "size_bytes": 7193,
+      "source_relpath": "collab/unified_pack4_probe.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_basis.py",
+      "sha256": "276f81a8ed8dbfe7f08ca7aade8c25f7c9a191ca1c2c5fedd9974947bda5800c",
+      "size_bytes": 16450,
+      "source_relpath": "collab/wcc_basis.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_final_adfcnn.py",
+      "sha256": "8ce87950ba111c9e6726458530607697e07c77081789c4630f821c12f8e5e67e",
+      "size_bytes": 11723,
+      "source_relpath": "collab/wcc_final_adfcnn.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_shared_residual.py",
+      "sha256": "1e7d9c17d286248311e8b95cb233a9fa966455be2401ab38310f5b14bfc031a5",
+      "size_bytes": 22288,
+      "source_relpath": "collab/wcc_shared_residual.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/window_class_cam_kd.py",
+      "sha256": "5282cc6439477a4cf57626fbbbba499321cd6a0dc94eb16457a5e7a1ee885bf9",
+      "size_bytes": 9217,
+      "source_relpath": "collab/window_class_cam_kd.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_temporal_sensitivity.py",
+      "sha256": "843dfb2359340c4acc4813598ac41389c7679949adf2fd78000e20b3a204ea11",
+      "size_bytes": 1875,
+      "source_relpath": "experiments/bidir/audit_temporal_sensitivity.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_temporal_sensitivity_inputs.py",
+      "sha256": "14084cc3cc0ab73ef7961119e84e33ab8b4e083816c2dc85742a8516fc40b894",
+      "size_bytes": 4062,
+      "source_relpath": "experiments/bidir/audit_temporal_sensitivity_inputs.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_temporal_sensitivity.py",
+      "sha256": "35c88879d732d891bcc66b7f70b51df21205f7cac72f061b136889dd1fd9daca",
+      "size_bytes": 3390,
+      "source_relpath": "experiments/bidir/queue_temporal_sensitivity.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_temporal_sensitivity.py",
+      "sha256": "27f8390d69fd1a2e6a5cf400a2cef23f20f212fd07f92c638178e5e991bac131",
+      "size_bytes": 9249,
+      "source_relpath": "experiments/bidir/run_temporal_sensitivity.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/temporal_sensitivity_inputs.py",
+      "sha256": "48be79e4a01a660b9c58d835bb983b7dfc23c57421b4727e81a3504f457442a6",
+      "size_bytes": 3047,
+      "source_relpath": "experiments/bidir/temporal_sensitivity_inputs.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "temporal_sensitivity_stats.py",
+      "sha256": "0cdd935435de23e732ff7a3eea945f0334b7403628fc958cb6fc53e0ce33af35",
+      "size_bytes": 15735,
+      "source_relpath": "temporal_sensitivity_stats.py",
+      "tracking": "tracked"
+    }
+  ],
+  "snapshot": "wcc_temporal_sensitivity_v1",
+  "source_git": {
+    "dirty_state": "clean",
+    "excluded_untracked_count": 0,
+    "included_untracked_files": [],
+    "source_git_sha": "bbc2c946606a6ee0f88535c632a2741d5288a7f6",
+    "status_entries_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status_entry_count": 0,
+    "tracked_change_entry_count": 0,
+    "type": "git_worktree",
+    "untracked_entry_count": 0
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/wcc_temporal_sensitivity_v1",
+  "source_zip": null
+}

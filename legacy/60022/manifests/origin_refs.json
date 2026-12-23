@@ -1,0 +1,35 @@
+{
+  "current_release_head": "952217e4a77cdbbb700ee548723c01c5b4e0b86f",
+  "current_remote_master": "44d166423cfa7e325a1dbbfd8da420276727c705",
+  "live_origin_heads": [
+    {
+      "oid": "44d166423cfa7e325a1dbbfd8da420276727c705",
+      "ref": "refs/heads/master"
+    },
+    {
+      "oid": "a9fcac8dbe8a64c98f934c7435d046b7572fbcad",
+      "ref": "refs/heads/sync/server-60022-20261204"
+    },
+    {
+      "oid": "7990cafa574453a6846f332fe0782b887a1c97d6",
+      "ref": "refs/heads/sync/server-7002-20261204"
+    },
+    {
+      "oid": "189a96358627fb0121c46a975be6a1b4aa1f65f8",
+      "ref": "refs/heads/sync/servers-60022-7002"
+    },
+    {
+      "oid": "bdc150f3f232d9938e8f4543384cfda3f6238ec5",
+      "ref": "refs/heads/sync/unified-60022-7002"
+    }
+  ],
+  "local_commits_unique_to_release_vs_master": 109,
+  "master_commits_unique_vs_release": 107,
+  "merge_base": "0e5df1bba483cc1b46821148bc8020797e5bc5da",
+  "notes": [
+    "Remote-side source remains reachable through its existing refs and real ancestry; it is not duplicated here.",
+    "The stable release tree remains the compact candidate source tree."
+  ],
+  "repository_visibility": "public; verified from an unauthenticated GitHub API JSON response; repository identity omitted",
+  "schema": "origin-ancestry-review-v1"
+}

@@ -1,0 +1,25 @@
+{
+  "checked_bundle_histories": [
+    {
+      "alias": "july25",
+      "commits": 4,
+      "tip": "78171e792007df80f2f235e8c4652a3309377f5d",
+      "unique_filtered_source_blobs_vs_current_refs": 0
+    },
+    {
+      "alias": "restructure",
+      "commits": 8,
+      "tip": "18879b9e1d36dfe7d60677fc2cfa02c059c0189d",
+      "unique_filtered_source_blobs_vs_current_refs": 0
+    },
+    {
+      "alias": "backup2",
+      "commits": 5,
+      "master_tip": "58eaee93cf0b17bbf29cf9504b31abe59f5d9a26",
+      "origin_master_tip": "f6fc905287250ce432ac9b47d6210f985057f83e",
+      "unique_filtered_source_blobs_vs_current_refs": 0
+    }
+  ],
+  "method": "Compared source-filtered file blobs across each advertised bundle history with blobs reachable from current repository refs. No bundle-only source blob remained to snapshot.",
+  "schema": "bundle-source-review-v1"
+}

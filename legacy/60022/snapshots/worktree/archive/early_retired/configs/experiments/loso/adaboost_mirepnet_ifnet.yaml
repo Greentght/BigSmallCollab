@@ -1,0 +1,72 @@
+protocol_id: adaboost_mirepnet_ifnet_loso_seed666_v1
+dataset: BNCI2014004
+session: session_3
+source_variant: wide_fre_band
+source_root: /data1/llx/BNCI2014004/wide_fre_band
+split: target_t_feedback_next_subject_train_remaining_7
+experiment_seed: 666
+teacher:
+  name: mirepnet
+  seed: 666
+  reuse_seven_source_checkpoint: true
+students:
+  name: ifnet
+  learner_seeds: [666, 667]
+  rounds: [B1, B2]
+  epochs: 100
+  batch_size: 16
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  amsgrad: false
+  foreach: false
+  fused: false
+  scheduler: cosine_per_epoch
+  eta_min: 0.0
+  warmup_epochs: 0
+  precision: fp32
+  amp: false
+  gradient_accumulation: 1
+  num_workers: 0
+adaboost:
+  learners: [B0, B1, B2]
+  initial_weight: uniform
+  update: classic_exponential
+  alpha: half_log_odds
+  student_loss: mean_batch_Nw_weighted_ce
+  zero_error: stop_and_use_perfect_learner
+  error_at_or_above_half: reject_and_stop
+  tie_prediction: teacher
+comparisons:
+  reuse_teacher: true
+  reuse_student_ce_seeds: [666, 667]
+  independent_ensemble: [B0, CE666, CE667]
+  ensemble_soft_vote: true
+  ensemble_hard_vote: true
+execution:
+  cpu_threads: 1
+  allow_shared_gpu: true
+  gpu_min_free_mb: 5000
+  retry_cuda_oom_wait_seconds: 60
+  folds: 9
+evaluation:
+  checkpoint: final_epoch_100
+  primary_metric: accuracy
+  secondary_metrics: [balanced_accuracy, kappa]
+  bootstrap_draws: 10000
+  bootstrap_seed: 666
+  confidence_level: 0.95
+  primary_comparisons: [E4_minus_E0, E4_minus_E2]
+  holm_correct_primary: true
+reuse:
+  teacher_root: /data1/llx/BigSmallcollab/weights/sample_utility_adaptive_weight_wideband_v1/seed_666
+  ce_root_template: /data1/llx/BigSmallcollab/results/distill/sample_utility_adaptive_weight_wideband_v1/seed_{seed}
+  input_cache_root: /data1/llx/BigSmallcollab/cache/artifact-loso/model_inputs/BNCI2014004
+  teacher_target_cache_root: /data1/llx/BigSmallcollab/cache/artifact-loso/teacher_targets/BNCI2014004
+  source_protocol_config: configs/experiments/loso/sample_utility_adaptive_weight_wideband.yaml
+artifacts:
+  cache_root: /data1/llx/BigSmallcollab/cache/artifact-loso
+  weights_root: /data1/llx/BigSmallcollab/weights/adaboost_loso
+  report_root: results/loso/adaboost

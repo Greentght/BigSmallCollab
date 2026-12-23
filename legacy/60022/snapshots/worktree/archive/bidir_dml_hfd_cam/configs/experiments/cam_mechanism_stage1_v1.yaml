@@ -1,0 +1,131 @@
+# Fixed single-model recipes for Stage 1 CAM mechanism verification (no scores or paths).
+epochs: 100
+final_epoch_selection: fixed_terminal_epoch
+main_ce_weight: 1.0
+aux_ce_weight: 1.0
+aux_head_lr_multiplier: 1.0
+oof_folds: 3
+oof_seed_offset: 81013
+
+models:
+  cbramod:
+    model_name: CBraMod
+    optimizer_type: adamw
+    lr: 0.0003
+    weight_decay: 0.1
+    batch_size: 16
+    optimizer_eps: 1.0e-08
+    optimizer_betas: [0.9, 0.999]
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+  mirepnet:
+    model_name: MIRepNet
+    optimizer_type: adam
+    lr: 0.001
+    weight_decay: 1.0e-06
+    batch_size: 8
+    optimizer_eps: 1.0e-08
+    optimizer_betas: [0.9, 0.999]
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+  neurogpt:
+    model_name: NeuroGPT
+    optimizer_type: adamw
+    lr: 0.0001
+    weight_decay: 0.1
+    batch_size: 32
+    optimizer_eps: 1.0e-08
+    optimizer_betas: [0.9, 0.999]
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+  ifnet:
+    model_name: IFNet
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.01
+    batch_size: 8
+    optimizer_eps: 1.0e-08
+    optimizer_betas: [0.9, 0.999]
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+  eegnet:
+    model_name: EEGNet
+    optimizer_type: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+    batch_size: 8
+    optimizer_eps: 1.0e-08
+    optimizer_betas: [0.9, 0.999]
+    clip_grad_norm: 1.0
+    lr_scheduler: epoch_cosine
+    scheduler_update: epoch_end
+    warmup_epochs: 0
+    label_smoothing: 0.0
+
+groups:
+  - name: h1_cbramod_001
+    hypothesis: H1
+    dataset: BNCI2014001
+    model: cbramod
+    subjects: 9
+    conditions: [ce_matched, cam_spatial_mean, cam_spatial_preserve]
+  - name: h1_cbramod_004
+    hypothesis: H1
+    dataset: BNCI2014004
+    model: cbramod
+    subjects: 9
+    conditions: [ce_matched, cam_spatial_mean, cam_spatial_preserve]
+  - name: h2_ifnet_001
+    hypothesis: H2
+    dataset: BNCI2014001
+    model: ifnet
+    subjects: 9
+    conditions: [ce_matched, dual_flatten_ce, cam_ce]
+  - name: h2_ifnet_alexmi
+    hypothesis: H2
+    dataset: AlexMI
+    model: ifnet
+    subjects: 8
+    conditions: [ce_matched, dual_flatten_ce, cam_ce]
+  - name: h2_eegnet_004
+    hypothesis: H2
+    dataset: BNCI2014004
+    model: eegnet
+    subjects: 9
+    conditions: [ce_matched, dual_flatten_ce, cam_ce]
+  - name: h2_ifnet_004
+    hypothesis: H2
+    dataset: BNCI2014004
+    model: ifnet
+    subjects: 9
+    conditions: [ce_matched, dual_flatten_ce, cam_ce]
+  - name: ref_neurogpt_004
+    hypothesis: Stage2Ref
+    dataset: BNCI2014004
+    model: neurogpt
+    subjects: 9
+    conditions: [ce_matched, cam_ce]
+  - name: ref_neurogpt_alexmi
+    hypothesis: Stage2Ref
+    dataset: AlexMI
+    model: neurogpt
+    subjects: 8
+    conditions: [ce_matched, cam_ce]
+  - name: ref_mirepnet_004
+    hypothesis: Stage2Ref
+    dataset: BNCI2014004
+    model: mirepnet
+    subjects: 9
+    conditions: [ce_matched, cam_ce]

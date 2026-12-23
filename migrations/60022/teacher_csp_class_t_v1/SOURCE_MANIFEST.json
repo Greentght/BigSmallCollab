@@ -1,0 +1,141 @@
+{
+  "description": "Teacher-only CSP class-temperature control, tests and its untracked CSP audits.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 11873432,
+    "excluded_count": 935,
+    "excluded_suffixes": {
+      ".csv": {
+        "bytes": 664614,
+        "count": 4
+      },
+      ".json": {
+        "bytes": 102994,
+        "count": 5
+      },
+      ".md": {
+        "bytes": 818504,
+        "count": 94
+      },
+      ".patch": {
+        "bytes": 3765,
+        "count": 1
+      },
+      ".py": {
+        "bytes": 9304778,
+        "count": 693
+      },
+      ".sh": {
+        "bytes": 15925,
+        "count": 5
+      },
+      ".yaml": {
+        "bytes": 951375,
+        "count": 131
+      },
+      "<none>": {
+        "bytes": 11477,
+        "count": 2
+      }
+    },
+    "included_untracked_bytes": 5812,
+    "included_untracked_files": [
+      "audit_csp45_coverage.py",
+      "audit_csp45_extra.py",
+      "audit_csp45_splits.py"
+    ],
+    "regular_bytes": 11896999,
+    "regular_files": 941,
+    "selected_bytes": 23567,
+    "selected_count": 6,
+    "source_like_bytes": 11881757,
+    "source_like_files": 938,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 6,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 23567,
+  "selected_file_count": 6,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "audit_csp45_coverage.py",
+      "sha256": "783fa0d68cb688e0fd23c340d91897d284bef7a7c03a86379b5c5b0217fec354",
+      "size_bytes": 1735,
+      "source_relpath": "audit_csp45_coverage.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "audit_csp45_extra.py",
+      "sha256": "3aa0288cea64dc641aba066d6767d4ebd2099e92115445ed85d73a598c5b43c1",
+      "size_bytes": 3258,
+      "source_relpath": "audit_csp45_extra.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "audit_csp45_splits.py",
+      "sha256": "c579e8e375494bb87713909a51476bd61e1d5205e53138ae0f4677678d4c99cf",
+      "size_bytes": 819,
+      "source_relpath": "audit_csp45_splits.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_teacher_csp_class_t_v1.py",
+      "sha256": "686f058529817b2bb6bc752e599c539905415f37c92fc994882b261dc52b2b36",
+      "size_bytes": 8682,
+      "source_relpath": "experiments/bidir/queue_teacher_csp_class_t_v1.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/teacher_csp_class_t_v1.py",
+      "sha256": "b5da33fe3e6284993ef9739b436a1da4421ab593b3470e232a3e1dd8e90fbfb1",
+      "size_bytes": 7131,
+      "source_relpath": "experiments/bidir/teacher_csp_class_t_v1.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/test_teacher_csp_class_t_v1.py",
+      "sha256": "0fdd733652e28574c86d6e8bd8320caa70d75fd268b9fe21f6df04cc502c440d",
+      "size_bytes": 1942,
+      "source_relpath": "experiments/bidir/test_teacher_csp_class_t_v1.py",
+      "tracking": "tracked"
+    }
+  ],
+  "snapshot": "teacher_csp_class_t_v1",
+  "source_git": {
+    "dirty_state": "dirty",
+    "excluded_untracked_count": 933,
+    "included_untracked_files": [
+      "audit_csp45_coverage.py",
+      "audit_csp45_extra.py",
+      "audit_csp45_splits.py"
+    ],
+    "source_git_sha": "b7ec13a098e8857e4fb0beaa234f31545ec11372",
+    "status_entries_sha256": "ad38d2e8a3305a72430f5b428d2fc8dfeecae77e7fb6acf6aa30c6c36c1e0ab0",
+    "status_entry_count": 936,
+    "tracked_change_entry_count": 0,
+    "type": "git_worktree",
+    "untracked_entry_count": 936
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/teacher_csp_class_t_v1",
+  "source_zip": null
+}

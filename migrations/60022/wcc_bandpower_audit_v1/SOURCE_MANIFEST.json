@@ -1,0 +1,149 @@
+{
+  "description": "Named bandpower audit snapshot whose selected implementation includes the channel-logvar audit helper.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 13505952,
+    "excluded_count": 856,
+    "excluded_suffixes": {
+      ".csv": {
+        "bytes": 664614,
+        "count": 4
+      },
+      ".json": {
+        "bytes": 1332271,
+        "count": 8
+      },
+      ".md": {
+        "bytes": 783449,
+        "count": 80
+      },
+      ".patch": {
+        "bytes": 3765,
+        "count": 1
+      },
+      ".py": {
+        "bytes": 8973866,
+        "count": 616
+      },
+      ".sh": {
+        "bytes": 15925,
+        "count": 5
+      },
+      ".yaml": {
+        "bytes": 1720585,
+        "count": 140
+      },
+      "<none>": {
+        "bytes": 11477,
+        "count": 2
+      }
+    },
+    "included_untracked_bytes": 0,
+    "included_untracked_files": [],
+    "regular_bytes": 13594981,
+    "regular_files": 864,
+    "selected_bytes": 89029,
+    "selected_count": 8,
+    "source_like_bytes": 13579739,
+    "source_like_files": 861,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 8,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 89029,
+  "selected_file_count": 8,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "collab/envelope_wcc.py",
+      "sha256": "f2892b8b4628d3526228b97f1a8606cb105303ac502e890e8cb28710050393c9",
+      "size_bytes": 10249,
+      "source_relpath": "collab/envelope_wcc.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/temporal_cam.py",
+      "sha256": "c54e11498581c31fbb5fea0e5b1072f6f89dd48ca0f626d693075fcd81602099",
+      "size_bytes": 2270,
+      "source_relpath": "collab/temporal_cam.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/unified_pack4_probe.py",
+      "sha256": "42da04756c76094b6c6a278216dd2e2ba43f29b6751842ea044592f19adaf265",
+      "size_bytes": 7193,
+      "source_relpath": "collab/unified_pack4_probe.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_basis.py",
+      "sha256": "276f81a8ed8dbfe7f08ca7aade8c25f7c9a191ca1c2c5fedd9974947bda5800c",
+      "size_bytes": 16450,
+      "source_relpath": "collab/wcc_basis.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_final_adfcnn.py",
+      "sha256": "8ce87950ba111c9e6726458530607697e07c77081789c4630f821c12f8e5e67e",
+      "size_bytes": 11723,
+      "source_relpath": "collab/wcc_final_adfcnn.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_shared_residual.py",
+      "sha256": "1e7d9c17d286248311e8b95cb233a9fa966455be2401ab38310f5b14bfc031a5",
+      "size_bytes": 22288,
+      "source_relpath": "collab/wcc_shared_residual.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/window_class_cam_kd.py",
+      "sha256": "5282cc6439477a4cf57626fbbbba499321cd6a0dc94eb16457a5e7a1ee885bf9",
+      "size_bytes": 9217,
+      "source_relpath": "collab/window_class_cam_kd.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_wcc_channel_logvar.py",
+      "sha256": "d076c90c812e5a0e203e0980ff7d7e278e98a2deaf327a0cf2610e1c9bac5f1e",
+      "size_bytes": 9639,
+      "source_relpath": "experiments/bidir/audit_wcc_channel_logvar.py",
+      "tracking": "tracked"
+    }
+  ],
+  "snapshot": "wcc_bandpower_audit_v1",
+  "source_git": {
+    "dirty_state": "clean",
+    "excluded_untracked_count": 0,
+    "included_untracked_files": [],
+    "source_git_sha": "64f39821d014fbcd0d8b5c60cfe66e2a91ab9fa6",
+    "status_entries_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status_entry_count": 0,
+    "tracked_change_entry_count": 0,
+    "type": "git_worktree",
+    "untracked_entry_count": 0
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/wcc_bandpower_audit_v1",
+  "source_zip": null
+}

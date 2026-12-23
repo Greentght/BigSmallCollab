@@ -1,0 +1,136 @@
+{
+  "note": "静态 Python 导入可达的既有工作区文件。缺失或不同的基线文件需保留原工作区。动态导入及配置另见运行清单。",
+  "baseline": "48c204ebb965db7f59aa52fc666514cd9bc63d92",
+  "dependencies": [
+    {
+      "path": "collab/__init__.py",
+      "sha256": "07a710707541dc26b3454c9274f7816d1f22d7394db9c1d3120f09a06863722d",
+      "git_baseline": "different"
+    },
+    {
+      "path": "collab/distill.py",
+      "sha256": "750157b16fe4a0e62ec172d67700ef86bcf4f250f35ea42146853e80006beb2d",
+      "git_baseline": "different"
+    },
+    {
+      "path": "collab/temporal_cam.py",
+      "sha256": "0ebf681e2ce42860e7f252659e6ac35b436d1d51ef08929f05c74b8647b98525",
+      "git_baseline": "different"
+    },
+    {
+      "path": "data/split.py",
+      "sha256": "feb21e501334367e4badf122d45e870ce770f5996efbf03239a19eb577527515",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/all45_nocam_vs_kd_protocol.py",
+      "sha256": "b68bd7a74c4b1c9b8d963174e25d0fd15f10c51e9c25143b540dbd2fc08ab0ab",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/aux_fc_kd_folded_protocol.py",
+      "sha256": "aee2261abe0866c21e9281b08578335f09b05b3f781d6808ba20842d3718e013",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/direct_fc_kd_protocol.py",
+      "sha256": "5ab3ff5ff32a43339c1956202307803a543ddfcaf0441cc5669a915dafb91d60",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/fixed_fewshot.py",
+      "sha256": "7d7a91b3477219dabac4e00432b58f8cedaea082f7fc728ba5ff3610865cdd13",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/gpu_dispatch.py",
+      "sha256": "1f263466c70b2798fa7b1ddf266d0944b610b48d3f9bfce09659bd72b14a89f8",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/mirepnet_preprocessing.py",
+      "sha256": "73e57125cada99aa864d986abab2fb98bbeae5aec101b723fed76aeac46c8158",
+      "git_baseline": "absent"
+    },
+    {
+      "path": "experiments/bidir/protocol_utils.py",
+      "sha256": "d3d1d0b65fa6c7cb8e3ff5ee5721ea7a006b3c9a35bafd338768b85b8cd0cab3",
+      "git_baseline": "absent"
+    },
+    {
+      "path": "experiments/bidir/queue_utils.py",
+      "sha256": "eb614ed13abaa786c8278b1f315d65db35b4766a760ac38fb90fbf21ba439f5c",
+      "git_baseline": "absent"
+    },
+    {
+      "path": "experiments/bidir/queue_wcc_final.py",
+      "sha256": "1684054ec001b1064ea8ec66b607629dc30a3a95bebd27a70a81302299e33a30",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/run_wcc_final.py",
+      "sha256": "8ce30d029ea6ab59dc3cb186630c36dea7b343ff045f77aa7121fd886d4168f0",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/wcc_final_preprocessing.py",
+      "sha256": "c6251883483cfd4ee965f635545f706e36e74afad03941feaf6cea1ac712b84c",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/wcc_final_protocol.py",
+      "sha256": "545a18a2a36e49f234aae9864e737e70da55ce67d1c4ad7d9979438ccb290fc7",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/bidir/wcc_head_controls.py",
+      "sha256": "3108c0bff48d6b4e5f592cf413510f4717437d4ef60acf87378b2d15265269c2",
+      "git_baseline": "absent"
+    },
+    {
+      "path": "experiments/bidir/wcc_linear_alignment_outer.py",
+      "sha256": "698ac14648356416f38b76b2099860e037024a3d6e559f419aeb2e74c25a616c",
+      "git_baseline": "absent"
+    },
+    {
+      "path": "experiments/bidir/wcc_temporal_ce_all15_protocol.py",
+      "sha256": "b24bd0435c4975d44165db2cbe0ec7ab97cb8ffe232fe7726a5c0666d894071a",
+      "git_baseline": "absent"
+    },
+    {
+      "path": "experiments/bidir/window_class_cam_kd_protocol.py",
+      "sha256": "819e7dfd0c3576dbea1764b02bcae8540a5faa228347cb75b2bb5817539e1fee",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/distill/experiment_log.py",
+      "sha256": "6eeac87f0817cd1595464109cce45c81cd1738f92d591bcf54cd1f1eb750e1b5",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/distill/multihead.py",
+      "sha256": "852e54fd60d584fcf137af29f2a92f182b97a88659a8cd9c58e7575d28681606",
+      "git_baseline": "absent"
+    },
+    {
+      "path": "experiments/distill/queue.py",
+      "sha256": "9a7ebf8ff0b878fa32b8f29f88c17013f7c982a899a67975f350ed8e32af5887",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/distill/run_distill.py",
+      "sha256": "6d0626dea4b7fe143c21d094283c2e46a9cc5f2eff1423808700450d8712bfb0",
+      "git_baseline": "different"
+    },
+    {
+      "path": "experiments/distill/summarize_fewshot_structure_kd.py",
+      "sha256": "a01881d64031116cf445606801a9f33e377a93b25f6d748899d01130674f8b09",
+      "git_baseline": "absent"
+    },
+    {
+      "path": "models/__init__.py",
+      "sha256": "a5d946d9c76f86c8fec90859574617199c0e593e7346d10ecd4e9593a3ffc03e",
+      "git_baseline": "different"
+    }
+  ]
+}

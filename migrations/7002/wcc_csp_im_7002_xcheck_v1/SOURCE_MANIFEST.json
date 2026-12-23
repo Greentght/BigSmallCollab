@@ -1,0 +1,102 @@
+{
+  "description": "7002 WCC-CSP I-M cross-check helper sources and source-commit marker; data archives omitted.",
+  "embedded_source_git_sha": "de675582de438a0ea588e4d4f6926c610db41d50",
+  "exclusion_summary": {
+    "excluded_bytes": 0,
+    "excluded_count": 0,
+    "excluded_suffixes": {},
+    "included_untracked_bytes": 14839,
+    "included_untracked_files": [
+      "audit_7002_tail_inputs.py",
+      "extract_7002_tail_inputs.py",
+      "patch_7002_source.py",
+      "preflight_7002_xcheck.py",
+      "source/SOURCE_COMMIT.txt",
+      "start_7002_im_xcheck.sh"
+    ],
+    "regular_bytes": 14839,
+    "regular_files": 6,
+    "selected_bytes": 14839,
+    "selected_count": 6,
+    "source_like_bytes": 14839,
+    "source_like_files": 6,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "7002",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 6,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 14839,
+  "selected_file_count": 6,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "audit_7002_tail_inputs.py",
+      "sha256": "77ac97675d5aafc83949adb232a5f7e8eb430d9fb8d1b3585782e1a0a804acc6",
+      "size_bytes": 3191,
+      "source_relpath": "audit_7002_tail_inputs.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "extract_7002_tail_inputs.py",
+      "sha256": "d569ef6fd09c7a5a5b0591e75126fdb429b003c2f7d49ce4843bfb09f09a0f70",
+      "size_bytes": 1923,
+      "source_relpath": "extract_7002_tail_inputs.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "patch_7002_source.py",
+      "sha256": "df4d1c606bdeace3d7473d24de89a6f7768b202d382f55b09ea0d89870497566",
+      "size_bytes": 6965,
+      "source_relpath": "patch_7002_source.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "preflight_7002_xcheck.py",
+      "sha256": "68db06f23d1e4d3c203d3df1b6702ef544fcdbf53a2d005a94b3d308f95bcf2b",
+      "size_bytes": 1353,
+      "source_relpath": "preflight_7002_xcheck.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source/SOURCE_COMMIT.txt",
+      "sha256": "5e552f66e33aca5e2f49bc207fa2401955c160daa0d5b8e5777aa66395dc3892",
+      "size_bytes": 41,
+      "source_relpath": "source/SOURCE_COMMIT.txt",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "start_7002_im_xcheck.sh",
+      "sha256": "ab179a7ca837140e9a0714a386269d200f2525212ea896deff2955cb400b08e1",
+      "size_bytes": 1366,
+      "source_relpath": "start_7002_im_xcheck.sh",
+      "tracking": "no_git"
+    }
+  ],
+  "snapshot": "wcc_csp_im_7002_xcheck_v1",
+  "source_git": {
+    "dirty_state": "unavailable",
+    "source_git_sha": null,
+    "status_entry_count": null,
+    "type": "no_git_metadata"
+  },
+  "source_path": "/data/llx/BigSmallcollab/migrations/wcc_csp_im_7002_xcheck_v1",
+  "source_zip": null
+}

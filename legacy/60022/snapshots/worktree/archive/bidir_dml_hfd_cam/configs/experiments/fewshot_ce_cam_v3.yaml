@@ -1,0 +1,51 @@
+experiment_id: fewshot_ce_cam_100_v3
+output_root: /data1/llx/BigSmallcollab/results/bidir/fewshot_ce_cam_100_v3
+report_root: results/fewshot_ce_cam_100_v3
+baseline_detail: results/dml_ds_at_100epoch_all45_audit_v1/逐被试种子结果与来源.csv
+epochs: 100
+seeds: [666, 667, 668]
+calibration_fraction: 0.3
+test_fraction: 0.7
+selection: fixed_terminal_epoch
+workers: 4
+cpu_threads: 1
+num_workers: 0
+cam_ce_weight: 1.0
+clip_grad_norm: 1.0
+cam_head_seed_offset: 910007
+cases:
+  - pair: cbramod_ifnet
+    dataset: BNCI2014001
+    subjects: 9
+    batch_size: 16
+    init_path: ce_pair_global_rng
+    big: {optimizer: adamw, lr: 0.0003, weight_decay: 0.1}
+    small: {optimizer: adamw, lr: 0.001, weight_decay: 0.01}
+  - pair: neurogpt_ifnet
+    dataset: BNCI2014004
+    subjects: 9
+    batch_size: 32
+    init_path: ce_pair_global_rng
+    big: {optimizer: adamw, lr: 0.0001, weight_decay: 0.1}
+    small: {optimizer: adamw, lr: 0.001, weight_decay: 0.01}
+  - pair: neurogpt_ifnet
+    dataset: AlexMI
+    subjects: 8
+    batch_size: 32
+    init_path: ce_pair_global_rng
+    big: {optimizer: adamw, lr: 0.0001, weight_decay: 0.1}
+    small: {optimizer: adamw, lr: 0.001, weight_decay: 0.01}
+  - pair: mirepnet_ifnet
+    dataset: BNCI2014004
+    subjects: 9
+    batch_size: 8
+    init_path: mirepnet_8_30_independent_rng
+    big: {optimizer: adam, lr: 0.001, weight_decay: 0.000001}
+    small: {optimizer: adamw, lr: 0.001, weight_decay: 0.01}
+  - pair: cbramod_eegnet
+    dataset: BNCI2014004
+    subjects: 9
+    batch_size: 16
+    init_path: ce_pair_global_rng
+    big: {optimizer: adamw, lr: 0.0003, weight_decay: 0.1}
+    small: {optimizer: adamw, lr: 0.001, weight_decay: 0.0001}

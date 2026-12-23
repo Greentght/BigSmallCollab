@@ -1,0 +1,65 @@
+[
+  {
+    "host": "60022",
+    "reason": "contains timestamped seed-summary and archive-record JSON output metadata only; no source code/configuration.",
+    "source_path": "/data1/llx/BigSmallcollab/migrations/loso_teacher_rebuild",
+    "version": "loso_teacher_rebuild"
+  },
+  {
+    "host": "60022",
+    "reason": "contains checkpoints, predictions, replay arrays, histories and metrics; no selected research implementation source.",
+    "source_path": "/data1/llx/BigSmallcollab/migrations/sample_utility_adaptive_rl_loso_pilot_v1",
+    "version": "sample_utility_adaptive_rl_loso_pilot_v1"
+  },
+  {
+    "host": "60022",
+    "reason": "contains storage-state and relocation audit JSON only, not independent research implementation source.",
+    "source_path": "/data1/llx/BigSmallcollab/migrations/storage_cleanup",
+    "version": "storage_cleanup"
+  },
+  {
+    "host": "7002",
+    "reason": "contains output/archive metadata rather than source code.",
+    "source_path": "/data/llx/BigSmallcollab/migrations/loso_teacher_rebuild",
+    "version": "loso_teacher_rebuild"
+  },
+  {
+    "host": "7002",
+    "reason": "contains run artifacts rather than selected implementation source.",
+    "source_path": "/data/llx/BigSmallcollab/migrations/sample_utility_adaptive_rl_loso_pilot_v1",
+    "version": "sample_utility_adaptive_rl_loso_pilot_v1"
+  },
+  {
+    "host": "7002",
+    "reason": "contains storage-state JSON rather than research implementation source.",
+    "source_path": "/data/llx/BigSmallcollab/migrations/storage_cleanup",
+    "version": "storage_cleanup"
+  },
+  {
+    "host": "7002",
+    "member_count": 4,
+    "member_path_prefix": "results/bidir/",
+    "reason": "tar members are CSP arrays and frozen/result JSON under results/.",
+    "sha256": "2566a854fcbe7463f07cd2f31b123214b40d1e8b693a434f30a9749bf290acb7",
+    "size_bytes": 653284,
+    "version": "wcc_csp_im_7002_xcheck_v1/inputs.tar.gz"
+  },
+  {
+    "host": "7002",
+    "member_count": 596,
+    "member_path_prefix": "results/bidir/",
+    "reason": "tar members are evaluation/prediction/CSP output files under results/.",
+    "sha256": "20387ed00fa5d1369a47e7a27d821c02e4e655fa5b4d8799f6ac35712dcdbd2b",
+    "size_bytes": 1430322,
+    "version": "wcc_csp_im_7002_xcheck_v1/tail_inputs_v2.tar.gz"
+  },
+  {
+    "host": "7002",
+    "member_count": 1,
+    "member_path_prefix": "results/bidir/",
+    "reason": "tar members are evaluation result JSON under results/.",
+    "sha256": "9a68d0b7d8cc26c50ae73f2f771c73bb1aeaad106735e8377e859faa8d06953b",
+    "size_bytes": 4142,
+    "version": "wcc_csp_im_7002_xcheck_v1/ref_eval.tar.gz"
+  }
+]

@@ -1,0 +1,125 @@
+# One LOSO fusion matrix for concatenation MLP, average probabilities, and gate.
+# Choose one or more variants at launch with --variants.
+name: fusion_variants
+type: fusion
+
+variants:
+  concat:
+    method: concat_mlp
+  avg:
+    method: avg_prob
+  gate:
+    method: gate_conf_acc
+
+datasets:
+  - BNCI2014001-4
+  - BNCI2014004
+  - BNCI2015001
+  - AlexMI
+
+protocols: [loso]
+seeds: null
+subjects: null
+
+include_controls: true
+artifact_root: /data1/llx/BigSmallcollab/results/artifacts
+output_dir: /data1/llx/BigSmallcollab/results/loso/fusion
+fail_fast: false
+
+pairs:
+  - big: mirepnet
+    small: ifnet
+    variants:
+      concat:
+        params:
+          hidden: 128
+          dropout: 0.2
+          epochs: 100
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+        grid:
+          hidden: [0, 64, 128]
+          dropout: [0.0, 0.2, 0.5]
+      avg:
+        params: {big_temperature: 1.0, small_temperature: 1.0, big_weight: 0.5}
+        grid: {big_weight: [0.3, 0.5, 0.7]}
+      gate:
+        params: {alpha: 1.0, beta: 1.0}
+        grid: {}
+
+  - big: mirepnet
+    small: eegnet
+    variants:
+      concat:
+        params:
+          hidden: 64
+          dropout: 0.1
+          epochs: 100
+          lr: 0.0005
+          weight_decay: 0.0001
+          batch_size: 32
+        grid: {}
+      avg:
+        params: {big_temperature: 1.5, small_temperature: 1.0, big_weight: 0.5}
+        grid: {big_weight: [0.4, 0.5, 0.6]}
+      gate:
+        params: {alpha: 1.0, beta: 1.0}
+        grid: {}
+
+  - big: mirepnet
+    small: adfcnn
+    variants:
+      concat:
+        params:
+          hidden: 128
+          dropout: 0.3
+          epochs: 150
+          lr: 0.001
+          weight_decay: 0.001
+          batch_size: 32
+        grid: {}
+      avg:
+        params: {big_temperature: 1.0, small_temperature: 1.0, big_weight: 0.5}
+        grid: {big_weight: [0.3, 0.5, 0.7]}
+      gate:
+        params: {alpha: 1.0, beta: 1.0}
+        grid: {}
+
+  - big: cbramod
+    small: ifnet
+    variants:
+      concat:
+        params:
+          hidden: 64
+          dropout: 0.2
+          epochs: 100
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 16
+        grid: {}
+      avg:
+        params: {big_temperature: 1.0, small_temperature: 1.0, big_weight: 0.5}
+        grid: {big_weight: [0.3, 0.5, 0.7]}
+      gate:
+        params: {alpha: 1.0, beta: 1.0}
+        grid: {}
+
+  - big: cbramod
+    small: eegnet
+    variants:
+      concat:
+        params:
+          hidden: 128
+          dropout: 0.4
+          epochs: 100
+          lr: 0.0005
+          weight_decay: 0.001
+          batch_size: 32
+        grid: {}
+      avg:
+        params: {big_temperature: 1.5, small_temperature: 1.0, big_weight: 0.3}
+        grid: {big_weight: [0.2, 0.3, 0.4]}
+      gate:
+        params: {alpha: 1.0, beta: 1.0}
+        grid: {}

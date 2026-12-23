@@ -1,0 +1,55 @@
+# Add further model pairings under pairs, with their own model parameters.
+experiment_id: dml_cross_mcc_v1
+dataset: BNCI2014004
+selected_session: session_3
+seeds: [666, 667, 668]
+folds: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+conditions: [ce, dml_kl, ce_mcc, dml_cross_mcc]
+temperature: 2.0
+lambdas: [0.25, 0.5, 1.0]
+selection_seed: 666
+num_workers: 0
+pair: mirepnet_ifnet
+pairs:
+  mirepnet_ifnet:
+    epochs: 100
+    batch_size: 16
+    big:
+      model: mirepnet
+      optimizer: adam
+      lr: 0.0001
+      weight_decay: 1.0e-6
+      min_lr: 1.0e-6
+      pretrained: /data/llx/pre_weight/mirepnet.pth
+      in_channels: 45
+      samples: 1000
+      sample_rate: 250
+      skip_preprocess: true
+      emb_size: 256
+      depth: 6
+    small:
+      model: ifnet
+      optimizer: adamw
+      lr: 0.001
+      weight_decay: 0.01
+      min_lr: 0.0
+      in_channels: 3
+      samples: 1000
+      sample_rate: 250
+      use_filter_bank: true
+      filter_bank_hz: [[4.0, 16.0], [16.0, 40.0]]
+protocol:
+  validation_subject: next_cyclic_subject
+  selection_metric: accuracy
+  selection_tie_break: smaller_lambda
+  checkpoint_metric: accuracy
+  checkpoint_tie_break: earliest_epoch
+  class_mapping: {left_hand: 0, right_hand: 1}
+  mirepnet_ea: full_unlabeled_subject_pool
+  evaluation: separate_model_checkpoints
+output_root: /data/llx/BigSmallcollab/results/bidir/dml_cross_mcc_v1
+report_root: results/dml_cross_mcc_v1
+report:
+  primary_metric: accuracy
+  bootstrap_draws: 10000
+  bootstrap_seed: 0

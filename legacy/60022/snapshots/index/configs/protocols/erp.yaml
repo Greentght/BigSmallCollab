@@ -1,0 +1,36 @@
+seeds:
+- 666
+- 667
+- 668
+datasets:
+  BNCI2014008:
+    fraction: 0.05
+    samples_250: 250
+    channels: 8
+    classes: 2
+    selected_session: 0train
+  BNCI2014009:
+    fraction: 0.1
+    samples_250: 200
+    channels: 16
+    classes: 2
+    selected_session: 0train
+  Nakanishi2015:
+    fraction: 0.8
+    samples_250: 1000
+    channels: 8
+    classes: 12
+    selected_session: null
+architecture:
+  cbramod:
+    feature_head: flatten
+    scale: 100
+    normalization: per_trial_car
+  neurogpt:
+    normalization: per_trial_channel_zscore
+  ifnet:
+    erp_patch_size: 25
+    ssvep_patch_size: 125
+    use_filter_bank: true
+  eegnet: {}
+  adfcnn: {}

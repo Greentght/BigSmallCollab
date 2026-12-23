@@ -1,0 +1,125 @@
+{
+  "description": "WCC-P beta-30 outer-split sensitivity source.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 6981,
+    "excluded_count": 4,
+    "excluded_suffixes": {
+      "<none>": {
+        "bytes": 6981,
+        "count": 4
+      }
+    },
+    "included_untracked_bytes": 36636,
+    "included_untracked_files": [
+      "check_range.py",
+      "checkpoints.py",
+      "dispatch.py",
+      "env.sh",
+      "gen.sh",
+      "prep.py",
+      "summary.py",
+      "worker.py"
+    ],
+    "regular_bytes": 43617,
+    "regular_files": 12,
+    "selected_bytes": 36636,
+    "selected_count": 8,
+    "source_like_bytes": 36636,
+    "source_like_files": 8,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 8,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 36636,
+  "selected_file_count": 8,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "check_range.py",
+      "sha256": "ececd5beb490ce6fdd2a6773079e7b00df0b8caf8534b9e895efc3791cec14d3",
+      "size_bytes": 1261,
+      "source_relpath": "check_range.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "checkpoints.py",
+      "sha256": "bbb3271fb703fb0a7e8207ba8335234a7f42cbabea8614c0096d066f2518be7b",
+      "size_bytes": 3626,
+      "source_relpath": "checkpoints.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "dispatch.py",
+      "sha256": "44b314195cc90d8fd7925cb0716c177dbb22c94bd68bf1cacebb64a92f0ee785",
+      "size_bytes": 3895,
+      "source_relpath": "dispatch.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "env.sh",
+      "sha256": "a71a4662fff0c1ab748e7f1d8758ece255b6ac962403460f9305a84332422833",
+      "size_bytes": 619,
+      "source_relpath": "env.sh",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "gen.sh",
+      "sha256": "425cacc0ef08cd090f5cd064dbaa11063cdf6e669342b4c9fd5fdad40222f6e2",
+      "size_bytes": 1865,
+      "source_relpath": "gen.sh",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "prep.py",
+      "sha256": "7f4fe4c309dc3ef9561fc942c7a64705d72886079d9819de1c0c8d9192e72775",
+      "size_bytes": 4897,
+      "source_relpath": "prep.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "summary.py",
+      "sha256": "8612a9f805357c0b93e381db5cb7caaabf8146866c57cd31c6a72d8501e65962",
+      "size_bytes": 3757,
+      "source_relpath": "summary.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "worker.py",
+      "sha256": "5628b3eac1696351dc131bc986e037a468ab5601178d130835c9e52824cbfd38",
+      "size_bytes": 16716,
+      "source_relpath": "worker.py",
+      "tracking": "no_git"
+    }
+  ],
+  "snapshot": "wcc_p_beta30_outer_v1",
+  "source_git": {
+    "dirty_state": "unavailable",
+    "source_git_sha": null,
+    "status_entry_count": null,
+    "type": "no_git_metadata"
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/wcc_p_beta30_outer_v1",
+  "source_zip": null
+}

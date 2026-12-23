@@ -1,0 +1,129 @@
+{
+  "description": "Retired LOSO configuration references, kept as historical configuration only.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 0,
+    "excluded_count": 0,
+    "excluded_suffixes": {},
+    "included_untracked_bytes": 44558,
+    "included_untracked_files": [
+      "bnci14001_wideband_loso_v3.yaml",
+      "index.json",
+      "loso_001_all_models_wideband_v1.yaml",
+      "loso_cbramod_0014_npy_source_control_20261006.yaml",
+      "loso_config_alignment_v2.yaml",
+      "loso_distillation_v1.yaml",
+      "loso_five_datasets_v1.yaml",
+      "loso_source_refresh_004_5001_v1.yaml",
+      "loso_source_refresh_distillation_004_5001_v1.yaml"
+    ],
+    "regular_bytes": 44558,
+    "regular_files": 9,
+    "selected_bytes": 44558,
+    "selected_count": 9,
+    "source_like_bytes": 44558,
+    "source_like_files": 9,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "7002",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 9,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 44558,
+  "selected_file_count": 9,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "bnci14001_wideband_loso_v3.yaml",
+      "sha256": "249ac0d414e64eaa501133eab08c4a20e5ba7173c85b0d0de999279ef36591cf",
+      "size_bytes": 3650,
+      "source_relpath": "bnci14001_wideband_loso_v3.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "index.json",
+      "sha256": "3e8c5a9e7152a99c070d1c1a5fe01b63287ccb1c2b4367ced6536de15e114a5b",
+      "size_bytes": 2412,
+      "source_relpath": "index.json",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "loso_001_all_models_wideband_v1.yaml",
+      "sha256": "aa286306c8c8e75f54d3d6933d752407324750bc7ece404cdf2d05b2ea629018",
+      "size_bytes": 2149,
+      "source_relpath": "loso_001_all_models_wideband_v1.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "loso_cbramod_0014_npy_source_control_20261006.yaml",
+      "sha256": "33dd7309c6829f9f28ed0e14003676cca0bc500bb0e014b077bfb9148b8dabba",
+      "size_bytes": 2362,
+      "source_relpath": "loso_cbramod_0014_npy_source_control_20261006.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "loso_config_alignment_v2.yaml",
+      "sha256": "566db032dd5f2b9c55636390746361306c581711dc42607edfceb4d65fc4f811",
+      "size_bytes": 13169,
+      "source_relpath": "loso_config_alignment_v2.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "loso_distillation_v1.yaml",
+      "sha256": "34cfd0e5241e1341244a648e82ce66a9b09baf831220d32546d8820c5e1ab873",
+      "size_bytes": 3269,
+      "source_relpath": "loso_distillation_v1.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "loso_five_datasets_v1.yaml",
+      "sha256": "ac7be03e519f2b26f0ec8c7b90c49f978c79c52b6b6702180f56a53b0dbad074",
+      "size_bytes": 11304,
+      "source_relpath": "loso_five_datasets_v1.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "loso_source_refresh_004_5001_v1.yaml",
+      "sha256": "495647a581eca26995a8b737352ac460f27daed904281a6bf280dc26a683a52f",
+      "size_bytes": 3713,
+      "source_relpath": "loso_source_refresh_004_5001_v1.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "loso_source_refresh_distillation_004_5001_v1.yaml",
+      "sha256": "dd341923b049c5215e2f0c509f4d028bc48956a3f6e0cffa95002436c7ee6459",
+      "size_bytes": 2530,
+      "source_relpath": "loso_source_refresh_distillation_004_5001_v1.yaml",
+      "tracking": "no_git"
+    }
+  ],
+  "snapshot": "retired_loso_configs",
+  "source_git": {
+    "dirty_state": "unavailable",
+    "source_git_sha": null,
+    "status_entry_count": null,
+    "type": "no_git_metadata"
+  },
+  "source_path": "/data/llx/BigSmallcollab/migrations/retired_loso_configs",
+  "source_zip": null
+}
