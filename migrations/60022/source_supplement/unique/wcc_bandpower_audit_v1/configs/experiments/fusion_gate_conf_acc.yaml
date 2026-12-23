@@ -1,0 +1,41 @@
+# Few-shot-only config. For LOSO, use loso/fusion.yaml --variants gate.
+name: fusion_gate_conf_acc
+type: fusion
+method: gate_conf_acc
+
+datasets:
+  - BNCI2014001-4
+  - BNCI2014004
+  - BNCI2015001
+  - AlexMI
+
+protocols: [fewshot]
+seeds: null
+subjects: null
+
+include_controls: true
+artifact_root: /data1/llx/BigSmallcollab/results/artifacts
+output_dir: /data1/llx/BigSmallcollab/results/fusion
+fail_fast: false
+
+pairs:
+  - big: mirepnet
+    small: ifnet
+    params: {alpha: 1.0, beta: 1.0}
+    grid: {}
+  - big: mirepnet
+    small: eegnet
+    params: {alpha: 1.0, beta: 1.0}
+    grid: {}
+  - big: mirepnet
+    small: adfcnn
+    params: {alpha: 1.0, beta: 1.0}
+    grid: {}
+  - big: cbramod
+    small: ifnet
+    params: {alpha: 1.0, beta: 1.0}
+    grid: {}
+  - big: cbramod
+    small: eegnet
+    params: {alpha: 1.0, beta: 1.0}
+    grid: {}

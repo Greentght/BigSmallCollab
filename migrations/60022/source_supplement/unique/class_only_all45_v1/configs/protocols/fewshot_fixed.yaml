@@ -1,0 +1,27 @@
+seeds: [666, 667, 668]
+calibration_fraction: 0.3
+test_fraction: 0.7
+split: stratified_random_subject_30_70
+shuffle_seed_offset: 100003
+model_dropout_seed_offset: 40001
+auxiliary_head_seed_offset: 910007
+randomness: model_isolated_streams_v1
+sample_rate: 250
+time_seconds: 4.0
+cpu_threads: 1
+dataloader_workers: 0
+cudnn_deterministic: true
+cudnn_benchmark: false
+model_seed_offsets:
+  cbramod: 0
+  mirepnet: 0
+  neurogpt: 0
+  ifnet: 1009
+  eegnet: 2017
+  adfcnn: 3019
+preprocessing:
+  source: verified_broadband
+  mirepnet: broadband_250Hz_8_30Hz_order4_filtfilt_calibration_EA_pad45
+  other_models: native_configured_adapter
+  alexmi: resample_512_to_250Hz_first_3s_repeat_first_1s
+  fit_statistics: calibration_only

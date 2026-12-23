@@ -1,0 +1,906 @@
+# Teacher-free temporal ground-truth label control for the WCC-Final shared-linear 4-window student head; fixed parameters only.
+BNCI2014001:
+  ifnet:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2014001
+        model_name: IFNet
+        method: ce
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 0.4
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  eegnet:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2014001
+        model_name: EEGNet
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  adfcnn:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2014001
+        model_name: ADFCNN
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+BNCI2014001-4:
+  ifnet:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2014001-4
+        model_name: IFNet
+        method: ce
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 0.4
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  eegnet:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2014001-4
+        model_name: EEGNet
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  adfcnn:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2014001-4
+        model_name: ADFCNN
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+BNCI2014004:
+  ifnet:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2014004
+        model_name: IFNet
+        method: ce
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 0.4
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  eegnet:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2014004
+        model_name: EEGNet
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  adfcnn:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2014004
+        model_name: ADFCNN
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+BNCI2015001:
+  ifnet:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2015001
+        model_name: IFNet
+        method: ce
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 0.4
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  eegnet:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2015001
+        model_name: EEGNet
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  adfcnn:
+    wcc_temporal_ce:
+      student:
+        dataset: BNCI2015001
+        model_name: ADFCNN
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+AlexMI:
+  ifnet:
+    wcc_temporal_ce:
+      student:
+        dataset: AlexMI
+        model_name: IFNet
+        method: ce
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 0.4
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  eegnet:
+    wcc_temporal_ce:
+      student:
+        dataset: AlexMI
+        model_name: EEGNet
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
+  adfcnn:
+    wcc_temporal_ce:
+      student:
+        dataset: AlexMI
+        model_name: ADFCNN
+        method: ce
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        lr_scheduler: epoch_cosine
+        scheduler_update: epoch_end
+        warmup_epochs: 0
+        label_smoothing: 0.0
+        seeds:
+        - 666
+        - 667
+        - 668
+        task_mode: Fewshot
+        train_percentage: 0.3
+        test_percentage: 0.7
+        cpu_threads: 1
+        dataloader_workers: 0
+        input_preprocessing: verified_broadband_canonical_4s_250Hz
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+      epochs: 100
+      seeds:
+      - 666
+      - 667
+      - 668
+      module:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 1.0
+        teacher_free: true
+        auxiliary_objective: per_window_label_cross_entropy
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        alpha: 0.5
+        target_steps: 4
+        low_shot_lr_ref_trials: 40
+        student_head_lr_mult:
+          ifnet: 0.4
+          eegnet: 20.0
+          adfcnn: 20.0
+        adfcnn_receiver: branch_aligned_interval_overlap_v1
