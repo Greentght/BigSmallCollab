@@ -21,8 +21,11 @@ HANDLERS = {
     "kd_offline": "offline",
     "teacher_ce_100": "baselines",
     "student_ce": "baselines",
-    "wcc": "wcc",
-    "wcc_p": "wcc_p",
+    "tkd": "tkd",
+    "cg_tkd": "cg_tkd",
+    # Resolve pre-rename run plans and queued jobs through compatibility shims.
+    "wcc": "tkd",
+    "wcc_p": "cg_tkd",
 }
 
 

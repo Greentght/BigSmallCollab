@@ -1,4 +1,4 @@
-"""Synthetic WCC-P checks. No dataset or pretrained weights are loaded."""
+"""Synthetic CG-TKD checks. No dataset or pretrained weights are loaded."""
 
 import hashlib
 import unittest
@@ -11,15 +11,15 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from collab import wcc_p as numerical
-from experiments import registry, runtime, wcc, wcc_p
+from collab import cg_tkd as numerical
+from experiments import registry, runtime, tkd, cg_tkd
 from experiments.native_core import Native
 
 
-class WCCPTests(unittest.TestCase):
+class CGTKDTests(unittest.TestCase):
     def test_registry(self):
-        r = registry.Registry(selection=("wcc_p", "BNCI2014001-4", "neurogpt_eegnet"))
-        plan = r.plan("wcc_p", "BNCI2014001-4", "neurogpt_eegnet", 1, 666)
+        r = registry.Registry(selection=("cg_tkd", "BNCI2014001-4", "neurogpt_eegnet"))
+        plan = r.plan("cg_tkd", "BNCI2014001-4", "neurogpt_eegnet", 1, 666)
         self.assertEqual(plan["params"]["csp_strength"], 2)
         self.assertEqual(plan["fusion"]["mode"], "raw_equal")
         runtime.checked_plan(plan)
@@ -27,9 +27,42 @@ class WCCPTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from final"):
             runtime.checked_plan(plan)
 
+    def test_hyphenated_public_method_name(self):
+        from experiments.__main__ import main
+        plan = main(["plan", "--method", "cg-tkd", "--dataset", "BNCI2014001-4",
+                     "--key", "neurogpt_eegnet", "--subject", "1", "--seed", "666"])
+        self.assertEqual(plan["method"], "cg_tkd")
+        upper_list = main(["list", "--method", "CG-TKD", "--dataset", "BNCI2014001-4"])
+        self.assertIn("cg_tkd", upper_list)
+        upper_plan = main(["plan", "--method", "CG-TKD", "--dataset", "BNCI2014001-4",
+                           "--key", "neurogpt_eegnet", "--subject", "1", "--seed", "666"])
+        self.assertEqual(upper_plan["method"], "cg_tkd")
+        direct = registry.Registry(selection=("cg-tkd", "BNCI2014001-4", "neurogpt_eegnet"))
+        self.assertEqual(direct.plan("cg-tkd", "BNCI2014001-4", "neurogpt_eegnet", 1, 666)["method"], "cg_tkd")
+
+    def test_legacy_import_paths_remain_available(self):
+        from experiments import wcc as legacy_tkd, wcc_p as legacy_cg_tkd
+        from collab import wcc_p as legacy_numerics
+        self.assertTrue(callable(legacy_tkd.teacher))
+        self.assertTrue(callable(legacy_tkd.receiver))
+        self.assertTrue(callable(legacy_cg_tkd.run))
+        self.assertTrue(callable(legacy_cg_tkd.folded_scores))
+        self.assertTrue(callable(legacy_numerics.crossfit_csp))
+        self.assertTrue(callable(legacy_numerics.loss))
+
+    def test_legacy_method_ids_remain_readable(self):
+        for old, dataset, key in (
+            ("wcc", "BNCI2014001-4", "neurogpt_eegnet"),
+            ("wcc_p", "BNCI2014001-4", "neurogpt_eegnet"),
+        ):
+            with self.subTest(method=old):
+                plan = registry.Registry(selection=(old, dataset, key)).plan(old, dataset, key, 1, 666)
+                self.assertEqual(plan["method"], old)
+                runtime.checked_plan(plan)
+
     def test_explicit_initial_rates(self):
         r = registry.Registry()
-        for method in ("wcc", "wcc_p"):
+        for method in ("tkd", "cg_tkd"):
             for ds, entries in r.docs[method]["entries"].items():
                 for key, entry in entries.items():
                     p = entry["params"]
@@ -47,10 +80,10 @@ class WCCPTests(unittest.TestCase):
     def test_missing_and_locked(self):
         from experiments.__main__ import main
         with patch.object(runtime, "execute", side_effect=AssertionError("plan launched training")):
-            main(["plan", "--method", "wcc_p", "--dataset", "BNCI2014001",
+            main(["plan", "--method", "cg_tkd", "--dataset", "BNCI2014001",
                   "--key", "mirepnet_ifnet", "--subject", "1", "--seed", "666"])
         with self.assertRaises(ValueError):
-            registry.Registry(selection=("wcc_p", "BNCI2014008", "mirepnet_ifnet"))
+            registry.Registry(selection=("cg_tkd", "BNCI2014008", "mirepnet_ifnet"))
         with self.assertRaisesRegex(ValueError, "confirm-train"):
             runtime.guard({}, "synthetic", False)
         with patch.dict("os.environ", {}, clear=True):
@@ -102,21 +135,21 @@ class WCCPTests(unittest.TestCase):
         torch.manual_seed(9)
         for name, cls in (("ifnet", IFNet), ("eegnet", ResidualEEGNet), ("adfcnn", ADFCNN_Net)):
             model = cls(6, 1000, 4).eval()
-            head = wcc.receiver(model, name, "cam", 4, 99, 1000, 4).eval()
+            head = tkd.receiver(model, name, "cam", 4, 99, 1000, 4).eval()
             x = torch.randn(3, 6, 1000)
             try:
                 with torch.no_grad():
                     main = model(x)
-                    aux, _ = wcc.take(head, len(x))
+                    aux, _ = tkd.take(head, len(x))
                     n = SimpleNamespace(name=name, net=model, test=x, batch=3, forward=lambda m, b: m(b))
-                    fused, error = wcc_p.folded_scores(n, head, main, aux)
+                    fused, error = cg_tkd.folded_scores(n, head, main, aux)
                     self.assertLess(error, 1e-4)
                     self.assertEqual(tuple(fused.shape), (3, 4))
             finally:
                 head.close()
 
     def test_mock_training_chain(self):
-        # Exercise the real epoch loop, teacher probe and WCC-P objective on synthetic tensors.
+        # Exercise the real epoch loop, teacher probe and CG-TKD objective on synthetic tensors.
         class Net(nn.Module):
             def __init__(self):
                 super().__init__()
@@ -175,7 +208,7 @@ class WCCPTests(unittest.TestCase):
             aux_head_lr=.004, target_steps=4, kd_weight=.5, warmup_epochs=0, ramp_epochs=1,
             temperature=4., csp_strength=2., aux_ce_weight=0.)
         t = SimpleNamespace(p=p, plan={"fusion": {"mode": "raw_equal"}}, seed=666,
-            method="wcc_p", names=["teacher", "student"], classes=3, device=torch.device("cpu"), weight=None,
+            method="cg_tkd", names=["teacher", "student"], classes=3, device=torch.device("cpu"), weight=None,
             y=torch.as_tensor(y), split={"x_cal_raw": rng.normal(size=(36, 6, 128)), "y_cal": y},
             train=torch.randn(36, 6), test=torch.randn(8, 6), trace={})
 
@@ -185,17 +218,17 @@ class WCCPTests(unittest.TestCase):
 
         def mock_execute(plan, run_id, gpu, confirm, **kwargs):
             self.assertTrue(confirm)
-            self.assertEqual(plan["method"], "wcc_p")
+            self.assertEqual(plan["method"], "cg_tkd")
             t.plan = plan
             return runtime.run_method(t)
 
         from experiments.__main__ import main
         with patch.object(runtime, "execute", side_effect=mock_execute), \
-             patch.object(wcc, "Native", FakeNative), patch.object(wcc_p, "Native", FakeNative), \
-             patch.object(wcc, "make_probe", side_effect=lambda t, n: Head(n.net, True)), \
-             patch.object(wcc, "receiver", side_effect=lambda model, *args: Head(model, False)), \
-             patch.object(wcc_p, "folded_scores", side_effect=fake_fold):
-            outputs = main(["train", "--method", "wcc_p", "--dataset", "BNCI2014001",
+             patch.object(tkd, "Native", FakeNative), patch.object(cg_tkd, "Native", FakeNative), \
+             patch.object(tkd, "make_probe", side_effect=lambda t, n: Head(n.net, True)), \
+             patch.object(tkd, "receiver", side_effect=lambda model, *args: Head(model, False)), \
+             patch.object(cg_tkd, "folded_scores", side_effect=fake_fold):
+            outputs = main(["train", "--method", "cg_tkd", "--dataset", "BNCI2014001",
                             "--key", "mirepnet_ifnet", "--subject", "1", "--seed", "666",
                             "--run-id", "synthetic", "--confirm-train"])
         self.assertEqual(set(outputs), {"teacher", "main", "aux", "fused"})

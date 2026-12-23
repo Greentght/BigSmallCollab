@@ -1,6 +1,6 @@
-# WCC-P for EEG Motor-Imagery Decoding
+# CG-TKD for EEG Motor-Imagery Decoding
 
-WCC-P is a CSP-guided temporal knowledge-distillation method for subject-specific motor-imagery EEG classification. This candidate contains WCC-P and four required comparison methods. The active registry has exactly 45 `wcc_p`, 45 `wcc`, 15 `student_ce`, 15 `teacher_ce_100`, and 45 `kd_offline` entries. These are configuration counts, not completed-run counts or performance claims.
+CG-TKD is a CSP-guided temporal knowledge-distillation method for subject-specific motor-imagery EEG classification. This candidate contains CG-TKD and four required comparison methods. The active registry has exactly 45 `cg_tkd`, 45 `tkd`, 15 `student_ce`, 15 `teacher_ce_100`, and 45 `kd_offline` entries. These are configuration counts, not completed-run counts or performance claims.
 
 Start with the [daily workflow for Codex](docs/version_control.md#daily-workflow), [experiment index](EXPERIMENTS.md), [reproducibility and data preparation](docs/reproducibility.md), [version and archive policy](docs/version_control.md), and [third-party notices](THIRD_PARTY_NOTICES.md).
 
@@ -55,12 +55,14 @@ From the repository root, inspect the supported entries and resolve a concrete p
 python -B -m experiments --help
 python -B -m experiments env
 python -B -m experiments check
-python -B -m experiments list --method wcc_p --dataset BNCI2014001-4
-python -B -m experiments plan --method wcc_p --dataset BNCI2014001-4 --key neurogpt_eegnet --subject 1 --seed 666
+python -B -m experiments list --method cg-tkd --dataset BNCI2014001-4
+python -B -m experiments plan --method cg-tkd --dataset BNCI2014001-4 --key neurogpt_eegnet --subject 1 --seed 666
 python -B -m unittest discover -s tests
 ```
 
-The test suite includes synthetic mock-chain tests and import-only checks for all six model adapters. It does not require real datasets, checkpoints, or the NeuroGPT montage matrix. A check and plan invocation with the documented WCC-P selection succeeded in the Python 3.10.18 `labram` environment. This is a configuration check, not a completed model run.
+The public method name is CG-TKD, accepted as `--method cg-tkd`. Its Python-safe recipe ID is `cg_tkd`. TKD uses `--method tkd`. The former CLI IDs `wcc_p` and `wcc` remain accepted for existing plans and queued jobs. New commands and run IDs should use the canonical names.
+
+The test suite includes synthetic mock-chain tests and import-only checks for all six model adapters. It does not require real datasets, checkpoints, or the NeuroGPT montage matrix. A check and plan invocation with the documented CG-TKD selection succeeded in the Python 3.10.18 `labram` environment. This is a configuration check, not a completed model run.
 
 ## Training example
 
@@ -70,7 +72,7 @@ The following template starts training if executed. It creates a timestamped tmu
 test -n "$BSC_PYTHON" || { echo "set BSC_PYTHON to the absolute labram interpreter" >&2; exit 2; }
 test -n "$BSC_GIT_BIN_DIR" || { echo "set BSC_GIT_BIN_DIR to the Git tools directory" >&2; exit 2; }
 test -n "$BSC_ARTIFACT_ROOT" || { echo "set BSC_ARTIFACT_ROOT to an external artifact directory" >&2; exit 2; }
-run_id="wcc_p_$(date -u +%Y%m%dT%H%M%SZ)"
+run_id="cg_tkd_$(date -u +%Y%m%dT%H%M%SZ)"
 project_root=$PWD
 log_dir="$BSC_ARTIFACT_ROOT/logs"
 mkdir -p "$log_dir"
@@ -79,7 +81,7 @@ tmux new-session -d -s "$run_id" -c "$project_root" \
   "export PATH='$BSC_GIT_BIN_DIR':\$PATH; \
    export BSC_GIT_EXECUTABLE='$BSC_GIT_BIN_DIR/git'; \
    exec '$BSC_PYTHON' -B -u -m experiments train \
-   --method wcc_p --dataset BNCI2014001-4 --key neurogpt_eegnet \
+   --method cg-tkd --dataset BNCI2014001-4 --key neurogpt_eegnet \
    --subject 1 --seed 666 --run-id $run_id --confirm-train \
    > '$log_path' 2>&1"
 ~~~

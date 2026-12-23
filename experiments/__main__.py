@@ -7,7 +7,7 @@ import sys
 
 import yaml
 
-from .registry import METHODS, Registry, require
+from .registry import ALL_METHODS, Registry, require
 
 
 def parser():
@@ -19,11 +19,11 @@ def parser():
             command.add_argument(
                 "--fusion",
                 choices=("raw_equal",),
-                help="WCC readout, defaults to fusion.mode of the selected pair",
+                help="TKD readout, defaults to fusion.mode of the selected pair",
             )
         if action == "list":
             command.add_argument("--dataset")
-            command.add_argument("--method", choices=METHODS)
+            command.add_argument("--method", choices=ALL_METHODS, type=str.lower)
         if action == "plan":
             command.add_argument(
                 "--params-only",
@@ -31,7 +31,7 @@ def parser():
                 help="complete selected final entry, including both native optimizers for pairs",
             )
         if action in ("plan", "train"):
-            command.add_argument("--method", choices=METHODS, required=True)
+            command.add_argument("--method", choices=ALL_METHODS, type=str.lower, required=True)
             command.add_argument("--dataset", required=True)
             command.add_argument("--key", required=True)
             command.add_argument("--subject", required=True, type=int, help="1-based subject number")
@@ -47,6 +47,9 @@ def parser():
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    # Hyphenated paper name is accepted at the CLI; recipe and record IDs use Python-safe cg_tkd.
+    if getattr(args, "method", None) == "cg-tkd":
+        args.method = "cg_tkd"
     op = args.action
     if op == "train":
         for k in (
@@ -74,8 +77,10 @@ def main(argv=None):
     reg = Registry(selection=selection)
     if op == "list":
         rows = {}
+        aliases = {"wcc": "tkd", "wcc_p": "cg_tkd", "cg-tkd": "cg_tkd"}
+        selected = aliases.get(args.method, args.method) if args.method else None
         for m, doc in reg.docs.items():
-            if args.method and m != args.method:
+            if selected and m != selected:
                 continue
             for d, entries in doc["entries"].items():
                 if not args.dataset or d == args.dataset:

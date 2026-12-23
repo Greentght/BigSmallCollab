@@ -9,10 +9,10 @@ from pathlib import Path
 from experiments import registry, storage
 from experiments.__main__ import main
 
-EXPECTED_METHODS = {"wcc_p", "wcc", "student_ce", "teacher_ce_100", "kd_offline"}
+EXPECTED_METHODS = {"cg_tkd", "tkd", "student_ce", "teacher_ce_100", "kd_offline"}
 EXPECTED_COUNTS = {
-    "wcc_p": 45,
-    "wcc": 45,
+    "cg_tkd": 45,
+    "tkd": 45,
     "student_ce": 15,
     "teacher_ce_100": 15,
     "kd_offline": 45,
@@ -28,7 +28,7 @@ class ReleaseConfigurationTests(unittest.TestCase):
         self.assertEqual(set(registry.METHODS), EXPECTED_METHODS)
         self.assertEqual(
             {p.stem for p in (ROOT / "configs/final").glob("*.yaml")},
-            EXPECTED_METHODS,
+            EXPECTED_METHODS | {"wcc", "wcc_p"},
         )
         self.assertEqual(
             {p.stem for p in (ROOT / "configs/datasets").glob("*.yaml")},
@@ -55,15 +55,15 @@ class ReleaseConfigurationTests(unittest.TestCase):
             self.assertEqual(resolved["protocol"]["seeds"], [666, 667, 668])
             self.assertIn(dataset, EXPECTED_DATASETS)
 
-    def test_wcc_p_matches_its_no_csp_control_and_student_recipes(self):
+    def test_cg_tkd_matches_its_no_csp_control_and_student_recipes(self):
         r = registry.Registry()
         for dataset in sorted(EXPECTED_DATASETS):
-            p_entries = r.docs["wcc_p"]["entries"][dataset]
-            w_entries = r.docs["wcc"]["entries"][dataset]
+            p_entries = r.docs["cg_tkd"]["entries"][dataset]
+            w_entries = r.docs["tkd"]["entries"][dataset]
             self.assertEqual(set(p_entries), set(w_entries))
             for key in sorted(p_entries):
-                p = r.resolve("wcc_p", dataset, key)
-                w = r.resolve("wcc", dataset, key)
+                p = r.resolve("cg_tkd", dataset, key)
+                w = r.resolve("tkd", dataset, key)
                 self.assertEqual(p["native"], w["native"])
                 self.assertEqual(p["protocol"], w["protocol"])
                 self.assertEqual(p["fusion"], w["fusion"])
@@ -126,12 +126,12 @@ class ReleaseConfigurationTests(unittest.TestCase):
         self.assertEqual(len(verified), 120)
         self.assertEqual(
             Counter(row["method"] for row in verified),
-            Counter({"wcc": 45, "student_ce": 15, "teacher_ce_100": 15, "kd_offline": 45}),
+            Counter({"tkd": 45, "student_ce": 15, "teacher_ce_100": 15, "kd_offline": 45}),
         )
-        with (ROOT / "configs/wcc_p_recipes.csv").open(newline="", encoding="utf-8") as f:
+        with (ROOT / "configs/cg_tkd_recipes.csv").open(newline="", encoding="utf-8") as f:
             recipes = list(csv.DictReader(f))
         self.assertEqual(len(recipes), 45)
-        self.assertTrue(all(row["method"] == "wcc_p" for row in recipes))
+        self.assertTrue(all(row["method"] == "cg_tkd" for row in recipes))
         self.assertEqual({row["dataset"] for row in recipes}, EXPECTED_DATASETS)
         for row in verified + recipes:
             self.assertRegex(row["config_sha256"], r"^[0-9a-f]{64}$")
@@ -144,7 +144,7 @@ class ReleaseConfigurationTests(unittest.TestCase):
             self.assertRegex(row["strength_source_sha256"], r"^[0-9a-f]{64}$")
             self.assertEqual(
                 row["strength_source"],
-                "docs/reproducibility.md#wcc-p-and-comparison-boundaries",
+                "docs/reproducibility.md#cgtkd-and-tkd-implementation-boundary",
             )
 
 

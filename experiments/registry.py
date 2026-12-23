@@ -20,16 +20,22 @@ STUDENTS = ("ifnet", "eegnet", "adfcnn")
 SINGLE = {"teacher_ce_100": TEACHERS, "student_ce": STUDENTS}
 PAIR = {t + "_" + s for t in TEACHERS for s in STUDENTS}
 NATIVE = "epochs batch_size optimizer_type lr weight_decay optimizer_eps optimizer_betas clip_grad_norm label_smoothing randomness lr_schedule weighted_ce"
-WCC = "kd_weight warmup_epochs ramp_epochs temperature use_entropy_gate aux_ce_weight aux_head_lr head_seed_offset target_steps probe_lr probe_wd probe_clip probe_head_seed_offset probe_optimizer probe_lr_schedule head_model_seed_offset"
+TEMPORAL = "kd_weight warmup_epochs ramp_epochs temperature use_entropy_gate aux_ce_weight aux_head_lr head_seed_offset target_steps probe_lr probe_wd probe_clip probe_head_seed_offset probe_optimizer probe_lr_schedule head_model_seed_offset"
 OFFLINE = ("kd_offline",)
 FIELDS = {
     "kd_offline": "runtime temperature lam_kd",
     "teacher_ce_100": NATIVE,
     "student_ce": NATIVE,
-    "wcc": WCC,
-    "wcc_p": WCC + " csp_strength",
+    "tkd": TEMPORAL,
+    "cg_tkd": TEMPORAL + " csp_strength",
+    # Historical IDs remain selectable for old plans and queued jobs.
+    "wcc": TEMPORAL,
+    "wcc_p": TEMPORAL + " csp_strength",
 }
-METHODS = tuple(FIELDS)
+METHODS = ("kd_offline", "teacher_ce_100", "student_ce", "tkd", "cg_tkd")
+LEGACY_METHODS = ("wcc", "wcc_p")
+ALL_METHODS = METHODS + LEGACY_METHODS + ("cg-tkd",)
+TEMPORAL_METHODS = ("tkd", "cg_tkd", "wcc", "wcc_p")
 
 class UniqueLoader(yaml.SafeLoader):
     pass
@@ -215,16 +221,16 @@ def validate(method, ds, key, p):
                 "invalid isolated RNG",
             )
         require(r["shuffle_seed_offset"] == 100003, "invalid shuffle offset")
-    if method in ("wcc", "wcc_p"):
+    if method in TEMPORAL_METHODS:
         fields(p["probe_optimizer"], ["optimizer_type", "optimizer_eps", "optimizer_betas"])
         validate_optimizer(p["probe_optimizer"])
         validate_schedule(p["probe_lr_schedule"], "epoch_cosine")
         require(
             p["target_steps"] == 4 and type(p["use_entropy_gate"]) is bool,
-            "invalid WCC options",
+            "invalid temporal-distillation options",
         )
-    if method == "wcc_p":
-        require(ds in MI and p["csp_strength"] == 2.0, "unverified WCC-P strength or dataset")
+    if method in ("cg_tkd", "wcc_p"):
+        require(ds in MI and p["csp_strength"] == 2.0, "unverified CG-TKD strength or dataset")
 
 class FinalLoader(UniqueLoader):
     """Reject shared YAML nodes in final, including anchors on nested lists."""
@@ -250,10 +256,10 @@ def decode_entry(method, ds, key, item):
         return {key: item}, {}, flags, None
 
     fusion = None
-    if method in ("wcc", "wcc_p"):
+    if method in TEMPORAL_METHODS:
         fusion = item.pop("fusion")
         fields(fusion, ["mode"])
-        require(fusion["mode"] == "raw_equal", "unverified WCC readout")
+        require(fusion["mode"] == "raw_equal", "unverified temporal readout")
     fields(item, ["teacher", "student", "params"])
     native = {}
     for role, name in zip(("teacher", "student"), key.split("_")):
@@ -266,12 +272,12 @@ def decode_entry(method, ds, key, item):
     validate(method, ds, key, params)
     if method == "kd_offline":
         params["lr_schedule"] = {"type": "inherit_student"}
-    elif method in ("wcc", "wcc_p"):
+    elif method in TEMPORAL_METHODS:
         params["head_lr_schedule"] = {"type": "inherit_student"}
     return native, params, flags, fusion
 
 def read_method(directory, method, selection):
-    require(method in METHODS, "unknown method")
+    require(method in ALL_METHODS, "unknown method")
     path = directory / (method + ".yaml")
     doc = yaml.load(path.read_text(), Loader=FinalLoader)
     fields(doc, ["method", "entries"])
@@ -327,20 +333,29 @@ def protocol(d):
                 classes=int(facts["num_classes"]), metric="accuracy")
 
 def recipe_index(directory, selection):
-    """Configuration provenance for WCC-P, independent of measured-run evidence."""
-    if selection is None or selection[0] == "wcc_p":
-        with (directory.parent / "wcc_p_recipes.csv").open(encoding="utf-8") as f:
+    """Load the CSP recipe index for CG-TKD or a historical WCC-P plan."""
+    method = None if selection is None else selection[0]
+    filenames = {
+        None: ("cg_tkd_recipes.csv",),
+        "cg_tkd": ("cg_tkd_recipes.csv",),
+        "wcc_p": ("wcc_p_recipes.csv",),
+        "wcc": ("legacy_methods.csv",),
+    }.get(method, ())
+    for filename in filenames:
+        with (directory.parent / filename).open(encoding="utf-8") as f:
             yield from csv.DictReader(f)
 
 
 class Registry:
     def __init__(self, directory=FINAL, *, selection=None):
         directory = Path(directory)
+        if selection is not None and selection[0] == "cg-tkd":
+            selection = ("cg_tkd",) + tuple(selection[1:])
         # Plans and training are scoped to one verified entry. A full check
         # still validates the complete registry and every evidence binding.
         if selection is None:
             methods = METHODS
-            fields({p.name: None for p in directory.iterdir()}, [m + ".yaml" for m in methods])
+            fields({p.name: None for p in directory.iterdir()}, [m + ".yaml" for m in METHODS + LEGACY_METHODS])
         else:
             methods = (selection[0],)
         self.docs = {m: read_method(directory, m, selection) for m in methods}
@@ -376,12 +391,16 @@ class Registry:
             self.resolve(m, d, k)
 
     def entry(self, m, d, k):
+        if m == "cg-tkd":
+            m = "cg_tkd"
         try:
             return copy.deepcopy(self.docs[m]["entries"][d][k])
         except KeyError as exc:
             raise ValueError(f"no final configuration for {m}/{d}/{k}") from exc
 
     def resolve(self, m, d, k, fusion=None):
+        if m == "cg-tkd":
+            m = "cg_tkd"
         item = self.entry(m, d, k)
         try:
             native, params, flags, readout = decode_entry(m, d, k, item)

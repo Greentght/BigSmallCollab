@@ -635,6 +635,9 @@ def identity():
     for p in sorted((ROOT / "configs/final").glob("*.yaml")):
         files[str(p.relative_to(ROOT))] = file_sha(p)
     files["configs/verified.csv"] = file_sha(ROOT / "configs/verified.csv")
+    files["configs/cg_tkd_recipes.csv"] = file_sha(ROOT / "configs/cg_tkd_recipes.csv")
+    files["configs/legacy_methods.csv"] = file_sha(ROOT / "configs/legacy_methods.csv")
+    # Kept in the identity for backward compatibility with pre-rename plans.
     files["configs/wcc_p_recipes.csv"] = file_sha(ROOT / "configs/wcc_p_recipes.csv")
     git = git_identity()
     return dict(
