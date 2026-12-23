@@ -1,0 +1,2862 @@
+# Parameters only. Evaluation metrics and provenance are stored under results/.
+BNCI2014004:
+  CBraMod-IFNet:
+    dml_ds:
+      dataset: BNCI2014004
+      model_name: CBraMod-IFNet
+      teacher_model_name: CBraMod
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+  CBraMod-EEGNet:
+    dml_ds:
+      dataset: BNCI2014004
+      model_name: CBraMod-EEGNet
+      teacher_model_name: CBraMod
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  CBraMod-ADFCNN:
+    dml_ds:
+      dataset: BNCI2014004
+      model_name: CBraMod-ADFCNN
+      teacher_model_name: CBraMod
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  MIRepNet-IFNet:
+    dml_ds:
+      dataset: BNCI2014004
+      model_name: MIRepNet-IFNet
+      teacher_model_name: MIRepNet
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: P2
+      parameter_origin: first_batch_selected
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.1
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.05
+      temperature: 4.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+        model_parameters:
+          depth: 6
+          emb_size: 256
+          in_channels: 45
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.01
+        batch_size: 16
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+        model_parameters:
+          in_channels: 3
+          use_filter_bank: true
+  MIRepNet-EEGNet:
+    dml_ds:
+      dataset: BNCI2014004
+      model_name: MIRepNet-EEGNet
+      teacher_model_name: MIRepNet
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+  MIRepNet-ADFCNN:
+    dml_ds:
+      dataset: BNCI2014004
+      model_name: MIRepNet-ADFCNN
+      teacher_model_name: MIRepNet
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: C4/D2
+      parameter_origin: teacher_direction_completed
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.1
+      lambda_student_from_teacher: 0.4
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+        model_parameters:
+          depth: 6
+          emb_size: 256
+          in_channels: 45
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+        model_parameters:
+          in_channels: 3
+  NeuroGPT-IFNet:
+    dml_ds:
+      dataset: BNCI2014004
+      model_name: NeuroGPT-IFNet
+      teacher_model_name: NeuroGPT
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: C0/D0
+      parameter_origin: teacher_direction_completed
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.05
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.05
+      temperature: 4.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+        model_parameters:
+          channel_matrix: /data1/llx/pre_weight/neurogpt/tMatrix_value.npy
+          channel_order_verified: false
+          head_dropout: 0.5
+          input_channels: 3
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.01
+        batch_size: 16
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+        model_parameters:
+          in_channels: 3
+          use_filter_bank: true
+  NeuroGPT-EEGNet:
+    dml_ds:
+      dataset: BNCI2014004
+      model_name: NeuroGPT-EEGNet
+      teacher_model_name: NeuroGPT
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random
+  NeuroGPT-ADFCNN:
+    dml_ds:
+      dataset: BNCI2014004
+      model_name: NeuroGPT-ADFCNN
+      teacher_model_name: NeuroGPT
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random
+BNCI2014001:
+  CBraMod-IFNet:
+    dml_ds:
+      dataset: BNCI2014001
+      model_name: CBraMod-IFNet
+      teacher_model_name: CBraMod
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: C3/D0
+      parameter_origin: teacher_direction_completed
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.1
+      lambda_student_from_teacher: 0.0125
+      temperature: 4.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.01
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        model_parameters:
+          apply_EA: false
+          dropout: 0.5
+          h_freq: 75.0
+          in_channels: 22
+          l_freq: 0.3
+          label_smoothing: 0.0
+          norm_method: car
+          notch_freq: 60.0
+          scale: 1
+          target_fs: 200
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+        model_parameters:
+          in_channels: 22
+          use_filter_bank: true
+  CBraMod-EEGNet:
+    dml_ds:
+      dataset: BNCI2014001
+      model_name: CBraMod-EEGNet
+      teacher_model_name: CBraMod
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  CBraMod-ADFCNN:
+    dml_ds:
+      dataset: BNCI2014001
+      model_name: CBraMod-ADFCNN
+      teacher_model_name: CBraMod
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  MIRepNet-IFNet:
+    dml_ds:
+      dataset: BNCI2014001
+      model_name: MIRepNet-IFNet
+      teacher_model_name: MIRepNet
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 8
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+  MIRepNet-EEGNet:
+    dml_ds:
+      dataset: BNCI2014001
+      model_name: MIRepNet-EEGNet
+      teacher_model_name: MIRepNet
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+  MIRepNet-ADFCNN:
+    dml_ds:
+      dataset: BNCI2014001
+      model_name: MIRepNet-ADFCNN
+      teacher_model_name: MIRepNet
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+  NeuroGPT-IFNet:
+    dml_ds:
+      dataset: BNCI2014001
+      model_name: NeuroGPT-IFNet
+      teacher_model_name: NeuroGPT
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: P1
+      parameter_origin: first_batch_selected
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.25
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.1
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+        model_parameters:
+          channel_matrix: /data1/llx/pre_weight/neurogpt/tMatrix_value.npy
+          channel_order_verified: true
+          head_dropout: 0.5
+          input_channels: 22
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+        model_parameters:
+          in_channels: 22
+          use_filter_bank: true
+  NeuroGPT-EEGNet:
+    dml_ds:
+      dataset: BNCI2014001
+      model_name: NeuroGPT-EEGNet
+      teacher_model_name: NeuroGPT
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random
+  NeuroGPT-ADFCNN:
+    dml_ds:
+      dataset: BNCI2014001
+      model_name: NeuroGPT-ADFCNN
+      teacher_model_name: NeuroGPT
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random
+BNCI2014001-4:
+  CBraMod-IFNet:
+    dml_ds:
+      dataset: BNCI2014001-4
+      model_name: CBraMod-IFNet
+      teacher_model_name: CBraMod
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: P5
+      parameter_origin: first_batch_selected
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.1
+      lambda_teacher_from_student: 0.05
+      lambda_student_from_teacher: 0.25
+      temperature: 4.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+        model_parameters:
+          apply_EA: false
+          dropout: 0.5
+          h_freq: 75.0
+          in_channels: 22
+          l_freq: 0.3
+          label_smoothing: 0.0
+          norm_method: car
+          notch_freq: 60.0
+          scale: 1
+          target_fs: 200
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.003
+        weight_decay: 0.001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+        model_parameters:
+          in_channels: 22
+          use_filter_bank: true
+  CBraMod-EEGNet:
+    dml_ds:
+      dataset: BNCI2014001-4
+      model_name: CBraMod-EEGNet
+      teacher_model_name: CBraMod
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  CBraMod-ADFCNN:
+    dml_ds:
+      dataset: BNCI2014001-4
+      model_name: CBraMod-ADFCNN
+      teacher_model_name: CBraMod
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  MIRepNet-IFNet:
+    dml_ds:
+      dataset: BNCI2014001-4
+      model_name: MIRepNet-IFNet
+      teacher_model_name: MIRepNet
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 8
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+  MIRepNet-EEGNet:
+    dml_ds:
+      dataset: BNCI2014001-4
+      model_name: MIRepNet-EEGNet
+      teacher_model_name: MIRepNet
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+  MIRepNet-ADFCNN:
+    dml_ds:
+      dataset: BNCI2014001-4
+      model_name: MIRepNet-ADFCNN
+      teacher_model_name: MIRepNet
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+  NeuroGPT-IFNet:
+    dml_ds:
+      dataset: BNCI2014001-4
+      model_name: NeuroGPT-IFNet
+      teacher_model_name: NeuroGPT
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: P1
+      parameter_origin: first_batch_selected
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.25
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.1
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+        model_parameters:
+          channel_matrix: /data1/llx/pre_weight/neurogpt/tMatrix_value.npy
+          channel_order_verified: true
+          head_dropout: 0.5
+          input_channels: 22
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+        model_parameters:
+          in_channels: 22
+          use_filter_bank: true
+  NeuroGPT-EEGNet:
+    dml_ds:
+      dataset: BNCI2014001-4
+      model_name: NeuroGPT-EEGNet
+      teacher_model_name: NeuroGPT
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random
+  NeuroGPT-ADFCNN:
+    dml_ds:
+      dataset: BNCI2014001-4
+      model_name: NeuroGPT-ADFCNN
+      teacher_model_name: NeuroGPT
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random
+BNCI2015001:
+  CBraMod-IFNet:
+    dml_ds:
+      dataset: BNCI2015001
+      model_name: CBraMod-IFNet
+      teacher_model_name: CBraMod
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+  CBraMod-EEGNet:
+    dml_ds:
+      dataset: BNCI2015001
+      model_name: CBraMod-EEGNet
+      teacher_model_name: CBraMod
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  CBraMod-ADFCNN:
+    dml_ds:
+      dataset: BNCI2015001
+      model_name: CBraMod-ADFCNN
+      teacher_model_name: CBraMod
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  MIRepNet-IFNet:
+    dml_ds:
+      dataset: BNCI2015001
+      model_name: MIRepNet-IFNet
+      teacher_model_name: MIRepNet
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 8
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+  MIRepNet-EEGNet:
+    dml_ds:
+      dataset: BNCI2015001
+      model_name: MIRepNet-EEGNet
+      teacher_model_name: MIRepNet
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+  MIRepNet-ADFCNN:
+    dml_ds:
+      dataset: BNCI2015001
+      model_name: MIRepNet-ADFCNN
+      teacher_model_name: MIRepNet
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+  NeuroGPT-IFNet:
+    dml_ds:
+      dataset: BNCI2015001
+      model_name: NeuroGPT-IFNet
+      teacher_model_name: NeuroGPT
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: C2/D0
+      parameter_origin: teacher_direction_completed
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.25
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.1
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+        model_parameters:
+          channel_matrix: /data1/llx/pre_weight/neurogpt/tMatrix_value.npy
+          channel_order_verified: false
+          head_dropout: 0.5
+          input_channels: 13
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+        model_parameters:
+          in_channels: 13
+          use_filter_bank: true
+  NeuroGPT-EEGNet:
+    dml_ds:
+      dataset: BNCI2015001
+      model_name: NeuroGPT-EEGNet
+      teacher_model_name: NeuroGPT
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random
+  NeuroGPT-ADFCNN:
+    dml_ds:
+      dataset: BNCI2015001
+      model_name: NeuroGPT-ADFCNN
+      teacher_model_name: NeuroGPT
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random
+AlexMI:
+  CBraMod-IFNet:
+    dml_ds:
+      dataset: AlexMI
+      model_name: CBraMod-IFNet
+      teacher_model_name: CBraMod
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 16
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+  CBraMod-EEGNet:
+    dml_ds:
+      dataset: AlexMI
+      model_name: CBraMod-EEGNet
+      teacher_model_name: CBraMod
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  CBraMod-ADFCNN:
+    dml_ds:
+      dataset: AlexMI
+      model_name: CBraMod-ADFCNN
+      teacher_model_name: CBraMod
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 16
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: CBraMod
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 16
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 16
+        epochs: 100
+        initialization: random
+  MIRepNet-IFNet:
+    dml_ds:
+      dataset: AlexMI
+      model_name: MIRepNet-IFNet
+      teacher_model_name: MIRepNet
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        batch_size: 8
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+  MIRepNet-EEGNet:
+    dml_ds:
+      dataset: AlexMI
+      model_name: MIRepNet-EEGNet
+      teacher_model_name: MIRepNet
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+  MIRepNet-ADFCNN:
+    dml_ds:
+      dataset: AlexMI
+      model_name: MIRepNet-ADFCNN
+      teacher_model_name: MIRepNet
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 8
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: MIRepNet
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        batch_size: 8
+        epochs: 100
+        initialization: official_pretrained
+        target_fs: 250
+        l_freq: 8.0
+        h_freq: 30.0
+        filter_order: 4
+        filter_phase: zero_phase
+        apply_EA: true
+        ea_fit_scope: actual_training_subset
+        channel_mapping: pad_to_45
+        time_length: 4.0
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 8
+        epochs: 100
+        initialization: random
+  NeuroGPT-IFNet:
+    dml_ds:
+      dataset: AlexMI
+      model_name: NeuroGPT-IFNet
+      teacher_model_name: NeuroGPT
+      student_model_name: IFNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: C0/D0
+      parameter_origin: teacher_direction_completed
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.1
+      lambda_student_from_teacher: 0.1
+      temperature: 1.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: true
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+        model_parameters:
+          channel_matrix: /data1/llx/pre_weight/neurogpt/tMatrix_value.npy
+          channel_order_verified: false
+          head_dropout: 0.5
+          input_channels: 16
+      student:
+        model_name: IFNet
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: random
+        target_fs: 250
+        use_filter_bank: true
+        filter_bank_hz:
+        - - 4.0
+          - 16.0
+        - - 16.0
+          - 40.0
+        time_length: 4.0
+        model_parameters:
+          in_channels: 16
+          use_filter_bank: true
+  NeuroGPT-EEGNet:
+    dml_ds:
+      dataset: AlexMI
+      model_name: NeuroGPT-EEGNet
+      teacher_model_name: NeuroGPT
+      student_model_name: EEGNet
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: EEGNet
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random
+  NeuroGPT-ADFCNN:
+    dml_ds:
+      dataset: AlexMI
+      model_name: NeuroGPT-ADFCNN
+      teacher_model_name: NeuroGPT
+      student_model_name: ADFCNN
+      seeds:
+      - 666
+      - 667
+      - 668
+      gpuid: auto
+      task_mode: Fewshot
+      train_percentage: 0.3
+      test_percentage: 0.7
+      finetune_strategy: full
+      epochs: 100
+      batch_size: 32
+      dataloader_workers: 0
+      cpu_threads: 1
+      parameter_status: fixed
+      parameter_profile: original_fixed_dml_ds
+      parameter_origin: original_dml_ds_above_student_ce
+      use_lr_scheduler: true
+      lr_scheduler: epoch_cosine
+      warmup_epochs: 0
+      min_lr: 0.0
+      use_weight_decay_schedule: false
+      use_grad_clipping: true
+      clip_grad_norm: 1.0
+      main_ce_weight: 1.0
+      num_auxiliary_heads: 2
+      auxiliary_ce_reduction: mean
+      alpha_teacher: 0.5
+      alpha_student: 0.5
+      lambda_teacher_from_student: 0.25
+      lambda_student_from_teacher: 0.25
+      temperature: 2.0
+      temperature_squared_scaling: true
+      peer_target_detach: true
+      independent_model_and_head_rng: false
+      teacher:
+        model_name: NeuroGPT
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        batch_size: 32
+        epochs: 100
+        initialization: official_pretrained
+      student:
+        model_name: ADFCNN
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        batch_size: 32
+        epochs: 100
+        initialization: random

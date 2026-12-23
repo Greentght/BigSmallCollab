@@ -1,0 +1,53 @@
+seeds:
+- 666
+- 667
+- 668
+datasets:
+  BNCI2014008:
+    fraction: 0.05
+    samples_250: 250
+    channels: 8
+    classes: 2
+    selected_session: 0train
+    weighted_ce: true
+  BNCI2014009:
+    fraction: 0.1
+    samples_250: 200
+    channels: 16
+    classes: 2
+    selected_session: 0train
+    weighted_ce: true
+  Nakanishi2015:
+    fraction: 0.8
+    samples_250: 1000
+    channels: 8
+    classes: 12
+    selected_session: null
+    weighted_ce: false
+architecture:
+  cbramod:
+    dropout: 0.5
+    feature_head: flatten
+    scale: 100
+    normalization: per_trial_car
+  neurogpt:
+    head_dropout: 0.5
+    normalization: per_trial_channel_zscore
+  ifnet:
+    erp_patch_size: 25
+    ssvep_patch_size: 125
+    use_filter_bank: true
+  eegnet: {}
+  adfcnn: {}
+model_seed_offsets:
+  cbramod: 0
+  neurogpt: 0
+  ifnet: 1009
+  eegnet: 2017
+  adfcnn: 3019
+  mirepnet: 0
+model_dropout_seed_offset: 40001
+shuffle_seed_offset: 100003
+numerics:
+  matmul_allow_tf32: false
+  cudnn_allow_tf32: false

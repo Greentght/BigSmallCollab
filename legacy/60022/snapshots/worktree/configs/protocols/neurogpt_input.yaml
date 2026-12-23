@@ -1,0 +1,14 @@
+datasets:
+- BNCI2014004
+- BNCI2014001
+- BNCI2014001-4
+- BNCI2015001
+- AlexMI
+channel_adaptation:
+  fixed_official_matrix:
+    path: /data1/llx/pre_weight/neurogpt/tMatrix_value.npy
+    sha256: a29357ce87f4dcaf757628b67f12728ac442d28a82da1807f171454de78e40a2
+    tasks:
+    - BNCI2014001
+    - BNCI2014001-4
+    source_channel_order: data/channels.py BNCI2014001_chn_names

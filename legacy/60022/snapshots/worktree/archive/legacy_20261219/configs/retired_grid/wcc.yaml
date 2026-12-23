@@ -1,0 +1,329 @@
+# One shared K x T recipe per pair. Select a readout through fusion.mode or --fusion.
+method: wcc
+fusion:
+  mode: scaled_equal
+entries:
+  BNCI2014001:
+    mirepnet_ifnet:
+      params: &id003
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 0.0
+        head_lr_mult: 0.4
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        low_shot_lr_ref_trials: 40
+      fusion: &id001
+        raw_equal:
+          status: configured
+        scaled_equal:
+          status: configured
+        fixed:
+          status: candidate
+          folds: 3
+          alpha_grid:
+          - 0.0
+          - 0.1
+          - 0.2
+          - 0.3
+          - 0.4
+          - 0.5
+          - 0.6
+          - 0.7
+          - 0.8
+          - 0.9
+          - 1.0
+        dynamic:
+          status: candidate
+          folds: 3
+    mirepnet_eegnet:
+      params: &id002
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 0.0
+        head_lr_mult: 20.0
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        low_shot_lr_ref_trials: 40
+      fusion: *id001
+    mirepnet_adfcnn:
+      params: *id002
+      fusion: *id001
+    cbramod_ifnet:
+      params: *id003
+      fusion: *id001
+    cbramod_eegnet:
+      params: *id002
+      fusion: *id001
+    cbramod_adfcnn:
+      params: *id002
+      fusion: *id001
+    neurogpt_ifnet:
+      params: *id003
+      fusion: *id001
+    neurogpt_eegnet:
+      params: *id002
+      fusion: *id001
+    neurogpt_adfcnn:
+      params: *id002
+      fusion: *id001
+  BNCI2014001-4:
+    mirepnet_ifnet:
+      params: *id003
+      fusion: *id001
+    mirepnet_eegnet:
+      params: *id002
+      fusion: *id001
+    mirepnet_adfcnn:
+      params: *id002
+      fusion: *id001
+    cbramod_ifnet:
+      params: *id003
+      fusion: *id001
+    cbramod_eegnet:
+      params: *id002
+      fusion: *id001
+    cbramod_adfcnn:
+      params: *id002
+      fusion: *id001
+    neurogpt_ifnet:
+      params: *id003
+      fusion: *id001
+    neurogpt_eegnet:
+      params: *id002
+      fusion: *id001
+    neurogpt_adfcnn:
+      params: *id002
+      fusion: *id001
+  BNCI2014004:
+    mirepnet_ifnet:
+      params: *id003
+      fusion: *id001
+    mirepnet_eegnet:
+      params: *id002
+      fusion: *id001
+    mirepnet_adfcnn:
+      params: *id002
+      fusion: *id001
+    cbramod_ifnet:
+      params: *id003
+      fusion: *id001
+    cbramod_eegnet:
+      params: *id002
+      fusion: *id001
+    cbramod_adfcnn:
+      params: *id002
+      fusion: *id001
+    neurogpt_ifnet:
+      params: *id003
+      fusion: *id001
+    neurogpt_eegnet:
+      params: *id002
+      fusion: *id001
+    neurogpt_adfcnn:
+      params: *id002
+      fusion: *id001
+  BNCI2015001:
+    mirepnet_ifnet:
+      params: *id003
+      fusion: *id001
+    mirepnet_eegnet:
+      params: *id002
+      fusion: *id001
+    mirepnet_adfcnn:
+      params: *id002
+      fusion: *id001
+    cbramod_ifnet:
+      params: *id003
+      fusion: *id001
+    cbramod_eegnet:
+      params: *id002
+      fusion: *id001
+    cbramod_adfcnn:
+      params: *id002
+      fusion: *id001
+    neurogpt_ifnet:
+      params: *id003
+      fusion: *id001
+    neurogpt_eegnet:
+      params: *id002
+      fusion: *id001
+    neurogpt_adfcnn:
+      params: *id002
+      fusion: *id001
+  AlexMI:
+    mirepnet_ifnet:
+      params: *id003
+      fusion: *id001
+    mirepnet_eegnet:
+      params: *id002
+      fusion: *id001
+    mirepnet_adfcnn:
+      params: *id002
+      fusion: *id001
+    cbramod_ifnet:
+      params: *id003
+      fusion: *id001
+    cbramod_eegnet:
+      params: *id002
+      fusion: *id001
+    cbramod_adfcnn:
+      params: *id002
+      fusion: *id001
+    neurogpt_ifnet:
+      params: *id003
+      fusion: *id001
+    neurogpt_eegnet:
+      params: *id002
+      fusion: *id001
+    neurogpt_adfcnn:
+      params: *id002
+      fusion: *id001
+  BNCI2014008:
+    mirepnet_ifnet:
+      params: &id006
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 0
+        head_lr_mult: 0.4
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        low_shot_lr_ref_trials: 40
+      fusion: &id004
+        raw_equal:
+          status: candidate
+        scaled_equal:
+          status: candidate
+        fixed:
+          status: candidate
+          folds: 3
+          alpha_grid:
+          - 0.0
+          - 0.1
+          - 0.2
+          - 0.3
+          - 0.4
+          - 0.5
+          - 0.6
+          - 0.7
+          - 0.8
+          - 0.9
+          - 1.0
+        dynamic:
+          status: candidate
+          folds: 3
+    mirepnet_eegnet:
+      params: &id005
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 0
+        head_lr_mult: 20
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        low_shot_lr_ref_trials: 40
+      fusion: *id004
+    mirepnet_adfcnn:
+      params: *id005
+      fusion: *id004
+    cbramod_ifnet:
+      params: *id006
+      fusion: *id001
+    cbramod_eegnet:
+      params: *id005
+      fusion: *id001
+    cbramod_adfcnn:
+      params: *id005
+      fusion: *id001
+    neurogpt_ifnet:
+      params: *id006
+      fusion: *id001
+    neurogpt_eegnet:
+      params: *id005
+      fusion: *id001
+    neurogpt_adfcnn:
+      params: *id005
+      fusion: *id001
+  BNCI2014009:
+    mirepnet_ifnet:
+      params: *id006
+      fusion: *id004
+    mirepnet_eegnet:
+      params: *id005
+      fusion: *id004
+    mirepnet_adfcnn:
+      params: *id005
+      fusion: *id004
+    cbramod_ifnet:
+      params: *id006
+      fusion: *id001
+    cbramod_eegnet:
+      params: *id005
+      fusion: *id001
+    cbramod_adfcnn:
+      params: *id005
+      fusion: *id001
+    neurogpt_ifnet:
+      params: *id006
+      fusion: *id001
+    neurogpt_eegnet:
+      params: *id005
+      fusion: *id001
+    neurogpt_adfcnn:
+      params: *id005
+      fusion: *id001
+  Nakanishi2015:
+    mirepnet_ifnet:
+      params: *id006
+      fusion: *id004
+    mirepnet_eegnet:
+      params: *id005
+      fusion: *id004
+    mirepnet_adfcnn:
+      params: *id005
+      fusion: *id004
+    cbramod_ifnet:
+      params: *id006
+      fusion: *id001
+    cbramod_eegnet:
+      params: *id005
+      fusion: *id001
+    cbramod_adfcnn:
+      params: *id005
+      fusion: *id001
+    neurogpt_ifnet:
+      params: *id006
+      fusion: *id001
+    neurogpt_eegnet:
+      params: *id005
+      fusion: *id001
+    neurogpt_adfcnn:
+      params: *id005
+      fusion: *id001

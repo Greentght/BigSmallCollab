@@ -1,0 +1,37 @@
+epochs: 100
+seeds: [666, 667, 668]
+calibration_fraction: 0.3
+test_fraction: 0.7
+inner_folds: 3
+inner_validation_fraction: 0.3333333333333333
+inner_seed_offset: 81013
+selection_metric: student_oof_validation_accuracy
+tie_break: student_oof_cross_entropy_then_candidate_order
+methods: [dml_ds]
+workers: 4
+cpu_threads: 1
+dataloader_workers: 0
+checkpoint_interval: 5
+cases:
+  - pair: cbramod_ifnet
+    dataset: BNCI2014001
+    subjects: 9
+    D4: {student_aux_weights: [1, 4]}
+  - pair: mirepnet_ifnet
+    dataset: BNCI2014001
+    subjects: 9
+    D4: {student_head_lr_multiplier: 0.3}
+  - pair: cbramod_adfcnn
+    dataset: AlexMI
+    subjects: 8
+    D4: {lambda_student_from_teacher: 0.05}
+  - pair: neurogpt_ifnet
+    dataset: AlexMI
+    subjects: 8
+    D4: {student_weight_decay: 0.01}
+profiles:
+  D0: {}
+  D1: {student_kl_multiplier: 0.5}
+  D2: {student_ds_multiplier: 0.25}
+  D3: {kl_warmup_epochs: 20, kl_ramp_epochs: 10}
+  D4: {case_specific: true}

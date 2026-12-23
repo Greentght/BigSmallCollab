@@ -1,0 +1,30 @@
+# Step-0 diagnosis of big/small optimization dynamics in DML-DS (no new method).
+# Inner-validation only: training uses 80% of the 30% calibration split, evaluation
+# uses the remaining 20%. The outer 70% test split is never evaluated here.
+experiment_id: dml_dynamics_diag_fewshot_100_v1
+output_root: /data1/llx/BigSmallcollab/results/bidir/dml_dynamics_diag_fewshot_100_v1
+report_root: results/dml_dynamics_diag_fewshot_100_v1
+base_recipe: configs/experiments/fewshot_dml_ds_final.yaml
+base_method: dml_ds
+phase: search
+epochs: 100
+seeds: [666, 667, 668]
+calibration_fraction: 0.3
+test_fraction: 0.7
+selection: none_diagnosis_only
+workers: 4
+cpu_threads: 1
+num_workers: 0
+nice: 10
+poll_seconds: 10
+# Overrides applied to the frozen final dml_ds recipe of each case.
+conditions:
+  dml_ds: {}
+  big_ce_joint: {alpha_teacher: 0.0, lambda_teacher_from_student: 0.0}
+  big_ds_joint: {lambda_teacher_from_student: 0.0}
+# Backbone gradient probes use the first minibatch of these epochs.
+probe_epochs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
+cases:
+  - {pair: cbramod_ifnet, dataset: BNCI2014001, subjects: 9, purpose: big_model_negative_transfer}
+  - {pair: cbramod_eegnet, dataset: BNCI2014004, subjects: 9, purpose: big_model_negative_transfer}
+  - {pair: mirepnet_ifnet, dataset: BNCI2014004, subjects: 9, purpose: healthy_control}

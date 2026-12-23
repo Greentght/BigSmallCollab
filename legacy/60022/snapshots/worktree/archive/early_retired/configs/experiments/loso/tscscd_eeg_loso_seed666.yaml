@@ -1,0 +1,35 @@
+protocol_id: tscscd_eeg_loso_seed666_v1
+dataset: BNCI2014004
+session: session_3
+split: existing_sample_utility_c_metric_loso_seed666_v2_uid_manifest
+teacher: mirepnet
+student: ifnet
+seed: 666
+target_folds: 9
+epochs: 100
+warmup_epochs: 10
+batch_size: 16
+lambda_kd: 0.5
+temperature: 2.0
+sigma1: 0.1
+sigma2: 0.6
+sigma3: 0.3
+shuffle_seed: 20261014
+conditions:
+  - KD_SINGLE_MATCHED
+  - SSC_SINGLE
+  - KD_MULTIHEAD
+  - SSC_MULTIHEAD_NO_REG
+  - SSC_SSL_FULL
+  - CSH_SHUFFLE_FULL
+primary_metric: balanced_accuracy
+primary_comparison: SSC_SSL_FULL_minus_KD_MULTIHEAD
+bootstrap_draws: 10000
+bootstrap_seed: 666
+precision: fp32
+amp: false
+model_selection: epoch_100
+smoke:
+  folds: 1
+  total_epochs: 12
+  target_data_used: false

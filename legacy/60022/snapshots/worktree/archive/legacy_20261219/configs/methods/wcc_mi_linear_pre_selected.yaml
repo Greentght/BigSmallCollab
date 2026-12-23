@@ -1,0 +1,27 @@
+# Standalone selected-parameter inventory. No global default is changed.
+scope:
+  dataset: BNCI2014001
+  task: MI-001
+  teacher: NeuroGPT
+  student: IFNet
+method:
+  name: wcc_linear_pre
+  window_count: 4
+  window_weight: shared_cam
+  aggregation: student_learned_linear
+  native_ce_weight: 1
+  auxiliary_ce_weight: 1
+  kd_weight: 0.5
+  kd_temperature: 1
+  kd_location: pre_window
+  shared_cam_lr_multiplier: 1
+  student_linear_lr_multiplier: 1
+inference:
+  auxiliary_logit_weight: 1
+  native_logit_weight: 0
+  retain_native_head_during_training: true
+training:
+  epochs: 100
+  seeds: [666, 667, 668]
+  lr_reference: original_head_lr
+  recipe_reference: wcc_linear_aggregate_inner_v1

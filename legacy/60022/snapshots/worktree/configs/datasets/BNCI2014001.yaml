@@ -1,0 +1,43 @@
+# Dataset facts + shared split policy only.
+# Model-specific finetune hyperparameters live in configs/models/<model>.yaml.
+# BNCI2014001 (BCI IV 2a) 2-class subset (left_hand / right_hand), 22 ch, 9 subjects, 250 Hz.
+num_classes: 2
+channels: 22
+num_subjects: 9
+sample_rate: 250
+val_split: 0.7        # TEST fraction: 70% calib / 30% test
+seeds: [666, 667, 668]
+
+# Current LOSO baseline; top-level split values remain the fewshot defaults.
+loso:
+  source_directory: /data1/llx/BNCI2014001/wide_fre_band
+  # Historical manifest identity; the active source path is wide_fre_band.
+  source_variant: broadband_0p1_75hz
+  native_sampling_rate_hz: 250
+  selected_session: 0train
+  legacy_session: session_T
+  source_bandpass_hz:
+  - 0.1
+  - 75.0
+  duration_seconds: 4.0
+  current_baseline_id: wideband_npy_v3
+  input_root: /data1/llx/BigSmallcollab/cache/artifact-loso/model_inputs
+  teacher_target_root: /data1/llx/BigSmallcollab/cache/artifact-loso/teacher_targets
+  result_root: /data1/llx/BigSmallcollab/results/reproductions/loso_config_alignment_v2/wideband_npy_v3
+  seeds:
+  - 0
+  - 1
+  - 2
+  per_subject_trials:
+  - 144
+  - 144
+  - 144
+  - 144
+  - 144
+  - 144
+  - 144
+  - 144
+  - 144
+  class_mapping:
+    left_hand: 0
+    right_hand: 1

@@ -1,0 +1,39 @@
+# Managed experiment settings. Use promote to replace one entry.
+method: csp_transfer
+entries:
+  BNCI2014001:
+    mirepnet_ifnet:
+      status: configured
+      params: &id001
+        temperature: 4.0
+        csp_weight: 0.1
+        alpha_max: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        gate_epsilon: 1.0e-08
+        default_arm: F
+        head_seed_offset: 930011
+    mirepnet_eegnet:
+      status: configured
+      params: *id001
+    mirepnet_adfcnn:
+      status: configured
+      params: *id001
+    cbramod_ifnet:
+      status: configured
+      params: *id001
+    cbramod_eegnet:
+      status: configured
+      params: *id001
+    cbramod_adfcnn:
+      status: configured
+      params: *id001
+    neurogpt_ifnet:
+      status: configured
+      params: *id001
+    neurogpt_eegnet:
+      status: configured
+      params: *id001
+    neurogpt_adfcnn:
+      status: configured
+      params: *id001

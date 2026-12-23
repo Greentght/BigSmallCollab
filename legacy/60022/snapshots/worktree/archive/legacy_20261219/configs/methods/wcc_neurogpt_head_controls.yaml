@@ -1,0 +1,1855 @@
+epochs: 100
+seeds:
+- 666
+- 667
+- 668
+teacher: neurogpt
+holdout: last_floor_third_per_class
+adfcnn_receiver: branch_aligned_interval_overlap_v1
+tasks:
+  BNCI2014001:
+    ifnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id001
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id002
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id003
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 0.4
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id001
+        teacher: *id002
+        module: *id003
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id001
+        teacher: *id002
+        module: *id003
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id001
+        teacher: *id002
+        module: *id003
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id001
+        teacher: *id002
+        module: *id003
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id001
+        teacher: *id002
+        module: *id003
+    eegnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id004
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id005
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id006
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id004
+        teacher: *id005
+        module: *id006
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id004
+        teacher: *id005
+        module: *id006
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id004
+        teacher: *id005
+        module: *id006
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id004
+        teacher: *id005
+        module: *id006
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id004
+        teacher: *id005
+        module: *id006
+    adfcnn:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id007
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id008
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id009
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id007
+        teacher: *id008
+        module: *id009
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id007
+        teacher: *id008
+        module: *id009
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id007
+        teacher: *id008
+        module: *id009
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id007
+        teacher: *id008
+        module: *id009
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id007
+        teacher: *id008
+        module: *id009
+  BNCI2014001-4:
+    ifnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id010
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id011
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id012
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 0.4
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id010
+        teacher: *id011
+        module: *id012
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id010
+        teacher: *id011
+        module: *id012
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id010
+        teacher: *id011
+        module: *id012
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id010
+        teacher: *id011
+        module: *id012
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id010
+        teacher: *id011
+        module: *id012
+    eegnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id013
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id014
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id015
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id013
+        teacher: *id014
+        module: *id015
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id013
+        teacher: *id014
+        module: *id015
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id013
+        teacher: *id014
+        module: *id015
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id013
+        teacher: *id014
+        module: *id015
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id013
+        teacher: *id014
+        module: *id015
+    adfcnn:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id016
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id017
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id018
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id016
+        teacher: *id017
+        module: *id018
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id016
+        teacher: *id017
+        module: *id018
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id016
+        teacher: *id017
+        module: *id018
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id016
+        teacher: *id017
+        module: *id018
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id016
+        teacher: *id017
+        module: *id018
+  BNCI2014004:
+    ifnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id019
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id020
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id021
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 0.4
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id019
+        teacher: *id020
+        module: *id021
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id019
+        teacher: *id020
+        module: *id021
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id019
+        teacher: *id020
+        module: *id021
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id019
+        teacher: *id020
+        module: *id021
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id019
+        teacher: *id020
+        module: *id021
+    eegnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id022
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id023
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id024
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id022
+        teacher: *id023
+        module: *id024
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id022
+        teacher: *id023
+        module: *id024
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id022
+        teacher: *id023
+        module: *id024
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id022
+        teacher: *id023
+        module: *id024
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id022
+        teacher: *id023
+        module: *id024
+    adfcnn:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id025
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id026
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id027
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id025
+        teacher: *id026
+        module: *id027
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id025
+        teacher: *id026
+        module: *id027
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id025
+        teacher: *id026
+        module: *id027
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id025
+        teacher: *id026
+        module: *id027
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id025
+        teacher: *id026
+        module: *id027
+  BNCI2015001:
+    ifnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id028
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id029
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id030
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 0.4
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id028
+        teacher: *id029
+        module: *id030
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id028
+        teacher: *id029
+        module: *id030
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id028
+        teacher: *id029
+        module: *id030
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id028
+        teacher: *id029
+        module: *id030
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id028
+        teacher: *id029
+        module: *id030
+    eegnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id031
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id032
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id033
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id031
+        teacher: *id032
+        module: *id033
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id031
+        teacher: *id032
+        module: *id033
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id031
+        teacher: *id032
+        module: *id033
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id031
+        teacher: *id032
+        module: *id033
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id031
+        teacher: *id032
+        module: *id033
+    adfcnn:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id034
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id035
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id036
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id034
+        teacher: *id035
+        module: *id036
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id034
+        teacher: *id035
+        module: *id036
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id034
+        teacher: *id035
+        module: *id036
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id034
+        teacher: *id035
+        module: *id036
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id034
+        teacher: *id035
+        module: *id036
+  AlexMI:
+    ifnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id037
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id038
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id039
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 0.4
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id037
+        teacher: *id038
+        module: *id039
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id037
+        teacher: *id038
+        module: *id039
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id037
+        teacher: *id038
+        module: *id039
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id037
+        teacher: *id038
+        module: *id039
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id037
+        teacher: *id038
+        module: *id039
+    eegnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id040
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id041
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id042
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id040
+        teacher: *id041
+        module: *id042
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id040
+        teacher: *id041
+        module: *id042
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id040
+        teacher: *id041
+        module: *id042
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id040
+        teacher: *id041
+        module: *id042
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id040
+        teacher: *id041
+        module: *id042
+    adfcnn:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id043
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        teacher: &id044
+          optimizer: adamw
+          lr: 0.0001
+          weight_decay: 0.1
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1.0
+          label_smoothing: 0.0
+        module: &id045
+          alpha: 0.5
+          aux_ce_weight: 0.0
+          head_lr_mult: 20.0
+          head_seed_offset: 910007
+          kd_weight: 0.5
+          low_shot_lr_ref_trials: 40
+          probe_clip: 1.0
+          probe_head_seed_offset: 920003
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          ramp_epochs: 5
+          target_steps: 4
+          temperature: 4.0
+          use_entropy_gate: true
+          warmup_epochs: 5
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id043
+        teacher: *id044
+        module: *id045
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id043
+        teacher: *id044
+        module: *id045
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id043
+        teacher: *id044
+        module: *id045
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id043
+        teacher: *id044
+        module: *id045
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id043
+        teacher: *id044
+        module: *id045
+  BNCI2014008:
+    ifnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id047
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: &id046
+          - 0.9
+          - 0.999
+          clip_grad_norm: 1
+          label_smoothing: 0
+        teacher: &id048
+          optimizer: adamw
+          lr: 0.0005
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        module: &id049
+          kd_weight: 0.5
+          temperature: 4
+          warmup_epochs: 5
+          ramp_epochs: 5
+          use_entropy_gate: true
+          aux_ce_weight: 0
+          alpha: 0.5
+          target_steps: 4
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          probe_clip: 1
+          low_shot_lr_ref_trials: 40
+          head_seed_offset: 910007
+          probe_head_seed_offset: 920003
+          head_lr_mult: 0.4
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id047
+        teacher: *id048
+        module: *id049
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id047
+        teacher: *id048
+        module: *id049
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id047
+        teacher: *id048
+        module: *id049
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id047
+        teacher: *id048
+        module: *id049
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id047
+        teacher: *id048
+        module: *id049
+    eegnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id050
+          optimizer: adam
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        teacher: &id051
+          optimizer: adamw
+          lr: 0.0005
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        module: &id052
+          kd_weight: 0.5
+          temperature: 4
+          warmup_epochs: 5
+          ramp_epochs: 5
+          use_entropy_gate: true
+          aux_ce_weight: 0
+          alpha: 0.5
+          target_steps: 4
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          probe_clip: 1
+          low_shot_lr_ref_trials: 40
+          head_seed_offset: 910007
+          probe_head_seed_offset: 920003
+          head_lr_mult: 20
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id050
+        teacher: *id051
+        module: *id052
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id050
+        teacher: *id051
+        module: *id052
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id050
+        teacher: *id051
+        module: *id052
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id050
+        teacher: *id051
+        module: *id052
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id050
+        teacher: *id051
+        module: *id052
+    adfcnn:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id053
+          optimizer: adam
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        teacher: &id054
+          optimizer: adamw
+          lr: 0.0005
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        module: &id055
+          kd_weight: 0.5
+          temperature: 4
+          warmup_epochs: 5
+          ramp_epochs: 5
+          use_entropy_gate: true
+          aux_ce_weight: 0
+          alpha: 0.5
+          target_steps: 4
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          probe_clip: 1
+          low_shot_lr_ref_trials: 40
+          head_seed_offset: 910007
+          probe_head_seed_offset: 920003
+          head_lr_mult: 20
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id053
+        teacher: *id054
+        module: *id055
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id053
+        teacher: *id054
+        module: *id055
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id053
+        teacher: *id054
+        module: *id055
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id053
+        teacher: *id054
+        module: *id055
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id053
+        teacher: *id054
+        module: *id055
+  BNCI2014009:
+    ifnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id056
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        teacher: &id057
+          optimizer: adamw
+          lr: 0.0005
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        module: &id058
+          kd_weight: 0.5
+          temperature: 4
+          warmup_epochs: 5
+          ramp_epochs: 5
+          use_entropy_gate: true
+          aux_ce_weight: 0
+          alpha: 0.5
+          target_steps: 4
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          probe_clip: 1
+          low_shot_lr_ref_trials: 40
+          head_seed_offset: 910007
+          probe_head_seed_offset: 920003
+          head_lr_mult: 0.4
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id056
+        teacher: *id057
+        module: *id058
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id056
+        teacher: *id057
+        module: *id058
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id056
+        teacher: *id057
+        module: *id058
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id056
+        teacher: *id057
+        module: *id058
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id056
+        teacher: *id057
+        module: *id058
+    eegnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id059
+          optimizer: adam
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        teacher: &id060
+          optimizer: adamw
+          lr: 0.0005
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        module: &id061
+          kd_weight: 0.5
+          temperature: 4
+          warmup_epochs: 5
+          ramp_epochs: 5
+          use_entropy_gate: true
+          aux_ce_weight: 0
+          alpha: 0.5
+          target_steps: 4
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          probe_clip: 1
+          low_shot_lr_ref_trials: 40
+          head_seed_offset: 910007
+          probe_head_seed_offset: 920003
+          head_lr_mult: 20
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id059
+        teacher: *id060
+        module: *id061
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id059
+        teacher: *id060
+        module: *id061
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id059
+        teacher: *id060
+        module: *id061
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id059
+        teacher: *id060
+        module: *id061
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id059
+        teacher: *id060
+        module: *id061
+    adfcnn:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id062
+          optimizer: adam
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        teacher: &id063
+          optimizer: adamw
+          lr: 0.0005
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        module: &id064
+          kd_weight: 0.5
+          temperature: 4
+          warmup_epochs: 5
+          ramp_epochs: 5
+          use_entropy_gate: true
+          aux_ce_weight: 0
+          alpha: 0.5
+          target_steps: 4
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          probe_clip: 1
+          low_shot_lr_ref_trials: 40
+          head_seed_offset: 910007
+          probe_head_seed_offset: 920003
+          head_lr_mult: 20
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id062
+        teacher: *id063
+        module: *id064
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id062
+        teacher: *id063
+        module: *id064
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id062
+        teacher: *id063
+        module: *id064
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id062
+        teacher: *id063
+        module: *id064
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id062
+        teacher: *id063
+        module: *id064
+  Nakanishi2015:
+    ifnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id065
+          optimizer: adamw
+          lr: 0.001
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        teacher: &id066
+          optimizer: adamw
+          lr: 0.0005
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        module: &id067
+          kd_weight: 0.5
+          temperature: 4
+          warmup_epochs: 5
+          ramp_epochs: 5
+          use_entropy_gate: true
+          aux_ce_weight: 0
+          alpha: 0.5
+          target_steps: 4
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          probe_clip: 1
+          low_shot_lr_ref_trials: 40
+          head_seed_offset: 910007
+          probe_head_seed_offset: 920003
+          head_lr_mult: 0.4
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id065
+        teacher: *id066
+        module: *id067
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id065
+        teacher: *id066
+        module: *id067
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id065
+        teacher: *id066
+        module: *id067
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id065
+        teacher: *id066
+        module: *id067
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id065
+        teacher: *id066
+        module: *id067
+    eegnet:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id068
+          optimizer: adam
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        teacher: &id069
+          optimizer: adamw
+          lr: 0.0005
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        module: &id070
+          kd_weight: 0.5
+          temperature: 4
+          warmup_epochs: 5
+          ramp_epochs: 5
+          use_entropy_gate: true
+          aux_ce_weight: 0
+          alpha: 0.5
+          target_steps: 4
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          probe_clip: 1
+          low_shot_lr_ref_trials: 40
+          head_seed_offset: 910007
+          probe_head_seed_offset: 920003
+          head_lr_mult: 20
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id068
+        teacher: *id069
+        module: *id070
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id068
+        teacher: *id069
+        module: *id070
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id068
+        teacher: *id069
+        module: *id070
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id068
+        teacher: *id069
+        module: *id070
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id068
+        teacher: *id069
+        module: *id070
+    adfcnn:
+      native:
+        ce: native
+        kd: false
+        temporal_rate: base
+        student: &id071
+          optimizer: adam
+          lr: 0.001
+          weight_decay: 0.0001
+          batch_size: 32
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        teacher: &id072
+          optimizer: adamw
+          lr: 0.0005
+          weight_decay: 0.01
+          batch_size: 16
+          optimizer_eps: 1.0e-08
+          optimizer_betas: *id046
+          clip_grad_norm: 1
+          label_smoothing: 0
+        module: &id073
+          kd_weight: 0.5
+          temperature: 4
+          warmup_epochs: 5
+          ramp_epochs: 5
+          use_entropy_gate: true
+          aux_ce_weight: 0
+          alpha: 0.5
+          target_steps: 4
+          probe_lr: 0.0003
+          probe_wd: 0.1
+          probe_clip: 1
+          low_shot_lr_ref_trials: 40
+          head_seed_offset: 910007
+          probe_head_seed_offset: 920003
+          head_lr_mult: 20
+      temporal:
+        ce: temporal
+        kd: false
+        temporal_rate: base
+        student: *id071
+        teacher: *id072
+        module: *id073
+      temporal_wcc_lr:
+        ce: temporal
+        kd: false
+        temporal_rate: wcc
+        student: *id071
+        teacher: *id072
+        module: *id073
+      single:
+        ce: temporal
+        kd: true
+        temporal_rate: wcc
+        student: *id071
+        teacher: *id072
+        module: *id073
+      dual:
+        ce: native
+        kd: true
+        temporal_rate: wcc
+        student: *id071
+        teacher: *id072
+        module: *id073
+      kd_copy:
+        ce: none
+        kd: true
+        temporal_rate: wcc
+        student: *id071
+        teacher: *id072
+        module: *id073

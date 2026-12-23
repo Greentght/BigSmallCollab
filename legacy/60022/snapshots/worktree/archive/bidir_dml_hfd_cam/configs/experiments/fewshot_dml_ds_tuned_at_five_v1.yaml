@@ -1,0 +1,127 @@
+# Parameters only. Matched DML-DS sources and actual scores are recorded in results/.
+epochs: 100
+seeds:
+- 666
+- 667
+- 668
+calibration_fraction: 0.3
+test_fraction: 0.7
+inner_validation_fraction: 0.2
+inner_seed_offset: 81013
+teacher_training:
+  cbramod:
+    optimizer: adamw
+    lr: 0.0003
+    weight_decay: 0.1
+    batch_size: 16
+  mirepnet:
+    optimizer: adam
+    lr: 0.001
+    weight_decay: 1.0e-06
+    batch_size: 8
+  neurogpt:
+    optimizer: adamw
+    lr: 0.0001
+    weight_decay: 0.1
+    batch_size: 32
+student_training:
+  ifnet:
+    optimizer: adamw
+    lr: 0.001
+    weight_decay: 0.01
+  adfcnn:
+    optimizer: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+workers: 4
+shared_workers_limit: 10
+gpu_process_limit: 3
+min_free_gpu_mb: 8192
+checkpoint_interval: 5
+gradient_probe_epochs:
+- 1
+- 10
+- 50
+- 100
+experiment_id: dml_ds_tuned_at_five_fewshot_100_v1
+cases:
+- pair: cbramod_ifnet
+  dataset: BNCI2014001
+  subjects: 9
+  base:
+    alpha_big: 0.5
+    alpha: 0.5
+    weight: 0.0125
+    weight_big: 0.1
+    temperature: 4.0
+    batch_size: 8
+    student_lr: 0.001
+    student_wd_scale: 0.1
+    student_weight_decay: 0.001
+    teacher_lr: 0.0003
+    teacher_weight_decay: 0.1
+- pair: mirepnet_adfcnn
+  dataset: BNCI2014004
+  subjects: 9
+  base:
+    alpha_big: 0.5
+    alpha: 0.5
+    weight: 0.25
+    weight_big: 0.25
+    temperature: 2.0
+    batch_size: 8
+    student_lr: 0.001
+    student_wd_scale: 1.0
+    student_weight_decay: 0.0001
+    teacher_lr: 0.001
+    teacher_weight_decay: 1.0e-06
+- pair: neurogpt_ifnet
+  dataset: BNCI2014004
+  subjects: 9
+  base:
+    alpha_big: 0.5
+    alpha: 0.05
+    weight: 0.05
+    weight_big: 0.25
+    temperature: 4.0
+    batch_size: 16
+    student_lr: 0.0003
+    student_wd_scale: 1.0
+    student_weight_decay: 0.01
+    teacher_lr: 0.0001
+    teacher_weight_decay: 0.1
+- pair: neurogpt_ifnet
+  dataset: BNCI2015001
+  subjects: 12
+  base:
+    alpha_big: 0.5
+    alpha: 0.25
+    weight: 0.1
+    weight_big: 0.25
+    temperature: 2.0
+    batch_size: 16
+    student_lr: 0.001
+    student_wd_scale: 1.0
+    student_weight_decay: 0.01
+    teacher_lr: 0.0001
+    teacher_weight_decay: 0.1
+- pair: neurogpt_ifnet
+  dataset: AlexMI
+  subjects: 8
+  base:
+    alpha_big: 0.5
+    alpha: 0.5
+    weight: 0.1
+    weight_big: 0.1
+    temperature: 1.0
+    batch_size: 32
+    student_lr: 0.0003
+    student_wd_scale: 10.0
+    student_weight_decay: 0.1
+    teacher_lr: 0.0001
+    teacher_weight_decay: 0.1
+output_root: /data1/llx/BigSmallcollab/results/bidir/dml_ds_tuned_at_five_fewshot_100_v1
+report_root: results/dml_ds_tuned_at_five_fewshot_100_v1
+at_weight: 1.0
+warmup_epochs: 5
+ramp_epochs: 5

@@ -1,0 +1,2264 @@
+method: wcc_linear_post
+entries:
+  BNCI2014001:
+    neurogpt_ifnet:
+      teacher:
+        model: neurogpt
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: ifnet
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+          anchor_head_dropout: 0.5
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.0004
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        original_alpha: 0.8
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 1009
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    neurogpt_eegnet:
+      teacher:
+        model: neurogpt
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: eegnet
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+          anchor_head_dropout: 0.5
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        original_alpha: 0.8
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 2017
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    neurogpt_adfcnn:
+      teacher:
+        model: neurogpt
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.0001
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: adfcnn
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+          anchor_head_dropout: 0.5
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        original_alpha: 0.8
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 3019
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    cbramod_ifnet:
+      teacher:
+        model: cbramod
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: ifnet
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+          anchor_head_dropout: 0.5
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.0004
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        original_alpha: 0.8
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 1009
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    cbramod_eegnet:
+      teacher:
+        model: cbramod
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: eegnet
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+          anchor_head_dropout: 0.5
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        original_alpha: 0.8
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 2017
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    cbramod_adfcnn:
+      teacher:
+        model: cbramod
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: adfcnn
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+          anchor_head_dropout: 0.5
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        original_alpha: 0.8
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 3019
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    mirepnet_ifnet:
+      teacher:
+        model: mirepnet
+        epochs: 100
+        batch_size: 8
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      student:
+        model: ifnet
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - CBraMod
+          - IFNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+          anchor_head_dropout: 0.5
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.0004
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        original_alpha: 0.8
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 1009
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    mirepnet_eegnet:
+      teacher:
+        model: mirepnet
+        epochs: 100
+        batch_size: 8
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      student:
+        model: eegnet
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - EEGNet
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+          anchor_head_dropout: 0.5
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        original_alpha: 0.8
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 2017
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    mirepnet_adfcnn:
+      teacher:
+        model: mirepnet
+        epochs: 100
+        batch_size: 8
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      student:
+        model: adfcnn
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: legacy_pair_global_stream_v1
+          initialization_order:
+          - NeuroGPT
+          - ADFCNN
+          model_seed_offset: 0
+          dropout_stream: shared_global_teacher_then_student
+          shuffle_seed_offset: 100003
+          anchor_head_dropout: 0.5
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4.0
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1.0
+        probe_head_seed_offset: 920003
+        original_alpha: 0.8
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 3019
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+  BNCI2014008:
+    neurogpt_ifnet:
+      teacher:
+        model: neurogpt
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0005
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+        head_dropout: 0.5
+      student:
+        model: ifnet
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 1009
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.0004
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.0
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 1009
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    neurogpt_eegnet:
+      teacher:
+        model: neurogpt
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0005
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+        head_dropout: 0.5
+      student:
+        model: eegnet
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 2017
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.0
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 2017
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    neurogpt_adfcnn:
+      teacher:
+        model: neurogpt
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0005
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+        head_dropout: 0.5
+      student:
+        model: adfcnn
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 3019
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.0
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 3019
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    cbramod_ifnet:
+      teacher:
+        model: cbramod
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+        head_dropout: 0.5
+      student:
+        model: ifnet
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 1009
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.0004
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.0
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 1009
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    cbramod_eegnet:
+      teacher:
+        model: cbramod
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+        head_dropout: 0.5
+      student:
+        model: eegnet
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 2017
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.0
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 2017
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    cbramod_adfcnn:
+      teacher:
+        model: cbramod
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+        head_dropout: 0.5
+      student:
+        model: adfcnn
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 3019
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.0
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 3019
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    mirepnet_ifnet:
+      teacher:
+        model: mirepnet
+        epochs: 100
+        batch_size: 8
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      student:
+        model: ifnet
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 1009
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.0004
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.0
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 1009
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    mirepnet_eegnet:
+      teacher:
+        model: mirepnet
+        epochs: 100
+        batch_size: 8
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      student:
+        model: eegnet
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 2017
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.0
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 2017
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    mirepnet_adfcnn:
+      teacher:
+        model: mirepnet
+        epochs: 100
+        batch_size: 8
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      student:
+        model: adfcnn
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 3019
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: true
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.0
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 3019
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+  Nakanishi2015:
+    neurogpt_ifnet:
+      teacher:
+        model: neurogpt
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0005
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: ifnet
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 1009
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.0004
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.7
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 1009
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    neurogpt_eegnet:
+      teacher:
+        model: neurogpt
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0005
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: eegnet
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 2017
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.7
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 2017
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    neurogpt_adfcnn:
+      teacher:
+        model: neurogpt
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0005
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: adfcnn
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 3019
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.7
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 3019
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    cbramod_ifnet:
+      teacher:
+        model: cbramod
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: ifnet
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 1009
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.0004
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.7
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 1009
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    cbramod_eegnet:
+      teacher:
+        model: cbramod
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: eegnet
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 2017
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.7
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 2017
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    cbramod_adfcnn:
+      teacher:
+        model: cbramod
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.0003
+        weight_decay: 0.1
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+        head_dropout: 0.5
+      student:
+        model: adfcnn
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 3019
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.7
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 3019
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    mirepnet_ifnet:
+      teacher:
+        model: mirepnet
+        epochs: 100
+        batch_size: 8
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      student:
+        model: ifnet
+        epochs: 100
+        batch_size: 16
+        optimizer_type: adamw
+        lr: 0.001
+        weight_decay: 0.01
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 1009
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.0004
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.7
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 1009
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    mirepnet_eegnet:
+      teacher:
+        model: mirepnet
+        epochs: 100
+        batch_size: 8
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      student:
+        model: eegnet
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 2017
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.7
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 2017
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false
+    mirepnet_adfcnn:
+      teacher:
+        model: mirepnet
+        epochs: 100
+        batch_size: 8
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 1.0e-06
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1.0
+        label_smoothing: 0.0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 0
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      student:
+        model: adfcnn
+        epochs: 100
+        batch_size: 32
+        optimizer_type: adam
+        lr: 0.001
+        weight_decay: 0.0001
+        optimizer_eps: 1.0e-08
+        optimizer_betas:
+        - 0.9
+        - 0.999
+        clip_grad_norm: 1
+        label_smoothing: 0
+        randomness:
+          implementation: model_isolated_streams_v1
+          model_seed_offset: 3019
+          model_dropout_seed_offset: 40001
+          shuffle_seed_offset: 100003
+        lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        weighted_ce: false
+      params:
+        kd_weight: 0.5
+        warmup_epochs: 5
+        ramp_epochs: 5
+        temperature: 4
+        use_entropy_gate: true
+        aux_ce_weight: 1.0
+        aux_head_lr: 0.02
+        head_seed_offset: 910007
+        target_steps: 4
+        probe_lr: 0.0003
+        probe_wd: 0.1
+        probe_clip: 1
+        probe_head_seed_offset: 920003
+        original_alpha: 0.7
+        probe_optimizer:
+          optimizer_type: adamw
+          optimizer_eps: 1.0e-08
+          optimizer_betas:
+          - 0.9
+          - 0.999
+        probe_lr_schedule:
+          type: epoch_cosine
+          update: epoch_end
+          warmup_epochs: 0
+          min_lr: 0.0
+        head_model_seed_offset: 3019
+      numerics:
+        cudnn_deterministic: true
+        cudnn_benchmark: false
+        cudnn_allow_tf32: false
+        matmul_allow_tf32: false

@@ -1,0 +1,316 @@
+# L0 retained; L1 DS/2; L2 KL/2; L3 lower lr; L4 WD/10; L5 KL*2.
+experiment_id: dml_ds_parameter_batch2_fewshot_100_v1
+epochs: 100
+seeds:
+- 666
+- 667
+- 668
+calibration_fraction: 0.3
+test_fraction: 0.7
+inner_validation_fraction: 0.2
+inner_seed_offset: 81013
+alpha_big: 0.5
+cases:
+- pair: cbramod_ifnet
+  dataset: BNCI2014001
+  subjects: 9
+  previous_profile: P7
+  profiles:
+    L0:
+      alpha: 0.5
+      weight: 0.025
+      weight_big: 0.1
+      temperature: 4.0
+      student_lr: 0.001
+      student_wd_scale: 0.1
+      batch_size: 8
+    L1:
+      alpha: 0.25
+      weight: 0.025
+      weight_big: 0.1
+      temperature: 4.0
+      student_lr: 0.001
+      student_wd_scale: 0.1
+      batch_size: 8
+    L2:
+      alpha: 0.5
+      weight: 0.0125
+      weight_big: 0.1
+      temperature: 4.0
+      student_lr: 0.001
+      student_wd_scale: 0.1
+      batch_size: 8
+    L3:
+      alpha: 0.5
+      weight: 0.025
+      weight_big: 0.1
+      temperature: 4.0
+      student_lr: 0.0003
+      student_wd_scale: 0.1
+      batch_size: 8
+    L4:
+      alpha: 0.5
+      weight: 0.025
+      weight_big: 0.1
+      temperature: 4.0
+      student_lr: 0.001
+      student_wd_scale: 0.01
+      batch_size: 8
+    L5:
+      alpha: 0.5
+      weight: 0.05
+      weight_big: 0.1
+      temperature: 4.0
+      student_lr: 0.001
+      student_wd_scale: 0.1
+      batch_size: 8
+- pair: mirepnet_adfcnn
+  dataset: BNCI2014004
+  subjects: 9
+  previous_profile: P0
+  profiles:
+    L0:
+      alpha: 0.5
+      weight: 0.25
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 1.0
+      batch_size: 8
+    L1:
+      alpha: 0.25
+      weight: 0.25
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 1.0
+      batch_size: 8
+    L2:
+      alpha: 0.5
+      weight: 0.125
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 1.0
+      batch_size: 8
+    L3:
+      alpha: 0.5
+      weight: 0.25
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.0003
+      student_wd_scale: 1.0
+      batch_size: 8
+    L4:
+      alpha: 0.5
+      weight: 0.25
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 0.1
+      batch_size: 8
+    L5:
+      alpha: 0.5
+      weight: 0.5
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 1.0
+      batch_size: 8
+- pair: neurogpt_ifnet
+  dataset: BNCI2014004
+  subjects: 9
+  previous_profile: P2
+  profiles:
+    L0:
+      alpha: 0.1
+      weight: 0.05
+      weight_big: 0.25
+      temperature: 4.0
+      student_lr: 0.0003
+      student_wd_scale: 1.0
+      batch_size: 16
+    L1:
+      alpha: 0.05
+      weight: 0.05
+      weight_big: 0.25
+      temperature: 4.0
+      student_lr: 0.0003
+      student_wd_scale: 1.0
+      batch_size: 16
+    L2:
+      alpha: 0.1
+      weight: 0.025
+      weight_big: 0.25
+      temperature: 4.0
+      student_lr: 0.0003
+      student_wd_scale: 1.0
+      batch_size: 16
+    L3:
+      alpha: 0.1
+      weight: 0.05
+      weight_big: 0.25
+      temperature: 4.0
+      student_lr: 0.0001
+      student_wd_scale: 1.0
+      batch_size: 16
+    L4:
+      alpha: 0.1
+      weight: 0.05
+      weight_big: 0.25
+      temperature: 4.0
+      student_lr: 0.0003
+      student_wd_scale: 0.1
+      batch_size: 16
+    L5:
+      alpha: 0.1
+      weight: 0.1
+      weight_big: 0.25
+      temperature: 4.0
+      student_lr: 0.0003
+      student_wd_scale: 1.0
+      batch_size: 16
+- pair: neurogpt_ifnet
+  dataset: BNCI2015001
+  subjects: 12
+  previous_profile: P1
+  profiles:
+    L0:
+      alpha: 0.25
+      weight: 0.1
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 1.0
+      batch_size: 16
+    L1:
+      alpha: 0.125
+      weight: 0.1
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 1.0
+      batch_size: 16
+    L2:
+      alpha: 0.25
+      weight: 0.05
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 1.0
+      batch_size: 16
+    L3:
+      alpha: 0.25
+      weight: 0.1
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.0003
+      student_wd_scale: 1.0
+      batch_size: 16
+    L4:
+      alpha: 0.25
+      weight: 0.1
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 0.1
+      batch_size: 16
+    L5:
+      alpha: 0.25
+      weight: 0.2
+      weight_big: 0.25
+      temperature: 2.0
+      student_lr: 0.001
+      student_wd_scale: 1.0
+      batch_size: 16
+- pair: neurogpt_ifnet
+  dataset: AlexMI
+  subjects: 8
+  previous_profile: P4
+  profiles:
+    L0:
+      alpha: 0.5
+      weight: 0.1
+      weight_big: 0.1
+      temperature: 1.0
+      student_lr: 0.0003
+      student_wd_scale: 10.0
+      batch_size: 32
+    L1:
+      alpha: 0.25
+      weight: 0.1
+      weight_big: 0.1
+      temperature: 1.0
+      student_lr: 0.0003
+      student_wd_scale: 10.0
+      batch_size: 32
+    L2:
+      alpha: 0.5
+      weight: 0.05
+      weight_big: 0.1
+      temperature: 1.0
+      student_lr: 0.0003
+      student_wd_scale: 10.0
+      batch_size: 32
+    L3:
+      alpha: 0.5
+      weight: 0.1
+      weight_big: 0.1
+      temperature: 1.0
+      student_lr: 0.0001
+      student_wd_scale: 10.0
+      batch_size: 32
+    L4:
+      alpha: 0.5
+      weight: 0.1
+      weight_big: 0.1
+      temperature: 1.0
+      student_lr: 0.0003
+      student_wd_scale: 1.0
+      batch_size: 32
+    L5:
+      alpha: 0.5
+      weight: 0.2
+      weight_big: 0.1
+      temperature: 1.0
+      student_lr: 0.0003
+      student_wd_scale: 10.0
+      batch_size: 32
+teacher_training:
+  cbramod:
+    optimizer: adamw
+    lr: 0.0003
+    weight_decay: 0.1
+    batch_size: 16
+  mirepnet:
+    optimizer: adam
+    lr: 0.001
+    weight_decay: 1.0e-06
+    batch_size: 8
+  neurogpt:
+    optimizer: adamw
+    lr: 0.0001
+    weight_decay: 0.1
+    batch_size: 32
+student_training:
+  ifnet:
+    optimizer: adamw
+    lr: 0.001
+    weight_decay: 0.01
+  adfcnn:
+    optimizer: adamw
+    lr: 0.001
+    weight_decay: 0.0001
+workers: 4
+shared_workers_limit: 10
+gpu_process_limit: 3
+min_free_gpu_mb: 8192
+checkpoint_interval: 5
+gradient_probe_epochs:
+- 1
+- 10
+- 50
+- 100
+output_root: /data1/llx/BigSmallcollab/results/bidir/dml_ds_parameter_batch2_fewshot_100_v1
+report_root: results/dml_ds_parameter_batch2_fewshot_100_v1
+preserved_recipes: configs/experiments/fewshot_dml_ds_preserved_recipes_v1.yaml

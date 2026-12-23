@@ -1,0 +1,54 @@
+experiment: neurogpt_ifnet_kd_wideband_loso_v1
+run_id: neurogpt_ifnet_kd_wideband_v1
+protocol: loso
+teacher: neurogpt
+student: ifnet
+datasets:
+  - BNCI2014004
+  - BNCI2014001
+  - BNCI2014001-4
+  - BNCI2015001
+  - AlexMI
+seeds: [666, 667, 668]
+fold_index_base: 0
+fold_definition: hold_out_one_subject_train_on_all_other_subjects
+teacher_config: configs/experiments/loso/neurogpt.yaml
+teacher_model_config: configs/models/neurogpt.yaml
+student_model_config: configs/models/ifnet.yaml
+teacher_training:
+  inherit_from_neurogpt_loso_config: true
+  target_data_use: final_evaluation_only
+student_training:
+  epochs: 100
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.01
+  batch_size: 16
+  scheduler: epoch_cosine
+  schedule_update: epoch_end
+  sampling: class_subject_balanced
+  warmup_epochs: 0
+  warmup_steps: 0
+kd:
+  method: vanilla_logits_kd
+  temperature: 2.0
+  lambda_kd: 0.5
+  kd_start_epoch: 1
+  teacher_correct_mask: false
+  feature_loss: false
+  mmd: false
+source_data:
+  bnci_source_variant: wide_fre_band
+  alexmi_source_variant: current_project_protocol
+  session_by_dataset:
+    BNCI2014004: session_3
+    BNCI2014001: session_T
+    BNCI2014001-4: session_T
+    BNCI2015001: session_A
+    AlexMI: current_project_protocol
+  target_data_use: final_evaluation_only
+storage:
+  cache_root: /data1/llx/BigSmallcollab/cache/artifact-loso
+  artifact_root: /data1/llx/BigSmallcollab/results/neurogpt_ifnet_kd_loso
+  temporary_weights_root: /data1/llx/BigSmallcollab/weights/neurogpt_ifnet_kd_loso
+  report_root: results/loso/distill/neurogpt_ifnet_kd
