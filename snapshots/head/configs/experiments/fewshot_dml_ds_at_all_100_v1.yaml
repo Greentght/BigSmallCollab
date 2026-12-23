@@ -1,0 +1,26 @@
+experiment_id: dml_ds_at_fewshot_all_100_v1
+epochs: 100
+calibration_fraction: 0.3
+test_fraction: 0.7
+seeds: [666, 667, 668]
+datasets:
+  BNCI2014004: 9
+  BNCI2014001: 9
+  BNCI2014001-4: 9
+  BNCI2015001: 12
+  AlexMI: 8
+teachers: [cbramod, mirepnet, neurogpt]
+students: [ifnet, eegnet, adfcnn]
+at_weight: 1.0
+warmup_epochs: 5
+ramp_epochs: 5
+checkpoint_interval: 5
+workers: 6
+gpu_process_limit: 3
+min_free_gpu_mb: 8192
+base_config: configs/experiments/budget100/fewshot_dml_ds_pairs.yaml
+mirepnet_config: configs/experiments/budget100/fewshot_dml_ds_mirepnet_8_30.yaml
+mirepnet_input: 8_30_calibration_EA
+reuse_completed_cbramod_eegnet: [BNCI2014004, BNCI2014001]
+output_root: /data1/llx/BigSmallcollab/results/bidir/dml_ds_at_fewshot_all_100_v1
+report_root: results/dml_ds_at_fewshot_all_100_v1

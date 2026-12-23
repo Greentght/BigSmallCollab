@@ -1,0 +1,38 @@
+experiment_id: dml_ds_at_loso_0014_v1
+dataset: BNCI2014001-4
+pair: mirepnet_eegnet
+protocol: transductive_loso
+selected_session: 0train
+folds: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+seeds: [666, 667, 668]
+conditions: [none, dml_ds, dml_ds_at]
+# Optional component ablations supported by the runner: ds_only, dml_kl.
+epochs: 100
+batch_size: 8
+temperature: 2.0
+alpha: 0.5
+lambda: 0.25
+at_weight: 1.0
+warmup_epochs: 5
+ramp_epochs: 5
+gradient_clip_norm: 1.0
+checkpoint_interval: 5
+expected_trials_per_subject: 288
+teacher_training: {optimizer: adam, lr: 0.0001, weight_decay: 0.00001}
+student_training: {optimizer: adamw, lr: 0.001, weight_decay: 0.0001}
+model_config_protocol: loso
+model_initialization: official_pretrained_big_random_small
+evaluation: fixed_final_epoch_once_original_classifiers
+test_ea_policy: all_unlabeled_held_out_subject_trials
+cpu_threads: 1
+num_workers: 0
+artifact_root: /data/llx/BigSmallcollab/results/bidir/dml_ds_at_loso_0014_v1
+report_root: results/dml_ds_at_loso_0014_v1
+scheduling:
+  policy: memory_first
+  min_free_gpu_mb: 8192
+  workers: 2
+  poll_seconds: 15
+report:
+  bootstrap_draws: 10000
+  bootstrap_seed: 0
