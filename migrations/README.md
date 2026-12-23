@@ -40,3 +40,9 @@ Every version directory has `SOURCE_MANIFEST.json` with the original migration p
 The WCC-P source ZIPs are expanded as source/config entries under each `wcc_explicit_lr_v1/source_snapshot/` path. The two registry CSVs are kept byte-for-byte because they contain configuration/source hashes and references only. Any referenced `results/...` or `/data1/...` path remains an external historical reference. Its target files are not included.
 
 Output data, CSP features, predictions, evaluation tables, logs, checkpoints, pretrained weights, cache files, private instruction/progress files and symlinks were excluded. Common private-key, token, bearer-credential and hard-coded password patterns were scanned in every selected text file, with no matches. See `EXCLUDED_SNAPSHOTS.json` and each source manifest for exclusions.
+
+## Supplemental source selections
+
+The archive includes two additional source selections. 60022/source_supplement/unique/ preserves 814 canonical entries from the 60022 migration sources. 7002/source_supplement/unique/ preserves 206 canonical entries from 7002. Their source manifests map selected paths to the archived entries and record blob IDs, hashes, modes and source-state metadata.
+
+SOURCE_REACHABILITY_AUDIT.md records which source blobs were already reachable in repository history or earlier archives. The 60022 supplement adds 814 source paths, including 272 previously missing blobs. The 7002 supplement adds 206 source paths, including 205 previously missing blobs and one additional explicit path for an existing blob. Historical source does not establish runnable entry points or reported results.
