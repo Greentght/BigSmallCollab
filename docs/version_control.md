@@ -1,5 +1,19 @@
 # Version control and historical source archive
 
+<a id="daily-workflow"></a>
+## 日常开发流程
+
+你只需用自然语言说明目标，不必指定 Git 命令或分支。Codex 会先检查工作区和现有任务是否冲突，再按下面的默认流程处理。
+
+| 情景 | 默认做法 |
+| --- | --- |
+| 普通文档或代码修改，没有并行任务 | 在正式 `dev` checkout 工作。只改请求范围，检查差异并运行适用测试，提交到 `dev`。通过验证后再把同一提交快进到 `master`。 |
+| 需要独立开发，或现有实验会读同一份代码、依赖或结果目录 | 使用 `feature/*` 分支。必要时在 `~/BigSmallCollab-worktrees/` 建共享 Git 历史的 worktree，让正在运行或暂停排队的任务继续使用原目录。例如 LOSO 还在运行时要调整 CSP，就隔离到 feature worktree，不能改运行任务依赖或结果。 |
+| 用户提出做实验 | Codex 先说明沿用版本和配置、对照改动、数据与划分、师生配对、分窗与目标、损失和梯度去向、冻结项、推理头与融合、指标及运行范围，并区分校准集内诊断和外测。用户不需要提供 Git 命令。只讨论可行性时不启动训练。获准运行时使用唯一 run ID、独立日志和 artifact 路径，并在命名 tmux 会话中启动。 |
+| 实验或实现完成 | 核对计划、源码和数据身份、预测与报告，再将采用的实现提交到 `dev`，测试通过后快进到 `master`。有价值但未采用的源码按 `archive/legacy` 的 source-only 规则保存来源和哈希，不把它混入稳定版。重要结果通过来源、配置、预测和报告复核后再创建新 tag，已有 tag 保持不动。 |
+
+日常路径是先检查冲突，再选 `dev` 或隔离的 feature worktree，随后验证并逐步进入 `dev` 和 `master`。清理旧目录、备份、worktree 或实验产物前先取得用户确认。
+
 ## Canonical repository and branches
 
 GitHub `origin` is the single synchronization source for this project. `dev` is the default integration branch. `master` is the stable branch and receives reviewed changes after their checks pass. Use `feature/*` branches for isolated implementation and documentation work. Keep feature worktrees under `~/BigSmallCollab-worktrees/` so the shared source tree and experiment sessions remain undisturbed.
@@ -19,7 +33,7 @@ cd "$HOME/BigSmallCollab-worktrees/my-topic"
 
 For an existing branch, add its worktree without `-b`. Do not make a full project copy to create a version-control workspace. Do not edit an active run tree. Each new SSH session should first change to the authorized project directory before running project commands.
 
-Synchronize only by fast-forward. Review the working tree and stage only intended source, configuration, and documentation files. Do not force-push, reset a shared branch, or move or delete a formal result tag. A project integrator should review and coordinate commits and pushes. After review, publish a feature branch without force, for example with `$BSC_GIT_EXECUTABLE push origin feature/my-topic`. Keep generated outputs unstaged unless a user explicitly requests a tracked artifact.
+Synchronize only by fast-forward. Review the working tree and stage only intended source, configuration, and documentation files. Do not force-push, reset a shared branch, or move or delete a formal result tag. A project integrator reviews and coordinates each change. A feature branch may be published with an ordinary push for collaboration, for example with `$BSC_GIT_EXECUTABLE push origin feature/my-topic`. The integrator then merges the reviewed change into `dev`, pushes `dev`, and fast-forwards `master` after its checks pass. Keep generated outputs unstaged unless a user explicitly requests a tracked artifact.
 
 ```bash
 "$BSC_GIT_EXECUTABLE" fetch origin

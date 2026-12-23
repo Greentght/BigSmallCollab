@@ -2,7 +2,7 @@
 
 WCC-P is a CSP-guided temporal knowledge-distillation method for subject-specific motor-imagery EEG classification. This candidate contains WCC-P and four required comparison methods. The active registry has exactly 45 `wcc_p`, 45 `wcc`, 15 `student_ce`, 15 `teacher_ce_100`, and 45 `kd_offline` entries. These are configuration counts, not completed-run counts or performance claims.
 
-Start with the [experiment index](EXPERIMENTS.md), [reproducibility and data preparation](docs/reproducibility.md), [version and archive policy](docs/version_control.md), and [third-party notices](THIRD_PARTY_NOTICES.md).
+Start with the [daily workflow for Codex](docs/version_control.md#daily-workflow), [experiment index](EXPERIMENTS.md), [reproducibility and data preparation](docs/reproducibility.md), [version and archive policy](docs/version_control.md), and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Scope and status
 
