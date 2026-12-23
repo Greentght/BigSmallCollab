@@ -1,0 +1,15 @@
+    for tau,l in configs:
+        for sp in specs:
+            stu=sp['pair'].split('_')[1]
+            out=W/'runs'/ds/f'{s}_{z}'/t/stu/f'{tau}_{l}'
+            if (out/'done.json').exists():
+                d=p.read(out/'done.json')
+                check(d['identity']==ident and d['scores']==f.sha(out/'scores.npz') and d['train_sha']==f.sha(out/'train.json'),'student identity')
+                continue
+            fit(fr,sp,device,split,classes,orders,maps,csp,info['train'],out,tau,l/100,ident)
+if __name__=='__main__':
+    _,t,ds,s,z,configs,_,gpu=sys.argv
+    with (W/'logs'/f'{ds}_{s}_{z}_{t}.lock').open('a') as lk:
+        fcntl.flock(lk,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        run(t,ds,int(s),int(z),int(gpu),json.loads(configs))
+

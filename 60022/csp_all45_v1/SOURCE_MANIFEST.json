@@ -1,0 +1,325 @@
+{
+  "description": "CSP all-45 implementation, MI-001 CSP methods, audit and protocol sources.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 13744587,
+    "excluded_count": 913,
+    "excluded_suffixes": {
+      ".csv": {
+        "bytes": 2804368,
+        "count": 16
+      },
+      ".json": {
+        "bytes": 20807,
+        "count": 6
+      },
+      ".md": {
+        "bytes": 807238,
+        "count": 89
+      },
+      ".patch": {
+        "bytes": 3765,
+        "count": 1
+      },
+      ".py": {
+        "bytes": 9129787,
+        "count": 664
+      },
+      ".sh": {
+        "bytes": 15925,
+        "count": 5
+      },
+      ".yaml": {
+        "bytes": 951220,
+        "count": 130
+      },
+      "<none>": {
+        "bytes": 11477,
+        "count": 2
+      }
+    },
+    "included_untracked_bytes": 0,
+    "included_untracked_files": [],
+    "regular_bytes": 13903653,
+    "regular_files": 943,
+    "selected_bytes": 159066,
+    "selected_count": 30,
+    "source_like_bytes": 13888411,
+    "source_like_files": 940,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 30,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 159066,
+  "selected_file_count": 30,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "audit_csp45_coverage.py",
+      "sha256": "783fa0d68cb688e0fd23c340d91897d284bef7a7c03a86379b5c5b0217fec354",
+      "size_bytes": 1735,
+      "source_relpath": "audit_csp45_coverage.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "audit_csp45_extra.py",
+      "sha256": "3aa0288cea64dc641aba066d6767d4ebd2099e92115445ed85d73a598c5b43c1",
+      "size_bytes": 3258,
+      "source_relpath": "audit_csp45_extra.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "audit_csp45_splits.py",
+      "sha256": "c579e8e375494bb87713909a51476bd61e1d5205e53138ae0f4677678d4c99cf",
+      "size_bytes": 819,
+      "source_relpath": "audit_csp45_splits.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "configs/methods/mi001_csp_mutual.yaml",
+      "sha256": "8e8113d6738e6a12ff6b7c41e5fa6a1e0b7a4de608e45cf989fbbfcb3a8ec805",
+      "size_bytes": 155,
+      "source_relpath": "configs/methods/mi001_csp_mutual.yaml",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "docs/csp_all45_v1.md",
+      "sha256": "8b7abb21f23fedbf505d08f747853a1ffe7c6b156919bf2612a424b5d0443f5b",
+      "size_bytes": 2365,
+      "source_relpath": "docs/csp_all45_v1.md",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "docs/mi001_csp_mutual_43_101_v1.md",
+      "sha256": "a7158421550572c4be5f5db569ca1f19b8dab99e138b87ad11b04c0aaf4eea44",
+      "size_bytes": 3640,
+      "source_relpath": "docs/mi001_csp_mutual_43_101_v1.md",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "docs/mi001_csp_native_features.md",
+      "sha256": "c83de41a0d39402a19f502fbac60a28524f4a00d5f0a51b122c9f4c7b8456292",
+      "size_bytes": 2990,
+      "source_relpath": "docs/mi001_csp_native_features.md",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "docs/mi001_csp_probe_43_101_v1.md",
+      "sha256": "de971121c62fe0aeff086d8959d8bfaadd192622fe1ad6a35804055d1c2f8299",
+      "size_bytes": 1717,
+      "source_relpath": "docs/mi001_csp_probe_43_101_v1.md",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "docs/mi001_csp_single_43_101_v1.md",
+      "sha256": "535f53e9ede3345216dd5a21f4c360b23d56fce6df2fb08e639ccbc7490a0a47",
+      "size_bytes": 1137,
+      "source_relpath": "docs/mi001_csp_single_43_101_v1.md",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_csp_all45.py",
+      "sha256": "4861600e883514a6f181bb058a613002be1f594f1894bc034d2be23ffdd4be63",
+      "size_bytes": 3407,
+      "source_relpath": "experiments/bidir/audit_csp_all45.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_mi001_csp_mutual.py",
+      "sha256": "d57cc5d3e02888659fef546fbb4abfb6082a402cbfd69e19c28b9d040c021be1",
+      "size_bytes": 2839,
+      "source_relpath": "experiments/bidir/audit_mi001_csp_mutual.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/check_csp_all45.py",
+      "sha256": "b7ba522c7abe2209827c3c18f4a0e08bbf68e4a60e6edd41053888f9f59f9974",
+      "size_bytes": 1460,
+      "source_relpath": "experiments/bidir/check_csp_all45.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/check_mi001_csp_single.py",
+      "sha256": "d7374cdaa56e4cf3d6f98e13bc9571846b6210b99049c54fc7c485de5b15428d",
+      "size_bytes": 1375,
+      "source_relpath": "experiments/bidir/check_mi001_csp_single.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/csp_all45_train.py",
+      "sha256": "e2a403114548cc3dc15bfc1b8429f79df3e1788b68421e7d4f7a68758793353a",
+      "size_bytes": 11569,
+      "source_relpath": "experiments/bidir/csp_all45_train.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/mi001_csp_features.py",
+      "sha256": "527f34540148e8c4e847f06295e9a48ba6b62ea5a5676dc127a8534132781d12",
+      "size_bytes": 8419,
+      "source_relpath": "experiments/bidir/mi001_csp_features.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/mi001_csp_features_audit.py",
+      "sha256": "326a3d068c32fcdc6e04cfe89a393c33fa1b2dfbfcc95e2acdfa261a29f5a1cd",
+      "size_bytes": 4280,
+      "source_relpath": "experiments/bidir/mi001_csp_features_audit.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/mi001_csp_features_queue.py",
+      "sha256": "4e7a540d238105cb8f3d42d40fa212f37943cf996ad9fa94c6ca4cb3d7d6c989",
+      "size_bytes": 4909,
+      "source_relpath": "experiments/bidir/mi001_csp_features_queue.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/mi001_csp_mutual.py",
+      "sha256": "a0f0464c0be0639c0cd85602af21dbe20b55efb16d486986f095eaff6ceeea1b",
+      "size_bytes": 5591,
+      "source_relpath": "experiments/bidir/mi001_csp_mutual.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/mi001_csp_mutual_train.py",
+      "sha256": "9494590a01df116a2b4f803b5d67582a692868cbd049cc371676b8d1e4eba577",
+      "size_bytes": 11637,
+      "source_relpath": "experiments/bidir/mi001_csp_mutual_train.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/mi001_csp_probe.py",
+      "sha256": "1f415d699005b4d4d1621e16f5335b41cbfeba0bc73390f62885a80b488c8e99",
+      "size_bytes": 13613,
+      "source_relpath": "experiments/bidir/mi001_csp_probe.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/mi001_csp_single_loss.py",
+      "sha256": "cd564a9963876ba363bfd959a262e72fc424b1f43e0321c3041395210e7c58d0",
+      "size_bytes": 861,
+      "source_relpath": "experiments/bidir/mi001_csp_single_loss.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/mi001_csp_single_train.py",
+      "sha256": "6970778e723b340ab67680dec6083454238df6793b33efb286ccbc636279a984",
+      "size_bytes": 11545,
+      "source_relpath": "experiments/bidir/mi001_csp_single_train.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/prepare_csp_all45_queue.py",
+      "sha256": "c8b6b7034ee5907cddda69eec5bd0602bd3c5da99fdbfa0c40d98ea04000833a",
+      "size_bytes": 1402,
+      "source_relpath": "experiments/bidir/prepare_csp_all45_queue.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_csp_all45.py",
+      "sha256": "a5bc364426c278eb0a644bbd833843026c11f459853b0d1d149b53e0f122ae21",
+      "size_bytes": 8695,
+      "source_relpath": "experiments/bidir/queue_csp_all45.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_mi001_csp_mutual.py",
+      "sha256": "c56e08b19c40808226466b209c172af1c813a1fd75fe522b505637af33507ab9",
+      "size_bytes": 9168,
+      "source_relpath": "experiments/bidir/queue_mi001_csp_mutual.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_mi001_csp_single.py",
+      "sha256": "affd1c00c5d2a1fafb170cf9cb396ab97a0a970719c344f2b3b2a1f4c3ebfde3",
+      "size_bytes": 9022,
+      "source_relpath": "experiments/bidir/queue_mi001_csp_single.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/report_csp_all45.py",
+      "sha256": "0f847a006fefb59a4e7ef76c5f122be8192c5f2b00007c4f1e4f672e7adb3937",
+      "size_bytes": 11043,
+      "source_relpath": "experiments/bidir/report_csp_all45.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/report_mi001_csp_mutual.py",
+      "sha256": "532d6366f717fe7b9829fc65a3ba1b6b0f0727208116fff406a243a90dc939f5",
+      "size_bytes": 8229,
+      "source_relpath": "experiments/bidir/report_mi001_csp_mutual.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/report_mi001_csp_single.py",
+      "sha256": "aff57e9f65b9debdbf7295da007276352f3672e051f22212ba559b0b0a379c9f",
+      "size_bytes": 7574,
+      "source_relpath": "experiments/bidir/report_mi001_csp_single.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/test_mi001_csp_mutual.py",
+      "sha256": "e4a0a140f2b54f0d97c9dc68f5736fa112817af3877b7ac85f5f33d1101178ba",
+      "size_bytes": 4612,
+      "source_relpath": "experiments/bidir/test_mi001_csp_mutual.py",
+      "tracking": "tracked"
+    }
+  ],
+  "snapshot": "csp_all45_v1",
+  "source_git": {
+    "dirty_state": "clean",
+    "excluded_untracked_count": 0,
+    "included_untracked_files": [],
+    "source_git_sha": "67d2234e277daa8f03a58bd98e09e7dbafb175ae",
+    "status_entries_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status_entry_count": 0,
+    "tracked_change_entry_count": 0,
+    "type": "git_worktree",
+    "untracked_entry_count": 0
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/csp_all45_v1",
+  "source_zip": null
+}

@@ -1,0 +1,299 @@
+{
+  "description": "WCC-CSP I-M merge audit plus untracked 7002 shard helpers.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 13241870,
+    "excluded_count": 838,
+    "excluded_suffixes": {
+      ".csv": {
+        "bytes": 664614,
+        "count": 4
+      },
+      ".json": {
+        "bytes": 1332271,
+        "count": 8
+      },
+      ".md": {
+        "bytes": 783449,
+        "count": 80
+      },
+      ".patch": {
+        "bytes": 3765,
+        "count": 1
+      },
+      ".py": {
+        "bytes": 8709784,
+        "count": 598
+      },
+      ".sh": {
+        "bytes": 15925,
+        "count": 5
+      },
+      ".yaml": {
+        "bytes": 1720585,
+        "count": 140
+      },
+      "<none>": {
+        "bytes": 11477,
+        "count": 2
+      }
+    },
+    "included_untracked_bytes": 17824,
+    "included_untracked_files": [
+      "experiments/bidir/merge_7002_shard.py",
+      "experiments/bidir/write_host_table.py"
+    ],
+    "regular_bytes": 13595445,
+    "regular_files": 864,
+    "selected_bytes": 353575,
+    "selected_count": 26,
+    "source_like_bytes": 13580203,
+    "source_like_files": 861,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 26,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 353575,
+  "selected_file_count": 26,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "collab/envelope_wcc.py",
+      "sha256": "f2892b8b4628d3526228b97f1a8606cb105303ac502e890e8cb28710050393c9",
+      "size_bytes": 10249,
+      "source_relpath": "collab/envelope_wcc.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/temporal_cam.py",
+      "sha256": "c54e11498581c31fbb5fea0e5b1072f6f89dd48ca0f626d693075fcd81602099",
+      "size_bytes": 2270,
+      "source_relpath": "collab/temporal_cam.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/unified_pack4_probe.py",
+      "sha256": "42da04756c76094b6c6a278216dd2e2ba43f29b6751842ea044592f19adaf265",
+      "size_bytes": 7193,
+      "source_relpath": "collab/unified_pack4_probe.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_basis.py",
+      "sha256": "276f81a8ed8dbfe7f08ca7aade8c25f7c9a191ca1c2c5fedd9974947bda5800c",
+      "size_bytes": 16450,
+      "source_relpath": "collab/wcc_basis.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_final_adfcnn.py",
+      "sha256": "8ce87950ba111c9e6726458530607697e07c77081789c4630f821c12f8e5e67e",
+      "size_bytes": 11723,
+      "source_relpath": "collab/wcc_final_adfcnn.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_shared_residual.py",
+      "sha256": "1e7d9c17d286248311e8b95cb233a9fa966455be2401ab38310f5b14bfc031a5",
+      "size_bytes": 22288,
+      "source_relpath": "collab/wcc_shared_residual.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/window_class_cam_kd.py",
+      "sha256": "5282cc6439477a4cf57626fbbbba499321cd6a0dc94eb16457a5e7a1ee885bf9",
+      "size_bytes": 9217,
+      "source_relpath": "collab/window_class_cam_kd.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_wcc_csp_gh_v1.py",
+      "sha256": "33c47ca84712ba884c8e858336e25167dfc858e5dad6a071a4172e26dabfb216",
+      "size_bytes": 15649,
+      "source_relpath": "experiments/bidir/audit_wcc_csp_gh_v1.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_wcc_csp_im_v2.py",
+      "sha256": "60342d9ca29ba2cbefb3f6dca3c632713eda48f0ad1d664563be96f9cf04aee9",
+      "size_bytes": 24632,
+      "source_relpath": "experiments/bidir/audit_wcc_csp_im_v2.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_wcc_csp_teacher_replay.py",
+      "sha256": "6455eb256810e074c89b13e7d9095336666d2ae2f8d8a7a5c445e9efe3b15414",
+      "size_bytes": 2913,
+      "source_relpath": "experiments/bidir/audit_wcc_csp_teacher_replay.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/merge_7002_shard.py",
+      "sha256": "b1eacd3692d34ba10842f3eb1af0bd7538e3b91def6b548f36dd079b683df4c2",
+      "size_bytes": 12561,
+      "source_relpath": "experiments/bidir/merge_7002_shard.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_wcc_csp_im_v1.py",
+      "sha256": "f751c38ea3926017047f1bd0c397725422323c9adff799cb4d2582bfd05415f2",
+      "size_bytes": 8601,
+      "source_relpath": "experiments/bidir/queue_wcc_csp_im_v1.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_wcc_csp_windows_v1.py",
+      "sha256": "b231ecf8ecd74443475d51e3bb56c44417c665d2d76a5020d5ecd2169b69620f",
+      "size_bytes": 8237,
+      "source_relpath": "experiments/bidir/queue_wcc_csp_windows_v1.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_wcc_csp_windows_v2.py",
+      "sha256": "6d57a553c1bccfc5c2ec5883a12284d0370331a037b84d8c110aad8785436305",
+      "size_bytes": 8278,
+      "source_relpath": "experiments/bidir/queue_wcc_csp_windows_v2.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_wcc_csp_windows_v3.py",
+      "sha256": "02d9649acd4b3d3cb211e26cfeb27ab61df37c2aeb97782b260d7e32682af91b",
+      "size_bytes": 8372,
+      "source_relpath": "experiments/bidir/queue_wcc_csp_windows_v3.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_wcc_csp_windows_v4.py",
+      "sha256": "6a1491ae63121a05ff0b2ab82836555f4c55261ad8aa43c26313493bcb385b53",
+      "size_bytes": 8466,
+      "source_relpath": "experiments/bidir/queue_wcc_csp_windows_v4.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_wcc_csp_windows_v5.py",
+      "sha256": "c4920795736f2ee5bbf20b95bc3321ee8d52498c2fde3a570ef67c464e4587d1",
+      "size_bytes": 8667,
+      "source_relpath": "experiments/bidir/queue_wcc_csp_windows_v5.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_wcc_csp_im_v1.py",
+      "sha256": "01ffdd3bdf0c485e089d8770a980f07913bfc361766408daa4d4d9fffc4f75de",
+      "size_bytes": 27894,
+      "source_relpath": "experiments/bidir/run_wcc_csp_im_v1.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_wcc_csp_windows_v1.py",
+      "sha256": "291db062ed7b33847ff90c48d68b45263063e6376b760888e68275726d5cef49",
+      "size_bytes": 23281,
+      "source_relpath": "experiments/bidir/run_wcc_csp_windows_v1.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_wcc_csp_windows_v2.py",
+      "sha256": "1c12e60ab7f96ef7bf2a75c1c7ebb49e19d3dbec9aaa44cbb3d292c1cc9a9a75",
+      "size_bytes": 23630,
+      "source_relpath": "experiments/bidir/run_wcc_csp_windows_v2.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_wcc_csp_windows_v3.py",
+      "sha256": "50186a469f368df6aa6f73680445223b6e14d390bc1fefbf88940af7c990acc7",
+      "size_bytes": 24991,
+      "source_relpath": "experiments/bidir/run_wcc_csp_windows_v3.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_wcc_csp_windows_v4.py",
+      "sha256": "8f83136895fa1fd4a6bb1f9c39730ff8312058545e8f1eb755ab7fd5bf8ebb6e",
+      "size_bytes": 25595,
+      "source_relpath": "experiments/bidir/run_wcc_csp_windows_v4.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_wcc_csp_windows_v5.py",
+      "sha256": "63a9fdf5e32c52bc81af99350ad5860802c4d98abb103e1bfc824e5088ec3362",
+      "size_bytes": 27853,
+      "source_relpath": "experiments/bidir/run_wcc_csp_windows_v5.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/write_host_table.py",
+      "sha256": "bdd3f4134238d2ba807b626b8df34cc61475d229fc7fc779ec07741a3b46ae60",
+      "size_bytes": 5263,
+      "source_relpath": "experiments/bidir/write_host_table.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "reproducibility/wcc_csp_audit_v1.py",
+      "sha256": "1aab8a95f44e67db916c50c43e2304f61a78b17a34cee544bb654782c1279bb4",
+      "size_bytes": 2492,
+      "source_relpath": "reproducibility/wcc_csp_audit_v1.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "reproducibility/wcc_csp_oof_v1.py",
+      "sha256": "e87478ea190c96a4d67d1dfa6c85344571bd1ad89435f34c4d5ab1ca7ccb73f6",
+      "size_bytes": 6810,
+      "source_relpath": "reproducibility/wcc_csp_oof_v1.py",
+      "tracking": "tracked"
+    }
+  ],
+  "snapshot": "wcc_csp_im_merge_v1",
+  "source_git": {
+    "dirty_state": "dirty",
+    "excluded_untracked_count": 0,
+    "included_untracked_files": [
+      "experiments/bidir/merge_7002_shard.py",
+      "experiments/bidir/write_host_table.py"
+    ],
+    "source_git_sha": "8c7bcc7dc30f2350330f64a66f589db8375eeac1",
+    "status_entries_sha256": "c43ded157c83cd54a908c958729035bd5cc28b835750d905397a480a571759c7",
+    "status_entry_count": 2,
+    "tracked_change_entry_count": 0,
+    "type": "git_worktree",
+    "untracked_entry_count": 2
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/wcc_csp_im_merge_v1",
+  "source_zip": null
+}

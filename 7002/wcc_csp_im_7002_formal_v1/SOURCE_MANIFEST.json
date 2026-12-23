@@ -1,0 +1,75 @@
+{
+  "description": "7002 WCC-CSP I-M formal export and queue source.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 0,
+    "excluded_count": 0,
+    "excluded_suffixes": {},
+    "included_untracked_bytes": 18636,
+    "included_untracked_files": [
+      "audit_export_7002.py",
+      "queue_tail.py",
+      "run_queue.sh"
+    ],
+    "regular_bytes": 18636,
+    "regular_files": 3,
+    "selected_bytes": 18636,
+    "selected_count": 3,
+    "source_like_bytes": 18636,
+    "source_like_files": 3,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "7002",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 3,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 18636,
+  "selected_file_count": 3,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "audit_export_7002.py",
+      "sha256": "b79be1bea0fb4a5fcaf4bf47fdc2c57be7cb4fc0ddcabeb8cc67d42fb7bb6563",
+      "size_bytes": 10050,
+      "source_relpath": "audit_export_7002.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "queue_tail.py",
+      "sha256": "a85a9b9491152fcc583847018c7b47120fc7994c2d04b2599a9cb21fdb735600",
+      "size_bytes": 7844,
+      "source_relpath": "queue_tail.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100755",
+      "path": "run_queue.sh",
+      "sha256": "b5c801401dabe350e9e6aff163b6299d7d93d712f3bc72baaef3755eae610729",
+      "size_bytes": 742,
+      "source_relpath": "run_queue.sh",
+      "tracking": "no_git"
+    }
+  ],
+  "snapshot": "wcc_csp_im_7002_formal_v1",
+  "source_git": {
+    "dirty_state": "unavailable",
+    "source_git_sha": null,
+    "status_entry_count": null,
+    "type": "no_git_metadata"
+  },
+  "source_path": "/data/llx/BigSmallcollab/migrations/wcc_csp_im_7002_formal_v1",
+  "source_zip": null
+}

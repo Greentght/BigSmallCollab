@@ -1,0 +1,45 @@
+# Official base EEG encoder + lpft_no-agg_attentive readout.
+# Pilot recipe: requested probe WD=0 and val-loss stopping differ from the
+# installed NeuralBench 0.5.0 LP-FT preset; see docs/universal_brain_apft.md.
+env: universal_brain
+size: big
+finetune:
+  defaults:
+    epochs: 40
+    batch_size: 64
+    optimizer: adamw
+    lr: 0.0001
+    weight_decay: 0.05
+    probe_epochs: 3
+    probe_lr: 0.0005
+    probe_weight_decay: 0.0
+    scheduler: TwoPhaseCosine
+    pct_start: 0.1
+    grad_clip: 1.0
+    precision_cuda: bf16-mixed
+    precision_cpu: float32
+    label_smoothing: 0.1
+    class_weights: true
+    num_workers: 0
+    cpu_threads: 1
+    attentive_heads: 8
+    early_stopping: false
+    patience: 10
+    early_stopping_monitor: val_loss
+    early_stopping_min_delta: 0.0001
+    checkpoint_monitor: val_bal_acc
+  BNCI2014001:
+    fewshot: {batch_size: 16, evaluation: fixed_final_epoch}
+    neuralbench_ext: {supported: false}
+  BNCI2014001-4:
+    fewshot: {batch_size: 16, evaluation: fixed_final_epoch}
+    neuralbench_ext: {supported: true, early_stopping: true, evaluation: best_val_bal_acc, target_encoding: one_hot}
+  BNCI2014004:
+    fewshot: {batch_size: 16, evaluation: fixed_final_epoch}
+    neuralbench_ext: {supported: true, early_stopping: true, evaluation: best_val_bal_acc, target_encoding: one_hot}
+  BNCI2015001:
+    fewshot: {batch_size: 16, evaluation: fixed_final_epoch}
+    neuralbench_ext: {supported: false}
+  AlexMI:
+    fewshot: {batch_size: 16, evaluation: fixed_final_epoch}
+    neuralbench_ext: {supported: false}

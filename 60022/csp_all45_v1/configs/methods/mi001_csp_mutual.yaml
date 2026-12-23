@@ -1,0 +1,7 @@
+# Fixed MI-001 CSP mutual supervision parameters.
+temperature: 4.0
+csp_weight: 0.1
+alpha_max: 0.5
+warmup_epochs: 5
+ramp_epochs: 5
+gate_epsilon: 0.00000001

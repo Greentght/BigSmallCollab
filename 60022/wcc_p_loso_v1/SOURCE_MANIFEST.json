@@ -1,0 +1,111 @@
+{
+  "description": "Full five-task by 47-fold by three-seed WCC-P LOSO data-preparation snapshot.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 12744,
+    "excluded_count": 2,
+    "excluded_suffixes": {
+      ".csv": {
+        "bytes": 10279,
+        "count": 1
+      },
+      ".tail": {
+        "bytes": 2465,
+        "count": 1
+      }
+    },
+    "included_untracked_bytes": 273297,
+    "included_untracked_files": [
+      "env.sh",
+      "kd_offline.yaml",
+      "prep.py",
+      "student_ce.yaml",
+      "teacher_ft.yaml",
+      "wcc.yaml"
+    ],
+    "regular_bytes": 286041,
+    "regular_files": 8,
+    "selected_bytes": 273297,
+    "selected_count": 6,
+    "source_like_bytes": 283576,
+    "source_like_files": 7,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 6,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 273297,
+  "selected_file_count": 6,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "env.sh",
+      "sha256": "2720f098e4fe3228ab73f8e98b40b3f94573de307af6358a507c34c90a5a1500",
+      "size_bytes": 603,
+      "source_relpath": "env.sh",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "kd_offline.yaml",
+      "sha256": "2ca16c4d64cc7bb2b0295e61cc73096529403115dbd9d407339cf419156297ec",
+      "size_bytes": 82000,
+      "source_relpath": "kd_offline.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "prep.py",
+      "sha256": "1f0a521878491cbbfc631cb63b5d8b78d54643ada12f6bc44725b0f4b898b662",
+      "size_bytes": 7346,
+      "source_relpath": "prep.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "student_ce.yaml",
+      "sha256": "99017ae1a695e87f8406c57b69ea4299250f398cb194ca3a2a9fdf950a1e2a22",
+      "size_bytes": 19037,
+      "source_relpath": "student_ce.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "teacher_ft.yaml",
+      "sha256": "b012b3eb5c71962422655a631e5c96a9f706680a08edc6d16601a3d625a9cf14",
+      "size_bytes": 16343,
+      "source_relpath": "teacher_ft.yaml",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "wcc.yaml",
+      "sha256": "428292f2dfc0df32ed21549f2798e801751c60b51210fcb5e3bc3114185e932f",
+      "size_bytes": 147968,
+      "source_relpath": "wcc.yaml",
+      "tracking": "no_git"
+    }
+  ],
+  "snapshot": "wcc_p_loso_v1",
+  "source_git": {
+    "dirty_state": "unavailable",
+    "source_git_sha": null,
+    "status_entry_count": null,
+    "type": "no_git_metadata"
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/wcc_p_loso_v1",
+  "source_zip": null
+}

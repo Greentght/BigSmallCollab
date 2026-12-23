@@ -1,0 +1,54 @@
+def run(t,ds,s,z,gpu,configs):
+    device=_setup_device(gpu)
+    fr=p.read(p.ROOT/'frozen.json')
+    protocol=fr['protocol']
+    random.seed(z);np.random.seed(z)
+    path=K/ds/f'{s}_{z}'
+    info=p.read(path/'split.json')
+    check(info['sha']==f.sha(path/'input.npz') and info['builder']==f.sha(Path(__file__).with_name('prep.py')),'input hash')
+    check(info['calibration_uids']==fr['splits'][f'{ds}:{s}:{z}']['train_uid_sha256'],'calibration anchor')
+    with np.load(path/'input.npz',allow_pickle=False) as a:
+        x,y,tr,va,prob=[a[k] for k in ('x','y','tr','va','prob')]
+    split=dict(x_cal_raw=x[tr],x_test_raw=x[va],y_cal=y[tr],y_test=y[va],val=info['val'])
+    check(len(set(info['train'])&set(info['val']))==0 and len(tr)==len(info['train']),'overlap')
+    n=len(tr);classes=len(np.unique(y))
+    g=torch.Generator().manual_seed(z+int(protocol['shuffle_seed_offset']))
+    orders=[torch.randperm(n,generator=g) for _ in range(100)]
+    specs=[p.job(t+'_'+a,ds,subject=s,seed=z) for a in p.STUDENTS]
+    ref=fr['references'][p.ref_key(specs[0]['pair'],ds,s,z)]['ce'][t]
+    module=p.expected_module(fr,specs[0])
+    key=dict(ds=ds,s=s,z=z,t=t,split=f.sha(path/'split.json'),recipe=f.sha(p.ROOT/'frozen.json'),
+        worker=f.sha(__file__),orders=f.array_sha(torch.stack(orders).numpy()),torch=str(torch.__version__),
+        source={r:f.sha(Path(os.environ['SRC'])/'experiments/bidir'/r) for r in
+        ['run_wcc_csp_strength_resume_v2.py','run_wcc_final.py','wcc_final_preprocessing.py','ce_rng_replay.py']})
+    cache=path/t
+    cache.mkdir(exist_ok=True)
+    target=cache/'maps.npy'
+    if not (cache/'teacher.json').exists():
+        print('TEACHER',t,ds,s,z,flush=True)
+        maps,trace,prep,lr=_run_teacher_trajectory(t,ds,split,classes,z,device,ref,protocol,module,orders)
+        np.save(target,maps.cpu().numpy())
+        f.write_json(cache/'teacher.json',dict(key=key,sha=f.sha(target),trace=trace,prep=prep,params=ref['parameters'],lr=lr))
+    meta=p.read(cache/'teacher.json')
+    check(meta['key']==key and meta['sha']==f.sha(target),'teacher key')
+    maps=torch.as_tensor(np.load(target,allow_pickle=False),device=device)
+    check(maps.shape==(100,n,classes,4) and torch.isfinite(maps).all(),'teacher targets')
+    csp=torch.as_tensor(prob,device=device,dtype=torch.float32)
+    ident=dict(key=key,teacher=meta['sha'],csp=f.array_sha(prob))
+    print('TARGET_OK',t,tuple(maps.shape),flush=True)
+
+    for tau,l in configs:
+        for sp in specs:
+            stu=sp['pair'].split('_')[1]
+            out=W/'runs'/ds/f'{s}_{z}'/t/stu/f'{tau}_{l}'
+            if (out/'done.json').exists():
+                d=p.read(out/'done.json')
+                check(d['identity']==ident and d['scores']==f.sha(out/'scores.npz') and d['train_sha']==f.sha(out/'train.json'),'student identity')
+                continue
+            fit(fr,sp,device,split,classes,orders,maps,csp,info['train'],out,tau,l/100,ident)
+if __name__=='__main__':
+    _,t,ds,s,z,configs,_,gpu=sys.argv
+    with (W/'logs'/f'{ds}_{s}_{z}_{t}.lock').open('a') as lk:
+        fcntl.flock(lk,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        run(t,ds,int(s),int(z),int(gpu),json.loads(configs))
+

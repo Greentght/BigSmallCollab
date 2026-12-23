@@ -1,0 +1,1158 @@
+{
+  "description": "WCC-P source snapshot, documentation, check and queue sources from 7002.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 309142,
+    "excluded_count": 1,
+    "excluded_suffixes": {
+      ".zip": {
+        "bytes": 309142,
+        "count": 1
+      }
+    },
+    "included_untracked_bytes": 37946,
+    "included_untracked_files": [
+      "base/config.py",
+      "checks/test_wcc_p.py",
+      "queue7002.py",
+      "queue_lr.py",
+      "verify.py",
+      "wcc_p.md"
+    ],
+    "regular_bytes": 347088,
+    "regular_files": 7,
+    "selected_bytes": 37946,
+    "selected_count": 6,
+    "source_like_bytes": 37946,
+    "source_like_files": 6,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "7002",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 136,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 1575060,
+  "selected_file_count": 136,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "base/config.py",
+      "sha256": "ac7fc4a5f023e46b7f1fbb8ff4f4b29f4f2aa21516dfb55bd6eeff463c16cab1",
+      "size_bytes": 9250,
+      "source_relpath": "base/config.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "checks/test_wcc_p.py",
+      "sha256": "5df91951681346a1fa067043cf389525f82fec0ad93184a06f868a3d518caa02",
+      "size_bytes": 10039,
+      "source_relpath": "checks/test_wcc_p.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "queue7002.py",
+      "sha256": "c4725226e75180cdd72d7081aa39468b55c4fdd593dd2112991e78b90598977e",
+      "size_bytes": 5459,
+      "source_relpath": "queue7002.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "queue_lr.py",
+      "sha256": "bb3515c870762f7e1a108a8340a86c38ad567c4ec28a50b9dab9b1b558197ff1",
+      "size_bytes": 5234,
+      "source_relpath": "queue_lr.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/__init__.py",
+      "sha256": "5fc0f4fad90f0ee5bb04596111830bd7d2551c8b59163259280c053665e3853f",
+      "size_bytes": 51,
+      "source_relpath": "source.zip!/collab/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/all45_nocam_vs_kd.py",
+      "sha256": "2bdc01ad1a75b86684da8e5ffe562c1355af054b622f9ee7a39c28b903acdac5",
+      "size_bytes": 5635,
+      "source_relpath": "source.zip!/collab/all45_nocam_vs_kd.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/artifacts.py",
+      "sha256": "c3571b1ea02e6ba895c141a4e4613d70f4f8278d9eab9143db1150151ac1c018",
+      "size_bytes": 6341,
+      "source_relpath": "source.zip!/collab/artifacts.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/aux_fc_kd_folded.py",
+      "sha256": "5d4f809876618b58dca8b40854fd715d0666d60ca490b9a76368c3984004bcbd",
+      "size_bytes": 3403,
+      "source_relpath": "source.zip!/collab/aux_fc_kd_folded.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/csp.py",
+      "sha256": "b6b7540ad79762f292c261ad18c753d9737cc5835fee6cb55d546b2077a898ad",
+      "size_bytes": 3313,
+      "source_relpath": "source.zip!/collab/csp.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/direct_fc_kd.py",
+      "sha256": "7cbdccd9dbf37bb5aef0797d0ae315c5493178b9d80a04779cc282c65c02bbdc",
+      "size_bytes": 3291,
+      "source_relpath": "source.zip!/collab/direct_fc_kd.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/readout.py",
+      "sha256": "78c7bc019fcd923608a7f577d09c6685708477f7b0e6302f6e51552b28477489",
+      "size_bytes": 1792,
+      "source_relpath": "source.zip!/collab/readout.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/seed.py",
+      "sha256": "4a2a44c60991c42366409e522f125bb2181f856f114ffd9fe5bf99a98545466d",
+      "size_bytes": 927,
+      "source_relpath": "source.zip!/collab/seed.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/temporal_cam.py",
+      "sha256": "0ebf681e2ce42860e7f252659e6ac35b436d1d51ef08929f05c74b8647b98525",
+      "size_bytes": 2263,
+      "source_relpath": "source.zip!/collab/temporal_cam.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/unified_pack4_probe.py",
+      "sha256": "42da04756c76094b6c6a278216dd2e2ba43f29b6751842ea044592f19adaf265",
+      "size_bytes": 7193,
+      "source_relpath": "source.zip!/collab/unified_pack4_probe.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/wcc_final_adfcnn.py",
+      "sha256": "8ce87950ba111c9e6726458530607697e07c77081789c4630f821c12f8e5e67e",
+      "size_bytes": 11723,
+      "source_relpath": "source.zip!/collab/wcc_final_adfcnn.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/wcc_p.py",
+      "sha256": "ceaeca9ff5c1c7aea0f0685239da792e75df968ac86069ecfc95070501b8eb2a",
+      "size_bytes": 6204,
+      "source_relpath": "source.zip!/collab/wcc_p.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/weighted_kd.py",
+      "sha256": "9ee88ec797e2bc32e32085f5f8157cb78c8169c36ad3f1d60fa84c3c651c620f",
+      "size_bytes": 492,
+      "source_relpath": "source.zip!/collab/weighted_kd.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/collab/window_class_cam_kd.py",
+      "sha256": "ddbe875713a46c41249bf9683f48724749c0583b9d9127c0629aed13f7b694f9",
+      "size_bytes": 9623,
+      "source_relpath": "source.zip!/collab/window_class_cam_kd.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/config.py",
+      "sha256": "7a0527cd765e79f1e0fa1f7b3a88d424dc3fef09355294096c7b32509d105f5a",
+      "size_bytes": 9252,
+      "source_relpath": "source.zip!/config.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/datasets/AlexMI.yaml",
+      "sha256": "0225ea54c2567b6815bac6b6e81eea29b514eb0f71352865754b204402d92b20",
+      "size_bytes": 390,
+      "source_relpath": "source.zip!/configs/datasets/AlexMI.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/datasets/BNCI2014001-4.yaml",
+      "sha256": "f808ff62d8555ca1e936354d2619b0f2fa5fbffeba08411fedc457e22c593d32",
+      "size_bytes": 1236,
+      "source_relpath": "source.zip!/configs/datasets/BNCI2014001-4.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/datasets/BNCI2014001.yaml",
+      "sha256": "58d165f64aca31d4f7a2b06c27fd6e5531ff570dc6bf82d8d93db853a1ed8742",
+      "size_bytes": 1237,
+      "source_relpath": "source.zip!/configs/datasets/BNCI2014001.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/datasets/BNCI2014004.yaml",
+      "sha256": "691698e71603d111fb3a5731ad7531c9fcc3029b659619320fb6595e558c5a1f",
+      "size_bytes": 1254,
+      "source_relpath": "source.zip!/configs/datasets/BNCI2014004.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/datasets/BNCI2014008.yaml",
+      "sha256": "1a72db8d8a129a821dc12614b786066bbc00834e20d44b9b507f751afbe1e213",
+      "size_bytes": 599,
+      "source_relpath": "source.zip!/configs/datasets/BNCI2014008.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/datasets/BNCI2014009.yaml",
+      "sha256": "4ac70c21da1d3d9f76aa0fde6ea14ee6345d11c7ff8dfef690f0c15d446b5856",
+      "size_bytes": 633,
+      "source_relpath": "source.zip!/configs/datasets/BNCI2014009.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/datasets/BNCI2015001.yaml",
+      "sha256": "357d8a2713152eb1485c9ee4144fb30f4c420cc55a3c81db499d7353379f5de8",
+      "size_bytes": 1301,
+      "source_relpath": "source.zip!/configs/datasets/BNCI2015001.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/datasets/Nakanishi2015.yaml",
+      "sha256": "fa6c77f6cd4937e8b9525fb65f8ac67f25c799f8435a8f40773c6985d6cc4808",
+      "size_bytes": 653,
+      "source_relpath": "source.zip!/configs/datasets/Nakanishi2015.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/csp_transfer.yaml",
+      "sha256": "167cb5a808cd4f7da30ba97eacccab8a7eee0eec85a67f19da305386b1e61d75",
+      "size_bytes": 17352,
+      "source_relpath": "source.zip!/configs/final/csp_transfer.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/fusion_concat.yaml",
+      "sha256": "409383257ffc2544427b81e0587fb21c158ef6071eea7c6edd736c402bd6c2aa",
+      "size_bytes": 95143,
+      "source_relpath": "source.zip!/configs/final/fusion_concat.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/fusion_gate.yaml",
+      "sha256": "8362268e54e733412033153a8423b3d370b3292f945d40ba83387c5055aa79ec",
+      "size_bytes": 87176,
+      "source_relpath": "source.zip!/configs/final/fusion_gate.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/kd_offline.yaml",
+      "sha256": "2ca16c4d64cc7bb2b0295e61cc73096529403115dbd9d407339cf419156297ec",
+      "size_bytes": 82000,
+      "source_relpath": "source.zip!/configs/final/kd_offline.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/student_ce.yaml",
+      "sha256": "99017ae1a695e87f8406c57b69ea4299250f398cb194ca3a2a9fdf950a1e2a22",
+      "size_bytes": 19037,
+      "source_relpath": "source.zip!/configs/final/student_ce.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/teacher_ce_100.yaml",
+      "sha256": "aeceefbe80ae928c6cc8bc47d4b85eacea9115c718f933436dd846ed987a0ffc",
+      "size_bytes": 11909,
+      "source_relpath": "source.zip!/configs/final/teacher_ce_100.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/teacher_ft.yaml",
+      "sha256": "b012b3eb5c71962422655a631e5c96a9f706680a08edc6d16601a3d625a9cf14",
+      "size_bytes": 16343,
+      "source_relpath": "source.zip!/configs/final/teacher_ft.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/wcc.yaml",
+      "sha256": "05a6485fa0b375de23d3b8e21f79422aec301fffac4989fae70bfe3ce2f3dd69",
+      "size_bytes": 145823,
+      "source_relpath": "source.zip!/configs/final/wcc.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/wcc_linear_post.yaml",
+      "sha256": "68e631a2eca4704b7b9c04db1fc8865243b154cdb4ad8077cd1f7427bf4ea6e5",
+      "size_bytes": 60185,
+      "source_relpath": "source.zip!/configs/final/wcc_linear_post.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/final/wcc_p.yaml",
+      "sha256": "c3f61f614c6c5220ccc69ee2a2458c8fd513d417ce10128f677bb683d729e631",
+      "size_bytes": 107801,
+      "source_relpath": "source.zip!/configs/final/wcc_p.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/models/adfcnn.yaml",
+      "sha256": "238c97400310de2134db785518317da1be442b14a793d0d4bcd57e64f104cc7d",
+      "size_bytes": 2249,
+      "source_relpath": "source.zip!/configs/models/adfcnn.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/models/cbramod.yaml",
+      "sha256": "19a12aba8edd564d4cd423299b429c236e6b3bbe4c8b48a0e8e116e10ded7d83",
+      "size_bytes": 3916,
+      "source_relpath": "source.zip!/configs/models/cbramod.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/models/eegnet.yaml",
+      "sha256": "4e608f0ec008318e59bffa99d0f321ed857a8cb97572d944a036a5361fcef3f2",
+      "size_bytes": 2244,
+      "source_relpath": "source.zip!/configs/models/eegnet.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/models/ifnet.yaml",
+      "sha256": "9f57299289c24c3d2f9ebeef2438c84a2ae0f4a0a95d5af50f322cf671076d8c",
+      "size_bytes": 2290,
+      "source_relpath": "source.zip!/configs/models/ifnet.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/models/labram.yaml",
+      "sha256": "70ff1c05349d09977eb9a295c97466f9e600ba34158053ecd85e0d4685e2370c",
+      "size_bytes": 693,
+      "source_relpath": "source.zip!/configs/models/labram.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/models/mirepnet.yaml",
+      "sha256": "ad9836f7755564073e78022bd7f08008edeb018e0a9c19560e7570058785aef4",
+      "size_bytes": 3190,
+      "source_relpath": "source.zip!/configs/models/mirepnet.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/models/neurogpt.yaml",
+      "sha256": "82687cc8090128792d9754e70649fe74977520b35827bb1af0262c407e827047",
+      "size_bytes": 568,
+      "source_relpath": "source.zip!/configs/models/neurogpt.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/models/universal_brain.yaml",
+      "sha256": "4e568e192c428ad7acd4d43883afc9c0eaf43ad6342a4cac5cbdae6f414616c9",
+      "size_bytes": 1549,
+      "source_relpath": "source.zip!/configs/models/universal_brain.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/protocols/erp.yaml",
+      "sha256": "4ec9bd930a47f4171e6e21f104baf2900fa8d536bb5cf6683ac7e3ad3777b9a2",
+      "size_bytes": 646,
+      "source_relpath": "source.zip!/configs/protocols/erp.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/protocols/fewshot_fixed.yaml",
+      "sha256": "4705183b5f79c6902bc03488ee93e68195f5f52371973328a04b63ee84e13fde",
+      "size_bytes": 431,
+      "source_relpath": "source.zip!/configs/protocols/fewshot_fixed.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/protocols/gpu_dispatch.yaml",
+      "sha256": "9eb6b173b6f392ac27c5b827dda99145727fb419e06a95d0571024ba88fb2cc4",
+      "size_bytes": 274,
+      "source_relpath": "source.zip!/configs/protocols/gpu_dispatch.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/protocols/loso.yaml",
+      "sha256": "6bb015c1185ae884e715feeec936dbcd93779a20468d25ae1dfb3501cfc68072",
+      "size_bytes": 1538,
+      "source_relpath": "source.zip!/configs/protocols/loso.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/protocols/loso_001.yaml",
+      "sha256": "9d75477eb4f3c26985e9f56be7d42b08992882e0a5d2cdef3b8f7c16721f8423",
+      "size_bytes": 3734,
+      "source_relpath": "source.zip!/configs/protocols/loso_001.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/protocols/neurogpt_input.yaml",
+      "sha256": "b89d989cee8167edac7f8d6b3bb11d5cc6e444a9b30f4190c0497c05b6a7883b",
+      "size_bytes": 372,
+      "source_relpath": "source.zip!/configs/protocols/neurogpt_input.yaml",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/verified.csv",
+      "sha256": "7c672392203c887175bfb40eadf426146777f011e6926786380fe47d56649a32",
+      "size_bytes": 61397,
+      "source_relpath": "source.zip!/configs/verified.csv",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/configs/wcc_p_recipes.csv",
+      "sha256": "0862e6215caae310d7c5f53ad19f0466ae652e06c8d73450c5c11883c50202fd",
+      "size_bytes": 18835,
+      "source_relpath": "source.zip!/configs/wcc_p_recipes.csv",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/data/__init__.py",
+      "sha256": "a4e5e1911b6380efb166790723d03286f9f01613c1ecc7256c688d5570aebe15",
+      "size_bytes": 1013,
+      "source_relpath": "source.zip!/data/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/data/channels.py",
+      "sha256": "78793f7139c283eac4b4d45fa72780a6ca29ec0bb47f0eacd1c3fb0276cf3f7f",
+      "size_bytes": 8332,
+      "source_relpath": "source.zip!/data/channels.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/data/eeg_dataset.py",
+      "sha256": "d78a388a7f474f5486a8ee022bf1ace1ada74c874295b1adb10e500702a113eb",
+      "size_bytes": 9902,
+      "source_relpath": "source.zip!/data/eeg_dataset.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/data/loso_alexmi.py",
+      "sha256": "99c7884b6a4f3e7dec2a018f5addeb31da603d1b51e4a972aad151c2b9ab5329",
+      "size_bytes": 37293,
+      "source_relpath": "source.zip!/data/loso_alexmi.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/data/loso_source.py",
+      "sha256": "98c1d14d39b75ca40630842e8d46ef611c08ff15f6b181456757edd109cb8d8f",
+      "size_bytes": 63301,
+      "source_relpath": "source.zip!/data/loso_source.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/data/p300_ssvep_source.py",
+      "sha256": "d08ff6420ef0ef87afe4b0fa95e90da9e1f12728b144d27a1c63fe2a6e6c97aa",
+      "size_bytes": 8119,
+      "source_relpath": "source.zip!/data/p300_ssvep_source.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/data/preproc.py",
+      "sha256": "83480c4daa5611364436c31f29cf46ae55a7364c0be979e4501d1ba525ff8118",
+      "size_bytes": 3776,
+      "source_relpath": "source.zip!/data/preproc.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/data/seed_eegmat_source.py",
+      "sha256": "94c38300a14ead8a96b65708f6275bc128c07e9a4548e6ae8d26e058938d024c",
+      "size_bytes": 21424,
+      "source_relpath": "source.zip!/data/seed_eegmat_source.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/data/split.py",
+      "sha256": "feb21e501334367e4badf122d45e870ce770f5996efbf03239a19eb577527515",
+      "size_bytes": 10293,
+      "source_relpath": "source.zip!/data/split.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/eval/__init__.py",
+      "sha256": "aeb0cd54d68c0457e1b642445fc4665dfe3f8b567fcfd885a7cb3d695560ea1f",
+      "size_bytes": 950,
+      "source_relpath": "source.zip!/eval/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/eval/__main__.py",
+      "sha256": "09970a442f996027780426c46bda8488c4c394061f64b58740f3ebe625671dd7",
+      "size_bytes": 1700,
+      "source_relpath": "source.zip!/eval/__main__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/eval/compare_repro.py",
+      "sha256": "7fdbc246515c72989f730e1eb26150927f8344b50349f0cd3548382f8fb7b166",
+      "size_bytes": 5108,
+      "source_relpath": "source.zip!/eval/compare_repro.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/eval/make_summary_xlsx.py",
+      "sha256": "e17e2d8804a20f0a0bf82c7acd1c4554234824daab42e2cd91f3e0fcb70f7203",
+      "size_bytes": 5154,
+      "source_relpath": "source.zip!/eval/make_summary_xlsx.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/eval/metrics.py",
+      "sha256": "ff37bd72fd18425c1d2a58557ccaf734ab1090d3e15e837eb766046726fbb113",
+      "size_bytes": 1290,
+      "source_relpath": "source.zip!/eval/metrics.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/eval/stats.py",
+      "sha256": "827525d3cf17f0d16a619ac44bbdf80e41e33e25f6536b71d751964c12df2ecf",
+      "size_bytes": 7254,
+      "source_relpath": "source.zip!/eval/stats.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/__init__.py",
+      "sha256": "547c0e34538aa08aec34f29848372e11b61f4e7f53a87e40f67c683f268ec9d4",
+      "size_bytes": 73,
+      "source_relpath": "source.zip!/experiments/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/__main__.py",
+      "sha256": "30c9ff4e29e852ba5be0ae4237da05ae6cdab8cf98178c9dde91e7772585b4b0",
+      "size_bytes": 5003,
+      "source_relpath": "source.zip!/experiments/__main__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/baselines.py",
+      "sha256": "e844d6c13a507cb13f7c43dabe011061362a15e634c591d3d47b094f1c4471fb",
+      "size_bytes": 2206,
+      "source_relpath": "source.zip!/experiments/baselines.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/bidir/audit_wcc_final_shuffle_all45.py",
+      "sha256": "8db197719986dc35b1252df41a38b67c0d8cfc7c751cfab0d266f06763bc9b10",
+      "size_bytes": 18168,
+      "source_relpath": "source.zip!/experiments/bidir/audit_wcc_final_shuffle_all45.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/bidir/check_wcc_fullconv_outer_v1.py",
+      "sha256": "dd4ec011fc2cb00c1496f29e69d5afb4543584cc1cccff485e12ce4577b382e9",
+      "size_bytes": 1957,
+      "source_relpath": "source.zip!/experiments/bidir/check_wcc_fullconv_outer_v1.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/bidir/queue_wcc_fullconv_outer_v1.py",
+      "sha256": "c50b085049a427f6da52fd39466c00f9d6999397c6373626ab311f5bc26921c0",
+      "size_bytes": 4666,
+      "source_relpath": "source.zip!/experiments/bidir/queue_wcc_fullconv_outer_v1.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/bidir/wcc_fullconv_equal_report_v1.py",
+      "sha256": "48fca8c9530272fe93ff6147b46ce2ad0a4cde20de5c5f2a93a638f0821ff166",
+      "size_bytes": 2320,
+      "source_relpath": "source.zip!/experiments/bidir/wcc_fullconv_equal_report_v1.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/bidir/wcc_fullconv_outer_v1.py",
+      "sha256": "9e708e14bf556c37c9ffe662693c38cb7b959f56755e982fcfb920d921ffa32f",
+      "size_bytes": 11586,
+      "source_relpath": "source.zip!/experiments/bidir/wcc_fullconv_outer_v1.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/bidir/wcc_fullconv_report_v1.py",
+      "sha256": "fabc9f03cb5146bc22f95a4b813f5f5ea0774a0584da7368afc5a4292d931f15",
+      "size_bytes": 3961,
+      "source_relpath": "source.zip!/experiments/bidir/wcc_fullconv_report_v1.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/csp.py",
+      "sha256": "ca24dbf08646992598dd89ab1074dd44667b22ba4f54857e5dca9e9797015726",
+      "size_bytes": 2939,
+      "source_relpath": "source.zip!/experiments/csp.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/dispatch.py",
+      "sha256": "8e36dabcdd052517e2b28f65927c3379330e49016706dc68bb1ece53cc62a44d",
+      "size_bytes": 4970,
+      "source_relpath": "source.zip!/experiments/dispatch.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/distill/__init__.py",
+      "sha256": "38b759a895431128786c5dd96f09c6d65482f34695bc2405bdf3571eafa7e509",
+      "size_bytes": 52,
+      "source_relpath": "source.zip!/experiments/distill/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/distill/loso_teacher_prepare.py",
+      "sha256": "c7ee72c1c8b554344389aea18ad0d5a4f108c24a219774f5af201f3b931aee0a",
+      "size_bytes": 35168,
+      "source_relpath": "source.zip!/experiments/distill/loso_teacher_prepare.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/erp.py",
+      "sha256": "fa10e3e83b049bc87e387b12e9817865b2c524240a4a2444fbc378cffc0e59e9",
+      "size_bytes": 5231,
+      "source_relpath": "source.zip!/experiments/erp.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/finetune/__init__.py",
+      "sha256": "38b759a895431128786c5dd96f09c6d65482f34695bc2405bdf3571eafa7e509",
+      "size_bytes": 52,
+      "source_relpath": "source.zip!/experiments/finetune/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/finetune/prepare_loso_alignment_inputs.py",
+      "sha256": "b00fa9980c2d6418708b28cb843a9776cc8505f916438716347a5fdb97f43131",
+      "size_bytes": 19660,
+      "source_relpath": "source.zip!/experiments/finetune/prepare_loso_alignment_inputs.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/finetune/prepare_loso_source_refresh_004_5001.py",
+      "sha256": "70b739af599f4c3a2aa7069193da6bee0812b6bbde16262be38a7a2e4b2f9fad",
+      "size_bytes": 17556,
+      "source_relpath": "source.zip!/experiments/finetune/prepare_loso_source_refresh_004_5001.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/finetune/run_loso_config_alignment.py",
+      "sha256": "a0d5ce29476ce4b05c5dae011afbc68cf01404ba50ba48487407a599bf6a5886",
+      "size_bytes": 54364,
+      "source_relpath": "source.zip!/experiments/finetune/run_loso_config_alignment.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/finetune/run_loso_five_datasets.py",
+      "sha256": "7507d85d229d42fffffa00d6f7bff80725a6cdb3f38207d11e60104f11fe5e62",
+      "size_bytes": 39070,
+      "source_relpath": "source.zip!/experiments/finetune/run_loso_five_datasets.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/finetune/run_loso_source_refresh_004_5001.py",
+      "sha256": "bc40941db0536d7964273b95f81ff8e2cc991fc11cf24105c1eef506ecdf0e1a",
+      "size_bytes": 22275,
+      "source_relpath": "source.zip!/experiments/finetune/run_loso_source_refresh_004_5001.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/mi.py",
+      "sha256": "bcc4b307403c209f156ce19481f0420c4ad8f305a9406d4d3e0785e27e274c2e",
+      "size_bytes": 15555,
+      "source_relpath": "source.zip!/experiments/mi.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/native_core.py",
+      "sha256": "911f99f45fd2c4d1d5449e603b935b9a35677bf8013301a7bf14d986facd66dc",
+      "size_bytes": 9715,
+      "source_relpath": "source.zip!/experiments/native_core.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/offline.py",
+      "sha256": "bf5d6f2d00bd84710f8f181e2c0397d5acae4233afa77790539f176e08cdc0e9",
+      "size_bytes": 14961,
+      "source_relpath": "source.zip!/experiments/offline.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/optimization.py",
+      "sha256": "bf23b15b0ca1763960170d50f1c2eda5c31362a9e9c8d45aa0bee541b7a7cf95",
+      "size_bytes": 1356,
+      "source_relpath": "source.zip!/experiments/optimization.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/preprocessing.py",
+      "sha256": "19e7a93fd8ad160fbca029bd573c1efd02422198de7876eb1b2dbf1fa850f432",
+      "size_bytes": 10644,
+      "source_relpath": "source.zip!/experiments/preprocessing.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/records.py",
+      "sha256": "a227234e00f6e138ebc0c9607bf68387aa086041d6b7538ed3c8a9495700b02c",
+      "size_bytes": 6893,
+      "source_relpath": "source.zip!/experiments/records.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/registry.py",
+      "sha256": "ac8a5d78d722f9fd0ec8218360ac3a14596e22d868b9186b1f0d69eae07cef80",
+      "size_bytes": 19013,
+      "source_relpath": "source.zip!/experiments/registry.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/rng.py",
+      "sha256": "6aeeb717e3c4695aaa60d573a556b5abab2a1ade89e3502d4ff95d7971072db7",
+      "size_bytes": 7620,
+      "source_relpath": "source.zip!/experiments/rng.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/runtime.py",
+      "sha256": "ddf0111d147253243552a48fba10cc1e676f2f8acd7dd6b0c8f9583ad0678f03",
+      "size_bytes": 10271,
+      "source_relpath": "source.zip!/experiments/runtime.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/storage.py",
+      "sha256": "1ab7bad52cdd0ed41df0ecec8d56874e771668ff72f8e6cda85ed3fafaa0d24b",
+      "size_bytes": 15904,
+      "source_relpath": "source.zip!/experiments/storage.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/wcc.py",
+      "sha256": "426c9d8528157430bb1bf30fbce07fe9ee19cf408f7dd36a336490664484c45d",
+      "size_bytes": 8754,
+      "source_relpath": "source.zip!/experiments/wcc.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/experiments/wcc_p.py",
+      "sha256": "8a85183f28ff0c4c580e2745b19bc73d62e1d81b052e9ad8192ef064750685f1",
+      "size_bytes": 2967,
+      "source_relpath": "source.zip!/experiments/wcc_p.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/__init__.py",
+      "sha256": "a5d946d9c76f86c8fec90859574617199c0e593e7346d10ecd4e9593a3ffc03e",
+      "size_bytes": 1247,
+      "source_relpath": "source.zip!/models/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/adfcnn/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0,
+      "source_relpath": "source.zip!/models/adfcnn/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/adfcnn/adapter.py",
+      "sha256": "8a4b98ed12f17fbf2343249f29f8b446b931adeaae04863fe250854f2e037d76",
+      "size_bytes": 455,
+      "source_relpath": "source.zip!/models/adfcnn/adapter.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/adfcnn/adfcnn.py",
+      "sha256": "a73de87f68bdc247dfa529aa36682d984ba12d1521cb887a9a8aee7855c97a12",
+      "size_bytes": 4787,
+      "source_relpath": "source.zip!/models/adfcnn/adfcnn.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/base.py",
+      "sha256": "8f337c2f09d6c7ab02c23eeb2eccaf8f0e8c34c408c3eefd4ff94b817b568e59",
+      "size_bytes": 6690,
+      "source_relpath": "source.zip!/models/base.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/cbramod/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0,
+      "source_relpath": "source.zip!/models/cbramod/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/cbramod/adapter.py",
+      "sha256": "0f7cdf1155c734a5183bc3d50684a718758798cc0673eb6051b0c52b39ac2e64",
+      "size_bytes": 12305,
+      "source_relpath": "source.zip!/models/cbramod/adapter.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/cbramod/cbramod.py",
+      "sha256": "c869f6137dec21cc79d54eb6aded053f2cc087b08c53239d812863e04be65e38",
+      "size_bytes": 4591,
+      "source_relpath": "source.zip!/models/cbramod/cbramod.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/cbramod/criss_cross_transformer.py",
+      "sha256": "90e90b8c98ca7eb543c44e32afc29674d3f71cb090692ad9f82db3a43edf334c",
+      "size_bytes": 8521,
+      "source_relpath": "source.zip!/models/cbramod/criss_cross_transformer.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/eegnet/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0,
+      "source_relpath": "source.zip!/models/eegnet/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/eegnet/adapter.py",
+      "sha256": "80be059dd56d836def63ba55846823b3c9d4e0f5da96f7106e714eb630b71789",
+      "size_bytes": 488,
+      "source_relpath": "source.zip!/models/eegnet/adapter.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/eegnet/residual_eegnet.py",
+      "sha256": "424a5e7a0f6cefd5a8ca9c3730d3b693908e8a03915b0e96e6fad51a7de67bb8",
+      "size_bytes": 2334,
+      "source_relpath": "source.zip!/models/eegnet/residual_eegnet.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/ifnet/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0,
+      "source_relpath": "source.zip!/models/ifnet/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/ifnet/adapter.py",
+      "sha256": "0a19a2f011c9b7ca10a57e92f06b5dbd42eea5de4aa1f38ffb7b116dcdb317eb",
+      "size_bytes": 1061,
+      "source_relpath": "source.zip!/models/ifnet/adapter.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/ifnet/ifnet.py",
+      "sha256": "63e610203926052235a77dff8b4d8cf46264a1a1b25f8b0d3c07f90bc5b288a3",
+      "size_bytes": 7411,
+      "source_relpath": "source.zip!/models/ifnet/ifnet.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/labram/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0,
+      "source_relpath": "source.zip!/models/labram/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/labram/adapter.py",
+      "sha256": "855b267999a6a201797fed44b6f990ad5035b716f3925e99f846e6f385b3a270",
+      "size_bytes": 5115,
+      "source_relpath": "source.zip!/models/labram/adapter.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/labram/modeling_finetune.py",
+      "sha256": "b559c1310a508b9a05987b53b80c982e25b937a2d7c13e8d2f5a69bd77a92df3",
+      "size_bytes": 21372,
+      "source_relpath": "source.zip!/models/labram/modeling_finetune.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/labram/montage.py",
+      "sha256": "044dc4ed1d7c4259a3a69ca9dfc27b23e37f4790c924e4179ed5d19861283e86",
+      "size_bytes": 1679,
+      "source_relpath": "source.zip!/models/labram/montage.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/labram/optim_factory.py",
+      "sha256": "7f82eeef697f6abc5a1c76e5e6be0087a42c95656d89a6b7d46b8216d246e1ab",
+      "size_bytes": 7423,
+      "source_relpath": "source.zip!/models/labram/optim_factory.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/mirepnet/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0,
+      "source_relpath": "source.zip!/models/mirepnet/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/mirepnet/adapter.py",
+      "sha256": "673cb8cbc6e37a81ecc6122fabb3d49d3ad7a51c88f4fbc4b77a62d770c44d8f",
+      "size_bytes": 3498,
+      "source_relpath": "source.zip!/models/mirepnet/adapter.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/mirepnet/lora.py",
+      "sha256": "5594dcb42ed6ff95e07feb76600653c21c7609477f8ceaac198735ab050ad2f3",
+      "size_bytes": 6796,
+      "source_relpath": "source.zip!/models/mirepnet/lora.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/mirepnet/mlm.py",
+      "sha256": "82ef54f166a050a0300b9300c73388daa6707216ad438c60105d0accd083933c",
+      "size_bytes": 8030,
+      "source_relpath": "source.zip!/models/mirepnet/mlm.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/mirepnet/mmd.py",
+      "sha256": "e06e8a9e94b5a59fe87fc2a1f0bb41a1c85146d9c8e3bda145959d8cea9bc4cd",
+      "size_bytes": 3684,
+      "source_relpath": "source.zip!/models/mirepnet/mmd.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/neurogpt/__init__.py",
+      "sha256": "3df38d39fbd554983dded841984c3b7626058f54814866065d8a3dd88849745b",
+      "size_bytes": 166,
+      "source_relpath": "source.zip!/models/neurogpt/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/neurogpt/adapter.py",
+      "sha256": "0ee4f1dad9c9981fe899f3e91777acac3916d144c98a3432aa56203cdc4fd586",
+      "size_bytes": 3179,
+      "source_relpath": "source.zip!/models/neurogpt/adapter.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/neurogpt/neurogpt.py",
+      "sha256": "82d4aa6a6ed366f0b20f3d4ba36c1bfb9b3576d9fd453d59563b68c1eae7b74b",
+      "size_bytes": 12111,
+      "source_relpath": "source.zip!/models/neurogpt/neurogpt.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/universal_brain/__init__.py",
+      "sha256": "b3313498ca997116940b74dd330b703676dd266787bc87f17f6e0f378b24bc6f",
+      "size_bytes": 281,
+      "source_relpath": "source.zip!/models/universal_brain/__init__.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/universal_brain/adapter.py",
+      "sha256": "9505ae8ca2c2e3b7da166aeb0f317861f2854092992d299d4a18f9abceef737d",
+      "size_bytes": 12902,
+      "source_relpath": "source.zip!/models/universal_brain/adapter.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/universal_brain/compat.py",
+      "sha256": "1da010fff325aa51594f0355df84d0f5081f92b638fe0486a8e2e91e954bf89b",
+      "size_bytes": 4046,
+      "source_relpath": "source.zip!/models/universal_brain/compat.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/universal_brain/model.py",
+      "sha256": "e5f6d422c4c06f61ad695b6ef219e35b0842f19469072b19885176fb8278ddc1",
+      "size_bytes": 3274,
+      "source_relpath": "source.zip!/models/universal_brain/model.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/universal_brain/montage.py",
+      "sha256": "6fd286bcc949f7e2f2ebf0626cf93e2264d8f79d14fadb16e642625ac54797e2",
+      "size_bytes": 2257,
+      "source_relpath": "source.zip!/models/universal_brain/montage.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "source_snapshot/models/universal_brain/preprocessing.py",
+      "sha256": "e4af0af82519d962cb9194a4cbb3bba55994c82e58b348f8d32e8bcd968035cc",
+      "size_bytes": 6071,
+      "source_relpath": "source.zip!/models/universal_brain/preprocessing.py",
+      "tracking": "zip_member"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "verify.py",
+      "sha256": "c8b85eb0634fcc362d2e10fa3a4646ebd4e3348689dcf804226f8faf34db5ac1",
+      "size_bytes": 548,
+      "source_relpath": "verify.py",
+      "tracking": "no_git"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "wcc_p.md",
+      "sha256": "ee2f8d2b65d4fe90b04ba701d833fe41f981e4e97a69161eaf50406635444a21",
+      "size_bytes": 7416,
+      "source_relpath": "wcc_p.md",
+      "tracking": "no_git"
+    }
+  ],
+  "snapshot": "wcc_explicit_lr_v1",
+  "source_git": {
+    "dirty_state": "unavailable",
+    "source_git_sha": null,
+    "status_entry_count": null,
+    "type": "no_git_metadata"
+  },
+  "source_path": "/data/llx/BigSmallcollab/migrations/wcc_explicit_lr_v1",
+  "source_zip": {
+    "excluded_members": [
+      {
+        "path": "data/._seed_eegmat_source.py",
+        "reason": "resource_fork"
+      }
+    ],
+    "included_member_count": 130,
+    "member_count": 131,
+    "sha256": "c5e232a187d2a9233e133dda14ed5722ddc3b45a8aea6886e412b8e0fb3c02ea",
+    "size_bytes": 309142
+  }
+}

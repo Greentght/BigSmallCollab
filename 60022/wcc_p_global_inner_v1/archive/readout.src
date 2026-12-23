@@ -1,0 +1,47 @@
+    with torch.no_grad():
+        def read(model,x,original):
+            vals=[]; aux=[]
+            hook=classifier(model,student_name).register_forward_hook(lambda m,i,z: vals.append(z.detach().flatten(1).clone()))
+            for chunk in x.split(s_batch):
+                v=chunk.to(device)
+                if original:
+                    s_adapter.forward(model,v)
+                    aux.append(take(head,len(v))[0])
+                else:model(v)
+            hook.remove()
+            return (torch.cat(vals),torch.cat(aux)) if original else torch.cat(vals)
+        a,b=read(s_model,s_x_cal,True)
+        u,v=read(s_model,s_x_test,True)
+        std=[float(i.double().std(unbiased=False)) for i in (a,b)]
+        check(all(math.isfinite(i) and i>=1e-8 for i in std),'invalid training std')
+        scale=std[0]/std[1]
+        orig={k:t.clone() for k,t in head.readout.state_dict().items()}
+        acc=[];ba=[];errors=[]
+        y=torch.tensor(split['y_test'],device=device)
+        for mult in (1.,scale):
+            head.readout.load_state_dict({k:t*mult for k,t in orig.items()})
+            for beta in (.3,.4,.5,.6,.7):
+                native=fold(s_model,head,student_name,'cam',alpha=beta)
+                check(sum(t.numel() for t in native.parameters())==architecture['student_parameters'],'fold size')
+                folded=read(native,s_x_test,False)
+                linear=(1-beta)*u+beta*mult*v
+                diff=float((folded-linear).abs().max())
+                check(diff<1e-4 and torch.equal(folded.argmax(1),linear.argmax(1)),f'fold {mult} {beta} {diff}')
+                errors.append(diff)
+                hit=folded.argmax(1)==y
+                acc.append(100*int(hit.sum())/len(y))
+                ba.append(float(np.mean([100*int(hit[y==c].sum())/int((y==c).sum()) for c in range(classes)])))
+                del native
+        head.close()
+        out.mkdir(parents=True,exist_ok=True)
+        np.savez(out/'scores.tmp.npz',main_train=a.cpu().numpy(),aux_train=b.cpu().numpy(),main_val=u.cpu().numpy(),aux_val=v.cpu().numpy(),
+            y_train=split['y_cal'],y_val=split['y_test'],train=cal_uids,val=split['val'])
+        (out/'scores.tmp.npz').replace(out/'scores.npz')
+        f.write_json(out/'train.json',dict(history=history,diagnostics=diagnostics,guard=guard.stats,model=s_trace,
+            prep=s_prep,params=s_native,module=module,head_lr=head_lr,protocol=protocol,architecture=architecture,
+            environment=dict(torch=torch.__version__,cuda=torch.version.cuda,numpy=np.__version__,scipy=scipy.__version__,sklearn=sklearn.__version__,python=sys.version)))
+        writejson(out/'done.json',dict(identity=ident,student=student_name,tau=tau,lam=lam,scale=scale,error=max(errors),
+            acc=acc,ba=ba,main=100*int((u.argmax(1)==y).sum())/len(y),aux=100*int((v.argmax(1)==y).sum())/len(y),
+            scores=f.sha(out/'scores.npz'),train_sha=f.sha(out/'train.json'),seconds=time.monotonic()-started))
+        print('PASS',out,'max_err',max(errors),flush=True)
+

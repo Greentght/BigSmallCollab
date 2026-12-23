@@ -1,0 +1,221 @@
+{
+  "description": "MI-001-only WCC LOSO pilot source files; separate from the full five-task preparation snapshot.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 13504085,
+    "excluded_count": 872,
+    "excluded_suffixes": {
+      ".csv": {
+        "bytes": 664614,
+        "count": 4
+      },
+      ".json": {
+        "bytes": 1332271,
+        "count": 8
+      },
+      ".md": {
+        "bytes": 783449,
+        "count": 80
+      },
+      ".patch": {
+        "bytes": 3765,
+        "count": 1
+      },
+      ".py": {
+        "bytes": 8971517,
+        "count": 631
+      },
+      ".sh": {
+        "bytes": 16407,
+        "count": 6
+      },
+      ".yaml": {
+        "bytes": 1720585,
+        "count": 140
+      },
+      "<none>": {
+        "bytes": 11477,
+        "count": 2
+      }
+    },
+    "included_untracked_bytes": 54537,
+    "included_untracked_files": [
+      "experiments/bidir/audit_wcc_loso_p001_pilot.py",
+      "experiments/bidir/loso_p001_inputs.py",
+      "experiments/bidir/loso_p001_report.py",
+      "experiments/bidir/queue_wcc_loso_p001.py",
+      "experiments/bidir/queue_wcc_loso_p001_v2.py",
+      "experiments/bidir/run_wcc_loso_p001.py",
+      "experiments/bidir/test_loso_p001_inputs.py"
+    ],
+    "regular_bytes": 13732367,
+    "regular_files": 887,
+    "selected_bytes": 228282,
+    "selected_count": 15,
+    "source_like_bytes": 13717125,
+    "source_like_files": 884,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 15,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 228282,
+  "selected_file_count": 15,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_basis.py",
+      "sha256": "276f81a8ed8dbfe7f08ca7aade8c25f7c9a191ca1c2c5fedd9974947bda5800c",
+      "size_bytes": 16450,
+      "source_relpath": "collab/wcc_basis.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_final_adfcnn.py",
+      "sha256": "8ce87950ba111c9e6726458530607697e07c77081789c4630f821c12f8e5e67e",
+      "size_bytes": 11723,
+      "source_relpath": "collab/wcc_final_adfcnn.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "collab/wcc_shared_residual.py",
+      "sha256": "1e7d9c17d286248311e8b95cb233a9fa966455be2401ab38310f5b14bfc031a5",
+      "size_bytes": 22288,
+      "source_relpath": "collab/wcc_shared_residual.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "config.py",
+      "sha256": "aab4775234c5f8d39fc508d2f74ce064a808112e6a6acb25dbe762db96f0e17f",
+      "size_bytes": 8194,
+      "source_relpath": "config.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "data/loso_alexmi.py",
+      "sha256": "99c7884b6a4f3e7dec2a018f5addeb31da603d1b51e4a972aad151c2b9ab5329",
+      "size_bytes": 37293,
+      "source_relpath": "data/loso_alexmi.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "data/loso_source.py",
+      "sha256": "98c1d14d39b75ca40630842e8d46ef611c08ff15f6b181456757edd109cb8d8f",
+      "size_bytes": 63301,
+      "source_relpath": "data/loso_source.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "data/split.py",
+      "sha256": "feb21e501334367e4badf122d45e870ce770f5996efbf03239a19eb577527515",
+      "size_bytes": 10293,
+      "source_relpath": "data/split.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_wcc_loso_p001_pilot.py",
+      "sha256": "3302d635f77b9d89f473423a94d0ce001a456f32ae3b02555e0a0773d7b83c8d",
+      "size_bytes": 2514,
+      "source_relpath": "experiments/bidir/audit_wcc_loso_p001_pilot.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/loso_p001_inputs.py",
+      "sha256": "4e71e34814471ef9a223ce61a59eeaf2dffc80ea814829370a993fad27a0301d",
+      "size_bytes": 12538,
+      "source_relpath": "experiments/bidir/loso_p001_inputs.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/loso_p001_report.py",
+      "sha256": "b8b6451c950f1ae5df208a9deb5162b4485b6c08bc492b822e42025332054f6d",
+      "size_bytes": 14483,
+      "source_relpath": "experiments/bidir/loso_p001_report.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_wcc_loso_p001.py",
+      "sha256": "0870f0281f15107f3bbde04529907e6d80c4a422f0a28469ae1302f434704c55",
+      "size_bytes": 4427,
+      "source_relpath": "experiments/bidir/queue_wcc_loso_p001.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_wcc_loso_p001_v2.py",
+      "sha256": "0178b95537deb55204c86b5a60aad98ad908729cc1659888cd086f615b3b2b7c",
+      "size_bytes": 6156,
+      "source_relpath": "experiments/bidir/queue_wcc_loso_p001_v2.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_bidir_loso.py",
+      "sha256": "ad9b4d8105855938144a2f39ff8713c427321a252d209f6b59f1cda0b24ebc30",
+      "size_bytes": 4203,
+      "source_relpath": "experiments/bidir/run_bidir_loso.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_wcc_loso_p001.py",
+      "sha256": "d38034094914df243cdfb4a81d8d132447f4afe4058856033bd3fc5c6042d8ff",
+      "size_bytes": 12365,
+      "source_relpath": "experiments/bidir/run_wcc_loso_p001.py",
+      "tracking": "untracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/test_loso_p001_inputs.py",
+      "sha256": "625eec2f90e790a45c41ea5dc3c18c08c53c08ce2b7e00aed9014b3eb5113afe",
+      "size_bytes": 2054,
+      "source_relpath": "experiments/bidir/test_loso_p001_inputs.py",
+      "tracking": "untracked"
+    }
+  ],
+  "snapshot": "wcc_loso_p001_v1",
+  "source_git": {
+    "dirty_state": "dirty",
+    "excluded_untracked_count": 0,
+    "included_untracked_files": [
+      "experiments/bidir/audit_wcc_loso_p001_pilot.py",
+      "experiments/bidir/loso_p001_inputs.py",
+      "experiments/bidir/loso_p001_report.py",
+      "experiments/bidir/queue_wcc_loso_p001.py",
+      "experiments/bidir/queue_wcc_loso_p001_v2.py",
+      "experiments/bidir/run_wcc_loso_p001.py",
+      "experiments/bidir/test_loso_p001_inputs.py"
+    ],
+    "source_git_sha": "41b15276a43f13284de7bf4bc4e64ec22265d7aa",
+    "status_entries_sha256": "6bf04511d8fd78194fa15c9d0b3af6bcc4b791f54824a6a9c631703e08d79b3a",
+    "status_entry_count": 7,
+    "tracked_change_entry_count": 0,
+    "type": "git_worktree",
+    "untracked_entry_count": 7
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/wcc_loso_p001_v1",
+  "source_zip": null
+}

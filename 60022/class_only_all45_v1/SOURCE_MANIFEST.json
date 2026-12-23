@@ -1,0 +1,221 @@
+{
+  "description": "WCC non-CAM/class-only control code, plans and tests.",
+  "embedded_source_git_sha": null,
+  "exclusion_summary": {
+    "excluded_bytes": 11137494,
+    "excluded_count": 919,
+    "excluded_suffixes": {
+      ".csv": {
+        "bytes": 664614,
+        "count": 4
+      },
+      ".json": {
+        "bytes": 20113,
+        "count": 4
+      },
+      ".md": {
+        "bytes": 810321,
+        "count": 92
+      },
+      ".patch": {
+        "bytes": 3765,
+        "count": 1
+      },
+      ".py": {
+        "bytes": 9205229,
+        "count": 683
+      },
+      ".sh": {
+        "bytes": 15925,
+        "count": 5
+      },
+      ".yaml": {
+        "bytes": 406050,
+        "count": 128
+      },
+      "<none>": {
+        "bytes": 11477,
+        "count": 2
+      }
+    },
+    "included_untracked_bytes": 0,
+    "included_untracked_files": [],
+    "regular_bytes": 11795538,
+    "regular_files": 936,
+    "selected_bytes": 658044,
+    "selected_count": 17,
+    "source_like_bytes": 11780296,
+    "source_like_files": 933,
+    "symlink_count": 0,
+    "symlink_paths": []
+  },
+  "host": "60022",
+  "schema_version": 1,
+  "security_scan": {
+    "credential_finding_count": 0,
+    "files_scanned": 17,
+    "patterns_checked": [
+      "private_key_pem",
+      "sshpass",
+      "bearer_credential",
+      "aws_access_key",
+      "github_token",
+      "credential_assignment",
+      "credential_url"
+    ]
+  },
+  "selected_bytes": 658044,
+  "selected_file_count": 17,
+  "selected_files": [
+    {
+      "git_mode": "0o100644",
+      "path": "audit_class_only_all45.py",
+      "sha256": "eb64a40951e4f42fa7545b2d5b2b04664522f54f9682d5eb0f77637efcaed4d4",
+      "size_bytes": 1308,
+      "source_relpath": "audit_class_only_all45.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "audit_class_only_all45_final.py",
+      "sha256": "f0d729b1fdbd4393066ce171b9d6406428299ab28bf2db8d775124cafb8fe36f",
+      "size_bytes": 3435,
+      "source_relpath": "audit_class_only_all45_final.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "configs/methods/all45_nocam_vs_kd.yaml",
+      "sha256": "79e7f99baca49e3e0648301c160e5bad094dfe23d806cf879e63d1cb951c7bfa",
+      "size_bytes": 310566,
+      "source_relpath": "configs/methods/all45_nocam_vs_kd.yaml",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "configs/methods/wcc_final_all45.yaml",
+      "sha256": "703cac1d5d3e54de8ecca18d96a61ebe28fcb36d8cc414d35e815095bd5ef0d3",
+      "size_bytes": 122807,
+      "source_relpath": "configs/methods/wcc_final_all45.yaml",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "configs/methods/wcc_fixed_kdw050_all45.yaml",
+      "sha256": "358aac9cb909021c83d191dc0225630df41bce37fbb7e7c95a48148190a71982",
+      "size_bytes": 111952,
+      "source_relpath": "configs/methods/wcc_fixed_kdw050_all45.yaml",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "docs/all45_nocam_vs_kd.md",
+      "sha256": "c7da5996bb661ddc8e2647a8a41a4388bf43861a4445709c5e4e1be4657bbb26",
+      "size_bytes": 7358,
+      "source_relpath": "docs/all45_nocam_vs_kd.md",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/all45_nocam_vs_kd_protocol.py",
+      "sha256": "10d14f6fc1135d7601b777d96bfd2b0dc78cbffbc0080f838b6ca0f93ed37614",
+      "size_bytes": 19263,
+      "source_relpath": "experiments/bidir/all45_nocam_vs_kd_protocol.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/audit_class_only_all45_report.py",
+      "sha256": "d32be1eff6e538ab2063cbce0578c9e9885ba8a0341b7e49fe3098758326e3a5",
+      "size_bytes": 2279,
+      "source_relpath": "experiments/bidir/audit_class_only_all45_report.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/class_only_all45_train.py",
+      "sha256": "440e4bad69349b987109e425e375f169aa6075c9ef417f9e05f22a79d03bd72f",
+      "size_bytes": 5581,
+      "source_relpath": "experiments/bidir/class_only_all45_train.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/group_class_only_all45.py",
+      "sha256": "637f359ea62c684edf5043603397a06aa069d355104a66e7ef17c2facc3a1719",
+      "size_bytes": 3259,
+      "source_relpath": "experiments/bidir/group_class_only_all45.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_all45_nocam_vs_kd.py",
+      "sha256": "36fa26dbf2b768d0301112f840c4c6e8e5c8896534e7ad33fbc2bf4df8fa2e89",
+      "size_bytes": 11768,
+      "source_relpath": "experiments/bidir/queue_all45_nocam_vs_kd.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/queue_class_only_all45.py",
+      "sha256": "b95c3bf38864fa99e184df0c509628493471b2bbca520f2f1ae51fc96ef79912",
+      "size_bytes": 8673,
+      "source_relpath": "experiments/bidir/queue_class_only_all45.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/report_all45_nocam_vs_kd.py",
+      "sha256": "7361f332802d7deac35d723e6f2ef7fc97c436da1b19ee9c19a6a6726e806324",
+      "size_bytes": 12936,
+      "source_relpath": "experiments/bidir/report_all45_nocam_vs_kd.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/report_class_only_all45.py",
+      "sha256": "51100bb8a46f1e2c81f0833feab23f0402e77cab0d342b47eeaea5eff8a244fa",
+      "size_bytes": 8678,
+      "source_relpath": "experiments/bidir/report_class_only_all45.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/run_all45_nocam_vs_kd.py",
+      "sha256": "df95b97f34e8114742b3fb3aaf7f4302feb0e2b4a7f705f79246d9e74420da65",
+      "size_bytes": 16617,
+      "source_relpath": "experiments/bidir/run_all45_nocam_vs_kd.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "experiments/bidir/watch_class_only_all45_report.py",
+      "sha256": "a55c8b41a767f124c1d0a5aea42a225eb38a6dfc0e81d30d74b98259cb68b481",
+      "size_bytes": 528,
+      "source_relpath": "experiments/bidir/watch_class_only_all45_report.py",
+      "tracking": "tracked"
+    },
+    {
+      "git_mode": "0o100644",
+      "path": "tests/test_all45_nocam_vs_kd.py",
+      "sha256": "32473da9c3ff5564c9c1d8451031b2e954aada67a61f3bd9baaec0355d5c0ec0",
+      "size_bytes": 11036,
+      "source_relpath": "tests/test_all45_nocam_vs_kd.py",
+      "tracking": "tracked"
+    }
+  ],
+  "snapshot": "class_only_all45_v1",
+  "source_git": {
+    "dirty_state": "clean",
+    "excluded_untracked_count": 0,
+    "included_untracked_files": [],
+    "source_git_sha": "7982aa3e671457f8424de0f02705e76ee804fe46",
+    "status_entries_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "status_entry_count": 0,
+    "tracked_change_entry_count": 0,
+    "type": "git_worktree",
+    "untracked_entry_count": 0
+  },
+  "source_path": "/data1/llx/BigSmallcollab/migrations/class_only_all45_v1",
+  "source_zip": null
+}
