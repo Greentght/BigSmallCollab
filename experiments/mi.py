@@ -105,6 +105,45 @@ def _adapter_for(dataset, input_channels, device, exp, head_dropout):
     return get_adapter("neurogpt", device=device, **adapter_cfg), adapter_cfg
 
 
+def _fit_ea(calibration: np.ndarray) -> np.ndarray:
+    """Fit Euclidean alignment from calibration trials only."""
+    x = np.asarray(calibration, dtype=np.float64)
+    if x.ndim != 3:
+        raise ValueError("EA calibration data must have shape (trials, channels, samples)")
+    if x.shape[0] < 2:
+        raise ValueError("EA requires at least two calibration trials")
+    if x.shape[1] < 2 or x.shape[2] < 2:
+        raise ValueError("EA calibration trials need at least two channels and samples")
+
+    covariance = np.mean([np.cov(trial) for trial in x], axis=0)
+    transform = fractional_matrix_power(covariance, -0.5)
+    if np.iscomplexobj(transform):
+        if float(np.max(np.abs(transform.imag))) > 1e-6:
+            raise ValueError("EA whitening matrix has a non-negligible imaginary component")
+        transform = transform.real
+    return np.asarray(transform, dtype=np.float64)
+
+
+def _apply_ea(raw: np.ndarray, transform: np.ndarray) -> np.ndarray:
+    """Apply one calibration-fitted EA transform to trials, returning float32."""
+    x = np.asarray(raw, dtype=np.float64)
+    matrix = np.asarray(transform, dtype=np.float64)
+    if x.ndim != 3:
+        raise ValueError("EA input data must have shape (trials, channels, samples)")
+    if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1]:
+        raise ValueError("EA transform must be a square channel matrix")
+    if x.shape[1] != matrix.shape[1]:
+        raise ValueError(
+            f"EA transform has {matrix.shape[1]} channels but input has {x.shape[1]}"
+        )
+    return np.einsum("ij,njt->nit", matrix, x, optimize=True).astype(np.float32)
+
+
+def _sha256_array(value: np.ndarray) -> str:
+    """Use the project's canonical dtype/shape/contiguous-bytes array identity."""
+    return array_sha(value)
+
+
 def _prepare_mirepnet_input(
     dataset: str, raw_cal: np.ndarray, raw_test: np.ndarray, adapter
 ) -> tuple[np.ndarray, np.ndarray, str]:
