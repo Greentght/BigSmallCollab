@@ -51,6 +51,21 @@ class ReferenceStream:
         self.offset, self.steps = state["offset"], state["steps"]
 
 
+class CPUInferenceOnlyStream:
+    # Legacy paired replay is defined by CUDA counter offsets.
+    def use(self, batch):
+        raise RuntimeError(
+            "legacy paired RNG replay supports CPU inference only; train with CUDA"
+        )
+
+    def save(self):
+        return {"runtime": "cpu_inference_only"}
+
+    def load(self, state):
+        if state != {"runtime": "cpu_inference_only"}:
+            raise ValueError("invalid CPU inference-only RNG state")
+
+
 class IsolatedStream:
     def __init__(self, rng):
         self.rng = rng
@@ -117,6 +132,29 @@ def build(name, dataset, split, classes, seed, device, reference):
     if rng_recipe["implementation"] != "legacy_pair_global_stream_v1":
         raise ValueError("Unknown retained CE randomness implementation")
     names = identity["pair"].split("_")
+    if device.type == "cpu":
+        if name not in names:
+            raise ValueError("Model does not belong to its retained CE anchor")
+        own = names.index(name)
+        channels = int(split["x_cal_raw"].shape[1])
+        with fixed.initialization_rng(seed, device):
+            adapters = [
+                adapter(n, dataset, channels, device, reference["parameters"])
+                for n in names
+            ]
+            models = [item.build(classes) for item in adapters]
+        selected = models[own]
+        return (
+            adapters[own],
+            selected,
+            CPUInferenceOnlyStream(),
+            dict(
+                source_protocol=rng_recipe,
+                runtime="cpu_inference_only",
+                anchor_pair=identity["pair"],
+                initial_model_sha256=fixed.state_hash(selected),
+            ),
+        )
     if name not in names:
         raise ValueError("Model does not belong to its retained CE anchor")
     own = names.index(name)
