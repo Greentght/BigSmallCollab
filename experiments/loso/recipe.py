@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import copy
 from functools import lru_cache
+from pathlib import Path
 
 from experiments.registry import MI, Registry, digest, require
 
 from .data import SEEDS, SUBJECTS
 
+LOSO_FINAL = Path(__file__).resolve().parents[2] / "configs/paper_loso_40c4e44/final"
 PROFILE = "wcc_p_loso_v1_subject_holdout"
 PAIR_METHODS = ("vanilla_kd", "logit_std", "fitnets", "dlink")
 REGISTRY_METHODS = ("student_ce", "teacher_ce_100", "cg_tkd", "tkd")
@@ -32,10 +34,10 @@ def _loso_protocol(protocol, dataset):
 
 
 def _native_pair(dataset, teacher, student):
-    teacher_row = Registry(selection=("teacher_ce_100", dataset, teacher)).plan(
+    teacher_row = Registry(directory=LOSO_FINAL, paper_scope=False, selection=("teacher_ce_100", dataset, teacher)).plan(
         "teacher_ce_100", dataset, teacher, 1, SEEDS[0]
     )
-    student_row = Registry(selection=("student_ce", dataset, student)).plan(
+    student_row = Registry(directory=LOSO_FINAL, paper_scope=False, selection=("student_ce", dataset, student)).plan(
         "student_ce", dataset, student, 1, SEEDS[0]
     )
     require(
@@ -67,7 +69,7 @@ def _resolve(method, dataset, key):
                 and key.split("_")[1] in ("ifnet", "eegnet", "adfcnn"),
                 "unknown teacher/student pair",
             )
-        base = Registry(selection=(method, dataset, key)).plan(
+        base = Registry(directory=LOSO_FINAL, paper_scope=False, selection=(method, dataset, key)).plan(
             method, dataset, key, 1, SEEDS[0]
         )
         row = {
@@ -84,7 +86,7 @@ def _resolve(method, dataset, key):
         require(key.startswith("mirepnet_"), "Temporal-CE uses its retained pair recipe")
         student = key.split("_", 1)[1]
         require(student in ("ifnet", "eegnet", "adfcnn"), "unknown student")
-        base = Registry(selection=("cg_tkd", dataset, key)).plan(
+        base = Registry(directory=LOSO_FINAL, paper_scope=False, selection=("cg_tkd", dataset, key)).plan(
             "cg_tkd", dataset, key, 1, SEEDS[0]
         )
         params = base["params"]

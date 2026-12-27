@@ -58,13 +58,21 @@ def _package_versions(names):
     return versions
 
 
-def preflight(plan, device_kind):
+def _needs_mirepnet_helper(plan):
+    return (
+        "mirepnet" in plan.get("native", {})
+        and plan.get("method") not in ("student_ce", "temporal_ce")
+    )
+
+
+def preflight_many(plans, device_kind):
+    require(plans, "run selection is empty")
+    require(device_kind in ("cpu", "cuda"), "unsupported device kind")
     required = ["numpy", "scipy", "torch", "scikit-learn", "mne", "threadpoolctl"]
     missing = [
-        name for name in required
-        if importlib.util.find_spec(
-            "sklearn" if name == "scikit-learn" else name
-        ) is None
+        name
+        for name in required
+        if importlib.util.find_spec("sklearn" if name == "scikit-learn" else name) is None
     ]
     require(not missing, "missing runtime packages: " + ", ".join(missing))
     if device_kind == "cuda":
@@ -72,13 +80,9 @@ def preflight(plan, device_kind):
             "CUDA_VISIBLE_DEVICES" not in os.environ,
             "use physical GPU IDs and unset CUDA_VISIBLE_DEVICES",
         )
+        require(torch.cuda.is_available(), "CUDA is unavailable in the active interpreter")
     versions = _package_versions(required)
-    method = plan["method"]
-    needs_mirepnet_helper = (
-        "mirepnet" in plan.get("native", {})
-        and method not in ("student_ce", "temporal_ce")
-    )
-    if needs_mirepnet_helper:
+    if any(_needs_mirepnet_helper(plan) for plan in plans):
         helper = os.environ.get("MIREPNET_PYTHON")
         require(
             bool(helper),
@@ -91,9 +95,14 @@ def preflight(plan, device_kind):
             "'scipy':scipy.__version__,'mne':mne.__version__},sort_keys=True))"
         )
         try:
-            helper_info = json.loads(subprocess.check_output(
-                [helper, "-B", "-c", probe], text=True, stderr=subprocess.STDOUT, timeout=30
-            ))
+            helper_info = json.loads(
+                subprocess.check_output(
+                    [helper, "-B", "-c", probe],
+                    text=True,
+                    stderr=subprocess.STDOUT,
+                    timeout=30,
+                )
+            )
         except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
             raise RuntimeError("MIREPNET_PYTHON preflight failed") from error
         expected = {"numpy": "1.24.4", "scipy": "1.11.4", "mne": "1.6.1"}
@@ -106,6 +115,10 @@ def preflight(plan, device_kind):
         for name, value in actual.items():
             versions["mirepnet_helper_" + name] = value
     return versions
+
+
+def preflight(plan, device_kind):
+    return preflight_many([plan], device_kind)
 
 
 def _gpu_snapshot():
@@ -126,41 +139,50 @@ def _gpu_snapshot():
     return result
 
 
-def choose_gpu(requested=None):
-    free = _gpu_snapshot()
-    primary = {index: free[index] for index in range(1, 7)}
-    eligible = {index: value for index, value in primary.items() if value >= GPU_MIN_FREE_MIB}
-    fallback_allowed = not eligible and all(value < GPU_MIN_FREE_MIB for value in primary.values())
-    if requested is None:
-        if eligible:
-            chosen = max(eligible, key=lambda index: free[index])
-        elif fallback_allowed and free[0] >= GPU_MIN_FREE_MIB:
-            chosen = 0
+def choose_gpu(requested=None, *, wait=True, poll_seconds=30):
+    require(type(poll_seconds) in (int, float) and poll_seconds > 0,
+            "GPU polling interval must be positive")
+    while True:
+        free = _gpu_snapshot()
+        primary = {index: free[index] for index in range(1, 7)}
+        eligible = {index: value for index, value in primary.items()
+                    if value >= GPU_MIN_FREE_MIB}
+        fallback_allowed = not eligible and all(
+            value < GPU_MIN_FREE_MIB for value in primary.values()
+        )
+        chosen = None
+        if requested is None:
+            if eligible:
+                chosen = max(eligible, key=lambda index: free[index])
+            elif fallback_allowed and free[0] >= GPU_MIN_FREE_MIB:
+                chosen = 0
         else:
-            raise RuntimeError(
-                "no LOSO GPU satisfies the 8192 MiB dispatch requirement; wait and retry"
-            )
-    else:
-        require(type(requested) is int and 0 <= requested <= 6, "GPU must be a physical ID 0-6")
-        chosen = requested
-        if chosen == 0:
-            require(
-                fallback_allowed,
-                "GPU0 is reserved until all physical GPUs 1-6 have under 8192 MiB free",
-            )
-        else:
-            require(
-                free[chosen] >= GPU_MIN_FREE_MIB,
-                f"GPU{chosen} has less than 8192 MiB free; wait and retry",
-            )
-    return chosen, {
-        "policy": "memory_first_7002_loso",
-        "selected_gpu": chosen,
-        "free_memory_mib_at_dispatch": free[chosen],
-        "gpu_free_memory_mib": {str(k): v for k, v in sorted(free.items())},
-        "minimum_free_memory_mib": GPU_MIN_FREE_MIB,
-        "gpu0_fallback_allowed": fallback_allowed,
-    }
+            require(type(requested) is int and 0 <= requested <= 6,
+                    "GPU must be a physical ID 0-6")
+            if requested == 0:
+                if fallback_allowed and free[0] >= GPU_MIN_FREE_MIB:
+                    chosen = 0
+            elif free[requested] >= GPU_MIN_FREE_MIB:
+                chosen = requested
+        if chosen is not None:
+            return chosen, {
+                "policy": "memory_first_7002_loso",
+                "selected_gpu": chosen,
+                "free_memory_mib_at_dispatch": free[chosen],
+                "gpu_free_memory_mib": {str(k): v for k, v in sorted(free.items())},
+                "minimum_free_memory_mib": GPU_MIN_FREE_MIB,
+                "gpu0_fallback_allowed": fallback_allowed,
+            }
+        message = (
+            "no LOSO GPU currently satisfies the 8192 MiB dispatch rule"
+            if requested is None
+            else f"requested GPU{requested} is not currently eligible"
+        )
+        if not wait:
+            raise RuntimeError(message + "; wait and retry")
+        print(message + f"; checking again in {poll_seconds}s (Ctrl-C to stop)",
+              file=sys.stderr, flush=True)
+        time.sleep(poll_seconds)
 
 
 def _make_task(plan, device):
@@ -261,23 +283,149 @@ def _environment(packages, device, schedule):
     }
 
 
+def _effective_entry(entry, attempt_suffix=None):
+    if attempt_suffix is None:
+        return entry
+    require(
+        isinstance(attempt_suffix, str)
+        and RUN_ID_RE.fullmatch(attempt_suffix) is not None,
+        "attempt suffix must be a nonempty run-ID-safe string",
+    )
+    effective = f"{entry['run_id']}-attempt-{attempt_suffix}"
+    require(
+        RUN_ID_RE.fullmatch(effective) is not None,
+        "attempt run ID exceeds the 100-character limit",
+    )
+    return dict(entry, run_id=effective)
+
+
 def _require_run_context(run_id, confirm):
     require(RUN_ID_RE.fullmatch(run_id) is not None, "invalid run ID")
     require(confirm, "run requires --confirm-train")
     require(bool(os.environ.get("TMUX")), "run requires a named tmux session")
 
 
-def run_entry(entry, *, confirm=False, device_kind="cuda", requested_gpu=None):
+class QueuePreflightError(ValueError):
+    def __init__(self, summary):
+        self.summary = summary
+        super().__init__(json.dumps(summary, ensure_ascii=False, sort_keys=True))
+
+
+def prepare_run_batch(
+    entries,
+    *,
+    confirm,
+    device_kind,
+    requested_gpu=None,
+    resume=False,
+    attempt_suffix=None,
+):
+    """Validate the whole selected batch before the first run can reserve output."""
+    require(entries, "run selection is empty")
+    from .plan import validate_entry_recipe
+
+    canonical_entries = list(entries)
+    for entry in canonical_entries:
+        plan = entry["resolved_plan"]
+        require(entry["entry_sha256"] == digest(plan),
+                f"selected plan entry checksum mismatch: {entry['run_id']}")
+        validate_entry_recipe(entry, plan["suite_id"])
+    effective_entries = [
+        _effective_entry(entry, attempt_suffix) for entry in canonical_entries
+    ]
+    effective_ids = [entry["run_id"] for entry in effective_entries]
+    require(len(effective_ids) == len(set(effective_ids)), "selected batch has duplicate run IDs")
+    for entry in effective_entries:
+        _require_run_context(entry["run_id"], confirm)
+
+    packages = preflight_many(
+        [entry["resolved_plan"] for entry in effective_entries], device_kind
+    )
+    if device_kind == "cpu":
+        require(requested_gpu is None, "CPU run cannot specify a GPU")
+        for entry in effective_entries:
+            plan = entry["resolved_plan"]
+            require(
+                all(
+                    spec.get("randomness", {}).get("implementation")
+                    != "legacy_pair_global_stream_v1"
+                    for spec in plan.get("native", {}).values()
+                ),
+                "legacy paired RNG replay requires CUDA for training; CPU is inference-only",
+            )
+    require(
+        os.environ.get("BSC_DATA_ROOT")
+        and os.environ.get("BSC_ARTIFACT_ROOT")
+        and os.environ.get("BSC_PRETRAINED_WEIGHTS"),
+        "set BSC_DATA_ROOT, BSC_ARTIFACT_ROOT and BSC_PRETRAINED_WEIGHTS before run",
+    )
+
+    runnable, skipped, blocked = [], [], []
+    for entry in effective_entries:
+        run_id = entry["run_id"]
+        report_path = require_report_output(REPORTS / "runs" / (run_id + ".json"))
+        folder = require_external_output(ARTIFACTS / "runs" / run_id)
+        occupied = folder.exists() or report_path.exists()
+        if not occupied:
+            runnable.append(entry)
+            continue
+        if resume:
+            try:
+                verified = verify_entry(entry)
+                skipped.append({"run_id": run_id, "state": "verified-success",
+                                "primary_accuracy_percent": verified["primary_accuracy_percent"]})
+            except Exception as error:
+                blocked.append({
+                    "run_id": run_id,
+                    "state": "occupied-invalid-or-incomplete",
+                    "error": f"{type(error).__name__}: {error}",
+                })
+        else:
+            blocked.append({
+                "run_id": run_id,
+                "state": "already-exists",
+                "folder_exists": folder.exists(),
+                "report_exists": report_path.exists(),
+            })
+    if blocked:
+        raise QueuePreflightError({
+            "status": "blocked-before-run",
+            "selected_count": len(effective_entries),
+            "attempt_suffix": attempt_suffix,
+            "resume": bool(resume),
+            "skipped_verified": skipped,
+            "blocked": blocked,
+            "hint": (
+                "Use --resume to skip verified successes. Preserve failed or damaged runs "
+                "and retry them with a new --attempt-suffix."
+            ),
+        })
+    return {"entries": runnable, "skipped_verified": skipped, "packages": packages}
+
+
+def run_entry(
+    entry,
+    *,
+    confirm=False,
+    device_kind="cuda",
+    requested_gpu=None,
+    packages=None,
+):
     run_id = entry["run_id"]
     plan = entry["resolved_plan"]
     _require_run_context(run_id, confirm)
     require(entry["entry_sha256"] == digest(plan), "selected plan entry checksum mismatch")
-    packages = preflight(plan, device_kind)
+    if packages is None:
+        packages = preflight(plan, device_kind)
+    elif not _needs_mirepnet_helper(plan):
+        packages = {
+            key: value
+            for key, value in packages.items()
+            if not key.startswith("mirepnet_helper_")
+        }
     if device_kind == "cpu":
-        native_specs = [
-            plan["native"][name]
-            for name in plan.get("native", {})
-        ]
+        require(requested_gpu is None, "CPU run cannot specify a GPU")
+        native_specs = plan.get("native", {}).values()
         require(
             all(
                 spec.get("randomness", {}).get("implementation")
@@ -286,14 +434,46 @@ def run_entry(entry, *, confirm=False, device_kind="cuda", requested_gpu=None):
             ),
             "legacy paired RNG replay requires CUDA for training; CPU is inference-only",
         )
+        device = torch.device("cpu")
+        schedule = {
+            "policy": "cpu_single_thread",
+            "selected_gpu": None,
+            "free_memory_mib_at_dispatch": None,
+        }
+        require(
+            os.environ.get("BSC_DATA_ROOT")
+            and os.environ.get("BSC_ARTIFACT_ROOT")
+            and os.environ.get("BSC_PRETRAINED_WEIGHTS"),
+            "set BSC_DATA_ROOT, BSC_ARTIFACT_ROOT and BSC_PRETRAINED_WEIGHTS before run",
+        )
+        report_path = require_report_output(REPORTS / "runs" / (run_id + ".json"))
+        folder = require_external_output(ARTIFACTS / "runs" / run_id)
+        require(
+            not folder.exists() and not report_path.exists(),
+            "run or report already exists; use --resume only for verified success or --attempt-suffix for a new attempt",
+        )
+    else:
+        require(
+            os.environ.get("BSC_DATA_ROOT")
+            and os.environ.get("BSC_ARTIFACT_ROOT")
+            and os.environ.get("BSC_PRETRAINED_WEIGHTS"),
+            "set BSC_DATA_ROOT, BSC_ARTIFACT_ROOT and BSC_PRETRAINED_WEIGHTS before run",
+        )
+        report_path = require_report_output(REPORTS / "runs" / (run_id + ".json"))
+        folder = require_external_output(ARTIFACTS / "runs" / run_id)
+        require(
+            not folder.exists() and not report_path.exists(),
+            "run or report already exists; use --resume only for verified success or --attempt-suffix for a new attempt",
+        )
+        require(torch.cuda.is_available(), "CUDA is unavailable in the active interpreter")
+        chosen, schedule = choose_gpu(requested_gpu, wait=True)
+        torch.cuda.set_device(chosen)
+        device = torch.device("cuda", chosen)
+    # Recheck after a possibly long GPU wait; another process may have reserved it.
     require(
-        os.environ.get("BSC_DATA_ROOT") and os.environ.get("BSC_ARTIFACT_ROOT")
-        and os.environ.get("BSC_PRETRAINED_WEIGHTS"),
-        "set BSC_DATA_ROOT, BSC_ARTIFACT_ROOT and BSC_PRETRAINED_WEIGHTS before run",
+        not folder.exists() and not report_path.exists(),
+        "run or report appeared while waiting; it was left untouched",
     )
-    report_path = require_report_output(REPORTS / "runs" / (run_id + ".json"))
-    folder = require_external_output(ARTIFACTS / "runs" / run_id)
-    require(not report_path.exists(), "report already exists; use a new run ID")
     folder.mkdir(parents=True, exist_ok=False)
 
     started_at = utc_now()
@@ -320,20 +500,6 @@ def run_entry(entry, *, confirm=False, device_kind="cuda", requested_gpu=None):
         )
         if os.getpriority(os.PRIO_PROCESS, 0) < 10:
             os.setpriority(os.PRIO_PROCESS, 0, 10)
-
-        if device_kind == "cpu":
-            require(requested_gpu is None, "CPU run cannot specify a GPU")
-            device = torch.device("cpu")
-            schedule = {
-                "policy": "cpu_single_thread",
-                "selected_gpu": None,
-                "free_memory_mib_at_dispatch": None,
-            }
-        else:
-            chosen, schedule = choose_gpu(requested_gpu)
-            require(torch.cuda.is_available(), "CUDA is unavailable in the active interpreter")
-            torch.cuda.set_device(chosen)
-            device = torch.device("cuda", chosen)
 
         torch.set_num_threads(1)
         if torch.get_num_interop_threads() != 1:

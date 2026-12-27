@@ -97,6 +97,8 @@ def adapter(name, dataset, channels, device, native):
     cfg = config.load_model_config(name, dataset, "fewshot")
     if name == "cbramod":
         cfg["dropout"] = rate
+    if name == "eegnet" and "dropout_rate" in native:
+        cfg["dropout_rate"] = native["dropout_rate"]
     cfg.update(in_channels=45 if name == "mirepnet" else channels, samples=1000)
     if name == "mirepnet":
         cfg["skip_preprocess"] = True
@@ -107,15 +109,36 @@ def build(name, dataset, split, classes, seed, device, reference):
     identity = reference["identity"]
     rng_recipe = reference["parameters"]["randomness"]
     if rng_recipe["implementation"] == "model_isolated_streams_v1":
-        a, model, rng, init = fixed.build_model(
-            name,
-            dataset,
-            split["x_cal_raw"].shape[1],
-            classes,
-            seed,
-            device,
-            reference["parameters"],
-        )
+        parameters = reference["parameters"]
+        if name == "eegnet" and "dropout_rate" in parameters:
+            model_seed = seed + rng_recipe["model_seed_offset"]
+            a = adapter(
+                name,
+                dataset,
+                int(split["x_cal_raw"].shape[1]),
+                device,
+                parameters,
+            )
+            with fixed.initialization_rng(model_seed, device):
+                model = a.build(classes)
+            rng = fixed.ModelRNG(
+                model_seed + rng_recipe["model_dropout_seed_offset"], device
+            )
+            init = dict(
+                source_protocol=rng_recipe,
+                runtime="independent_reference_stream_with_final_dropout",
+                initial_model_sha256=fixed.state_hash(model),
+            )
+        else:
+            a, model, rng, init = fixed.build_model(
+                name,
+                dataset,
+                split["x_cal_raw"].shape[1],
+                classes,
+                seed,
+                device,
+                parameters,
+            )
         expected = (identity.get("initial_hashes") or {}).get(name)
         if expected is not None and init["initial_model_sha256"] != expected:
             raise ValueError("Independent CE initialization hash differs")

@@ -18,6 +18,10 @@ from .records import ARTIFACTS, REPORTS, archive_sources, identity, measure, wri
 from .registry import Registry, digest, require
 
 HANDLERS = {
+    "vanilla_kd": "kd3_final",
+    "logit_std": "kd3_final",
+    "fitnets": "kd3_final",
+    "dlink": "kd3_final",
     "kd_offline": "offline",
     "teacher_ce_100": "baselines",
     "student_ce": "baselines",
@@ -109,7 +113,16 @@ def environment():
 
 
 def checked_plan(plan):
-    """Only the live final registry may supply the actual training parameters."""
+    """Only an approved registry or versioned experiment recipe may supply parameters."""
+    if plan.get("paper_tune") is not None:
+        from .paper_tune import validate_resolved_plan
+        return validate_resolved_plan(plan)
+    if plan.get("paper_recipe") is not None:
+        from .paper import validate_resolved_plan
+        return validate_resolved_plan(plan)
+    if plan["method"] in ("vanilla_kd", "logit_std", "fitnets", "dlink"):
+        from .kd3_final import checked_plan as check_kd3_plan
+        return check_kd3_plan(plan)
     selection = (plan["method"], plan["dataset"], plan["key"])
     current = Registry(selection=selection).plan(
         plan["method"],

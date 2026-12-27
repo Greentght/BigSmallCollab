@@ -58,8 +58,38 @@ def load_task(plan, device):
         len(train) == len(split["y_cal"]) and len(test) == len(split["y_test"]),
         "inconsistent trial counts",
     )
-    if dataset == "BNCI2014001":
-        require((len(train), len(test)) == (43, 101), "MI-001 split drift")
+    split_policy = protocol["split"]
+    if split_policy == fixed.split_utils.ORDERED_FEWSHOT_SPLIT_POLICY:
+        source_y = np.asarray(source.y)[np.asarray(source.subjects) == subject - 1]
+        per_class_counts = []
+        for label in np.unique(source_y):
+            source_count = int(np.count_nonzero(source_y == label))
+            expected_cal = max(1, int(source_count * protocol["calibration_fraction"]))
+            expected_test = source_count - expected_cal
+            actual_cal = int(np.count_nonzero(split["y_cal"] == label))
+            actual_test = int(np.count_nonzero(split["y_test"] == label))
+            require(
+                (actual_cal, actual_test) == (expected_cal, expected_test),
+                f"{dataset} ordered per-class split drift for class {label}",
+            )
+            per_class_counts.append((expected_cal, expected_test))
+        expected_counts = tuple(sum(pair[i] for pair in per_class_counts) for i in (0, 1))
+        require(
+            (len(train), len(test)) == expected_counts,
+            f"{dataset} ordered split total drift: expected {expected_counts}",
+        )
+        frozen_counts = {
+            "BNCI2014001": (42, 102),
+            "BNCI2014001-4": (84, 204),
+        }
+        if dataset in frozen_counts:
+            require(
+                (len(train), len(test)) == frozen_counts[dataset],
+                f"{dataset} ordered split identity drift",
+            )
+    elif split_policy == fixed.split_utils.LEGACY_FEWSHOT_PROTOCOL:
+        if dataset == "BNCI2014001":
+            require((len(train), len(test)) == (43, 101), "MI-001 legacy split drift")
     task = Task(plan, split, device)
     task.trace.update(
         source=source.source_manifest_sha256,
@@ -84,7 +114,9 @@ class Native:
         adapter, net, stream, trace = replay.build(
             name, t.d, t.split, t.classes, t.seed, t.device, reference
         )
-        train, test, trace["preprocessing"] = prep.prepare_input(name, t.d, t.split, adapter)
+        train, test, trace["preprocessing"] = prep.prepare_input(
+            name, t.d, t.split, adapter, input_preprocessing=c.get("input_preprocessing")
+        )
 
         def forward(model, x):
             return adapter.forward(model, x)[1]
@@ -103,7 +135,21 @@ class Native:
             eval_sha256=fixed.array_sha(test.cpu().numpy()),
         )
         self.trace = t.trace["models"][name] = trace
-        self.opt = make_optimizer(net.parameters(), c, lr=c["lr"], weight_decay=c["weight_decay"])
+        self.opt = make_optimizer(
+            net.parameters(),
+            c,
+            lr=c["lr"],
+            weight_decay=c["weight_decay"],
+            named_parameters=net.named_parameters(),
+        )
+        self.trace["optimizer_groups"] = [
+            dict(
+                weight_decay=float(group["weight_decay"]),
+                parameter_count=sum(int(p.requires_grad) for p in group["params"]),
+                parameter_numel=sum(p.numel() for p in group["params"] if p.requires_grad),
+            )
+            for group in self.opt.param_groups
+        ]
 
     def attach(self, parameters, lr):
         self.opt.add_param_group(dict(params=list(parameters), lr=lr, base_lr=lr))
@@ -124,13 +170,21 @@ class Native:
             if not torch.isfinite(loss):
                 raise FloatingPointError("nonfinite loss")
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(
-                [p for g in self.opt.param_groups for p in g["params"]],
-                self.cfg["clip_grad_norm"],
-                error_if_nonfinite=True,
-            )
+            if self.cfg["clip_grad_norm"] > 0:
+                torch.nn.utils.clip_grad_norm_(
+                    [p for g in self.opt.param_groups for p in g["params"]],
+                    self.cfg["clip_grad_norm"],
+                    error_if_nonfinite=True,
+                )
             self.opt.step()
-        end_epoch(self.opt, self.cfg["lr_schedule"], epoch, self.epochs)
+        steps_per_epoch = (len(self.train) + self.batch - 1) // self.batch
+        end_epoch(
+            self.opt,
+            self.cfg["lr_schedule"],
+            epoch,
+            self.epochs,
+            steps_per_epoch=steps_per_epoch,
+        )
         if epoch == self.epochs:
             self.trace.update(
                 order_sha256=self.order_hash.hexdigest(), final_sha256=fixed.state_hash(self.net)

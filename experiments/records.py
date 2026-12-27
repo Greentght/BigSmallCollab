@@ -191,7 +191,7 @@ def _uid_sha256(values):
 def protocol_scope(plan):
     protocol = plan["protocol"]
     split = protocol.get("split")
-    if split == "stratified_random_subject_30_70":
+    if split in ("stratified_random_subject_30_70", "ordered_per_class_subject_30_70"):
         scope, few_shot, loso = "within_subject_calibration_test", False, False
     else:
         scope, few_shot, loso = "registry_declared", None, None
@@ -630,6 +630,9 @@ def identity():
         paths.extend((ROOT / folder).rglob("*.py"))
     for folder in ("models", "datasets", "protocols"):
         paths.extend((ROOT / "configs" / folder).rglob("*.yaml"))
+    for path in (ROOT / "configs").glob("paper_*/**/*"):
+        if path.is_file() and path.suffix in (".yaml", ".csv"):
+            paths.append(path)
     files = {str(p.relative_to(ROOT)): file_sha(p) for p in sorted(paths) if p.is_file()}
     source_sha = digest(files)
     for p in sorted((ROOT / "configs/final").glob("*.yaml")):

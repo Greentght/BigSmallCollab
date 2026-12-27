@@ -40,7 +40,7 @@ class ReleaseConfigurationTests(unittest.TestCase):
         )
         self.assertEqual(
             {p.stem for p in (ROOT / "configs/protocols").glob("*.yaml")},
-            {"fewshot_fixed", "gpu_dispatch", "neurogpt_input"},
+            {"fewshot_fixed", "gpu_dispatch", "neurogpt_input", "kd3_final_15001"},
         )
 
     def test_all_165_entries_are_evidence_aligned(self):
@@ -52,7 +52,11 @@ class ReleaseConfigurationTests(unittest.TestCase):
             resolved = r.resolve(method, dataset, key)
             self.assertEqual(resolved["config_sha256"], r.sources[method, dataset, key]["config_sha256"])
             self.assertRegex(resolved["source_config_sha256"], r"^[0-9a-f]{64}$")
-            self.assertEqual(resolved["protocol"]["seeds"], [666, 667, 668])
+            expected_seeds = [0, 1, 2] if (
+                dataset == "BNCI2015001" and key.endswith("eegnet")
+                and method in ("student_ce", "cg_tkd", "tkd", "kd_offline")
+            ) else [666, 667, 668]
+            self.assertEqual(resolved["protocol"]["seeds"], expected_seeds)
             self.assertIn(dataset, EXPECTED_DATASETS)
 
     def test_cg_tkd_matches_its_no_csp_control_and_student_recipes(self):
@@ -71,14 +75,20 @@ class ReleaseConfigurationTests(unittest.TestCase):
                 self.assertEqual(p_params.pop("csp_strength"), 2.0)
                 self.assertEqual(p_params, w["params"])
                 self.assertEqual(p["native"][key.split("_")[0]]["epochs"], 100)
-                self.assertEqual(p["native"][key.split("_")[1]]["epochs"], 100)
+                self.assertEqual(
+                    p["native"][key.split("_")[1]]["epochs"],
+                    50 if dataset == "BNCI2015001" and key.endswith("eegnet") else 100,
+                )
 
                 kd = r.resolve("kd_offline", dataset, key)
                 student = key.split("_")[1]
                 supervised = r.resolve("student_ce", dataset, student)
                 self.assertEqual(kd["native"][student], supervised["native"][student])
                 self.assertEqual(kd["native"][key.split("_")[0]]["epochs"], 10)
-                self.assertEqual(kd["native"][student]["epochs"], 100)
+                self.assertEqual(
+                    kd["native"][student]["epochs"],
+                    50 if dataset == "BNCI2015001" and student == "eegnet" else 100,
+                )
 
     def test_report_guard_resolves_relative_paths_without_writing(self):
         expected = (storage.REPORTS_ROOT / "wcc_p_beta30_outer_v1/accuracy.csv").resolve(strict=False)

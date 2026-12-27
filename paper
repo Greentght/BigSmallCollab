@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+    printf 'paper: %s\n' "$*" >&2
+    exit 2
+}
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)" || fail "cannot resolve checkout directory"
+cd "$script_dir" || fail "cannot enter checkout directory: $script_dir"
+
+# BSC_PYTHON and PYTHON are explicit interpreter overrides. Otherwise use the
+# one unambiguous labram environment installed for this account.
+if [[ ${BSC_PYTHON+x} ]]; then
+    python_bin="$BSC_PYTHON"
+elif [[ ${PYTHON+x} ]]; then
+    python_bin="$PYTHON"
+else
+    labram_candidates=()
+    for base in "$HOME/anaconda3" "$HOME/miniconda3" "$HOME/.conda"; do
+        candidate="$base/envs/labram/bin/python"
+        [[ -x "$candidate" ]] && labram_candidates+=("$candidate")
+    done
+    if (( ${#labram_candidates[@]} == 1 )); then
+        python_bin="${labram_candidates[0]}"
+    elif (( ${#labram_candidates[@]} > 1 )); then
+        fail "multiple labram interpreters found; set BSC_PYTHON explicitly: ${labram_candidates[*]}"
+    else
+        python_bin="$(command -v python3 || command -v python || true)"
+    fi
+fi
+[[ -n "$python_bin" ]] || fail "no Python interpreter found; set BSC_PYTHON"
+if [[ "$python_bin" == */* ]]; then
+    [[ -x "$python_bin" ]] || fail "Python override is not executable: $python_bin"
+else
+    command -v "$python_bin" >/dev/null 2>&1 || fail "Python command not found: $python_bin"
+fi
+
+# A bare ./paper is always help, even if the CLI has a future default action.
+show_help=0
+if (( $# == 0 )); then
+    set -- --help
+    show_help=1
+fi
+for argument in "$@"; do
+    if [[ "$argument" == -h || "$argument" == --help ]]; then
+        show_help=1
+    fi
+done
+
+if (( ! show_help )); then
+    # The MIRepNet preprocessing worker needs the matching environment on hosts
+    # that have it. Honor an explicit override, including an explicitly empty one.
+    if [[ ! ${MIREPNET_PYTHON+x} ]]; then
+        mirepnet_candidates=()
+        for base in "$HOME/anaconda3" "$HOME/miniconda3" "$HOME/.conda"; do
+            candidate="$base/envs/mirepnet/bin/python"
+            [[ -x "$candidate" ]] && mirepnet_candidates+=("$candidate")
+        done
+        if (( ${#mirepnet_candidates[@]} == 1 )); then
+            export MIREPNET_PYTHON="${mirepnet_candidates[0]}"
+        elif (( ${#mirepnet_candidates[@]} > 1 )); then
+            fail "multiple MIRepNet interpreters found; set MIREPNET_PYTHON explicitly: ${mirepnet_candidates[*]}"
+        fi
+    fi
+
+    # Use this host's gittools environment when available; 7002 falls back to
+    # its system git. An explicit executable always wins.
+    if [[ ! ${BSC_GIT_EXECUTABLE+x} ]]; then
+        git_candidates=()
+        for base in "$HOME/anaconda3" "$HOME/miniconda3" "$HOME/.conda"; do
+            candidate="$base/envs/gittools/bin/git"
+            [[ -x "$candidate" ]] && git_candidates+=("$candidate")
+        done
+        if (( ${#git_candidates[@]} == 1 )); then
+            export BSC_GIT_EXECUTABLE="${git_candidates[0]}"
+        elif (( ${#git_candidates[@]} > 1 )); then
+            fail "multiple gittools executables found; set BSC_GIT_EXECUTABLE explicitly: ${git_candidates[*]}"
+        else
+            git_bin="$(command -v git || true)"
+            [[ -z "$git_bin" ]] || export BSC_GIT_EXECUTABLE="$git_bin"
+        fi
+    fi
+
+    # Resolve only a unique known data mount. BSC_DATA_ROOT_CANDIDATES is an
+    # optional colon-separated search list for sites with different mount names.
+    if [[ ! ${BSC_DATA_ROOT+x} ]]; then
+        if [[ ${BSC_DATA_ROOT_CANDIDATES+x} ]]; then
+            root_candidates=()
+            IFS=: read -r -a root_candidates <<< "$BSC_DATA_ROOT_CANDIDATES"
+        else
+            root_candidates=(/data1/llx /mnt/data2/lixinli /data/llx)
+        fi
+        data_roots=()
+        if (( ${#root_candidates[@]} > 0 )); then
+            for candidate in "${root_candidates[@]}"; do
+                candidate="${candidate%/}"
+                [[ -n "$candidate" ]] || continue
+                if [[ -d "$candidate/BigSmallcollab" && -d "$candidate/pre_weight" ]]; then
+                    duplicate=0
+                    if (( ${#data_roots[@]} > 0 )); then
+                        for existing in "${data_roots[@]}"; do
+                            [[ "$existing" == "$candidate" ]] && duplicate=1
+                        done
+                    fi
+                    (( duplicate )) || data_roots+=("$candidate")
+                fi
+            done
+        fi
+        if (( ${#data_roots[@]} == 1 )); then
+            export BSC_DATA_ROOT="${data_roots[0]}"
+        elif (( ${#data_roots[@]} > 1 )); then
+            fail "ambiguous data roots found: ${data_roots[*]}; set BSC_DATA_ROOT explicitly"
+        else
+            fail "could not find a data root containing BigSmallcollab/ and pre_weight/; set BSC_DATA_ROOT explicitly"
+        fi
+    fi
+
+    if [[ -n "${BSC_DATA_ROOT:-}" ]]; then
+        [[ ${BSC_ARTIFACT_ROOT+x} ]] || export BSC_ARTIFACT_ROOT="${BSC_DATA_ROOT%/}/BigSmallcollab"
+        [[ ${BSC_PRETRAINED_WEIGHTS+x} ]] || export BSC_PRETRAINED_WEIGHTS="${BSC_DATA_ROOT%/}/pre_weight"
+    fi
+fi
+
+exec "$python_bin" -m experiments.paper "$@"

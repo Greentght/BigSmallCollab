@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from scipy.signal import lfilter
+from scipy.signal import butter, filtfilt, lfilter
 
 from experiments.storage import DATA_CACHE_ROOT, require_external_output
 
@@ -32,6 +32,7 @@ VERSION = "retained_cbramod_filtfilt_initial_state_v1"
 REFERENCE_PACKAGES = dict(numpy="1.24.4", scipy="1.11.4", mne="1.6.1")
 MIREPNET_VERSION = "retained_mirepnet_cpu_inputs_v1"
 MIREPNET_PYTHON = os.environ.get("MIREPNET_PYTHON", sys.executable)
+SMALL_STUDENT_INPUT_VERSION = "benchmark_5001_student_input_v1"
 
 
 def _mirepnet_request(dataset, split, adapter):
@@ -223,9 +224,66 @@ def retained_filtfilt(x, key):
     return y[..., ::-1][..., edge:-edge]
 
 
-def prepare_input(name, dataset, split, adapter):
+def _benchmark_small_student_input(raw, spec):
+    """Apply the public 5001 EEGNet Few-shot input recipe to canonical data.
+
+    The shared runner has already selected the four-second, 250-Hz epoch.
+    This reproduces the remaining benchmark operations in order: a fourth
+    order Butterworth bandpass with zero-phase filtfilt, followed by CAR.
+    No EA or per-trial scaling is performed.
+    """
+    if not isinstance(spec, dict):
+        raise TypeError("input_preprocessing must be a mapping")
+    target_fs = int(spec.get("target_fs", -1))
+    time_length = float(spec.get("time_length", -1))
+    low = float(spec.get("l_freq", -1))
+    high = float(spec.get("h_freq", -1))
+    order = int(spec.get("filter_order", -1))
+    zero_phase = spec.get("zero_phase")
+    norm_method = str(spec.get("norm_method", "")).lower()
+    apply_ea = spec.get("apply_EA")
+    if (target_fs, time_length, order, zero_phase, norm_method, apply_ea) != (
+        250, 4.0, 4, True, "car", False
+    ):
+        raise ValueError("Unsupported 5001 student input recipe")
+    if not (0.0 < low < high < target_fs / 2):
+        raise ValueError("Bandpass frequencies must be ordered below Nyquist")
+    data = np.asarray(raw)
+    if data.ndim != 3 or data.shape[1:] != (13, 1000):
+        raise ValueError(
+            f"Expected canonical 5001 input (N, 13, 1000), got {data.shape}"
+        )
+    data = np.asarray(data, dtype=np.float64)
+    b, a = butter(
+        order,
+        [low / (target_fs / 2), high / (target_fs / 2)],
+        btype="band",
+    )
+    data = filtfilt(b, a, data, axis=-1)
+    data -= np.mean(data, axis=1, keepdims=True)
+    return torch.as_tensor(data.astype(np.float32))
+
+
+def prepare_input(name, dataset, split, adapter, input_preprocessing=None):
     if name == "mirepnet":
         return retained_mirepnet_inputs(dataset, split, adapter)
+    if input_preprocessing is not None:
+        if dataset != "BNCI2015001" or name not in {"eegnet", "adfcnn"}:
+            raise ValueError("The benchmark student recipe is only for 5001 EEGNet/ADFCNN")
+        cal_raw, test_raw = split["x_cal_raw"], split["x_test_raw"]
+        cal = _benchmark_small_student_input(cal_raw, input_preprocessing)
+        test = _benchmark_small_student_input(test_raw, input_preprocessing)
+        details = dict(
+            policy=SMALL_STUDENT_INPUT_VERSION,
+            operations=["butterworth_bandpass_filtfilt", "common_average_reference"],
+            configuration=input_preprocessing,
+            fit_trials="none",
+            cal_raw_sha256=f.array_sha(cal_raw),
+            test_raw_sha256=f.array_sha(test_raw),
+            cal_input_sha256=f.array_sha(cal.numpy()),
+            test_input_sha256=f.array_sha(test.numpy()),
+        )
+        return cal, test, details
     if name != "cbramod":
         return f.prepare_input(name, dataset, split, adapter)
     cfg = adapter.cfg

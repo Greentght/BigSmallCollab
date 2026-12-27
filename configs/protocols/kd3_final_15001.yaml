@@ -1,0 +1,37 @@
+schema: bsc.kd3_final_15001.v1
+dataset: BNCI2015001
+teachers: [cbramod, mirepnet, neurogpt]
+students: [eegnet, adfcnn]
+methods:
+  vanilla_kd:
+    temperature: 4.0
+    kd_weight: 0.5
+    warmup_epochs: 5
+    ramp_epochs: 5
+    hint_epochs: 20
+    dlink_temperature: 2.0
+    dlink_weight: 0.2
+  logit_std:
+    temperature: 4.0
+    kd_weight: 0.5
+    warmup_epochs: 5
+    ramp_epochs: 5
+    hint_epochs: 20
+    dlink_temperature: 2.0
+    dlink_weight: 0.2
+  fitnets:
+    temperature: 4.0
+    kd_weight: 0.5
+    warmup_epochs: 5
+    ramp_epochs: 5
+    hint_epochs: 20
+    dlink_temperature: 2.0
+    dlink_weight: 0.2
+  dlink:
+    temperature: 4.0
+    kd_weight: 0.5
+    warmup_epochs: 5
+    ramp_epochs: 5
+    hint_epochs: 20
+    dlink_temperature: 2.0
+    dlink_weight: 0.2

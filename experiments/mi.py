@@ -158,7 +158,14 @@ def _prepare_mirepnet_input(
 
 
 def _split_subject(
-    source, dataset: str, key: int, seed: int, calibration_fraction: float, test_fraction: float
+    source,
+    dataset: str,
+    key: int,
+    seed: int,
+    calibration_fraction: float,
+    test_fraction: float,
+    *,
+    protocol: dict,
 ):
     mask = np.asarray(source.subjects, dtype=np.int64) == int(key)
     indices = np.flatnonzero(mask)
@@ -171,9 +178,18 @@ def _split_subject(
         raise ValueError("calibration and test fractions must sum to one")
     if not np.isclose(test_fraction, 0.7):
         raise ValueError("this frozen experiment requires a 30/70 calibration/test split")
-    local_train, local_test = split_utils.split_indices_with_val_ratio(
-        np.arange(len(indices)), y_subject, test_fraction, int(seed)
-    )
+    policy = protocol.get("split")
+    local_indices = np.arange(len(indices), dtype=np.int64)
+    if policy == split_utils.ORDERED_FEWSHOT_SPLIT_POLICY:
+        local_train, local_test = split_utils.split_indices_by_label_ordered(
+            local_indices, y_subject, calibration_fraction
+        )
+    elif policy == split_utils.LEGACY_FEWSHOT_PROTOCOL:
+        local_train, local_test = split_utils.split_indices_with_val_ratio(
+            local_indices, y_subject, test_fraction, int(seed)
+        )
+    else:
+        raise ValueError(f"unsupported MI few-shot split policy: {policy!r}")
     global_train = indices[np.asarray(local_train, dtype=np.int64)]
     global_test = indices[np.asarray(local_test, dtype=np.int64)]
     return {
@@ -255,7 +271,13 @@ def data_for(dataset, subject, seed, cfg):
     else:
         source = load_dataset_subjects(dataset, [subject])
     split = _split_subject(
-        source, dataset, subject, seed, cfg["calibration_fraction"], cfg["test_fraction"]
+        source,
+        dataset,
+        subject,
+        seed,
+        cfg["calibration_fraction"],
+        cfg["test_fraction"],
+        protocol=cfg,
     )
     train, test = split["trial_uid_cal"].tolist(), split["trial_uid_test"].tolist()
     if len(set(train)) != len(train) or len(set(test)) != len(test) or set(train) & set(test):

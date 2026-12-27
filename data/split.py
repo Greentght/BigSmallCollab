@@ -28,7 +28,8 @@ _imported = False
 Cell = namedtuple('Cell', 'unit seed X_tr y_tr X_te y_te subj_ids')
 _PROTOCOL_ALIASES = {'within': 'fewshot'}
 FEWSHOT_SPLIT_POLICY = 'fewshot_stratified_random'
-ORDERED_FEWSHOT_SPLIT_POLICY = 'fewshot_ordered_by_label'
+LEGACY_FEWSHOT_PROTOCOL = 'stratified_random_subject_30_70'
+ORDERED_FEWSHOT_SPLIT_POLICY = 'ordered_per_class_subject_30_70'
 LOSO_SPLIT_POLICY = 'loso'
 
 

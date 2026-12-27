@@ -101,6 +101,10 @@ def load_arrays(path, expected_hash):
 
 def match(task, name):
     p = task.plan
+    require(
+        p["protocol"]["split"] != "ordered_per_class_subject_30_70",
+        "Ordered 5001 offline KD requires a matched teacher export; the frozen historical CE index uses the legacy split",
+    )
     r, recipe = baseline_index()[task.d, name, p["subject"], task.seed]
     validate_reference(recipe, p, name)
     require(int(r["epochs"]) == (10 if name in TEACHERS else 100), "wrong CE budget")
@@ -151,6 +155,7 @@ def fresh(base):
         native.cfg,
         lr=native.cfg["lr"],
         weight_decay=native.cfg["weight_decay"],
+        named_parameters=native.net.named_parameters(),
     )
     require(
         not base.opt.state and state_hash(native.net) == native.trace["initial_model_sha256"],

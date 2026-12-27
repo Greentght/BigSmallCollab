@@ -248,6 +248,36 @@ def build_plan(suite_id=MAIN_SUITE):
     return envelope
 
 
+
+def validate_entry_recipe(entry, suite_id):
+    # Check one queued entry against its versioned canonical recipe.
+    require(
+        isinstance(entry, dict)
+        and isinstance(entry.get("resolved_plan"), dict)
+        and entry.get("entry_sha256") == digest(entry["resolved_plan"]),
+        "selected plan entry checksum mismatch",
+    )
+    resolved = entry["resolved_plan"]
+    key = resolved.get("main_table_key")
+    require(isinstance(key, (list, tuple)) and len(key) == 7,
+            "selected plan entry has an invalid main-table key")
+    dataset, subject, seed, teacher, student, method, output = key
+    row = {
+        "dataset": dataset,
+        "held_out_subject": None if subject in (None, "") else int(subject),
+        "seed": None if seed in (None, "") else int(seed),
+        "teacher": teacher,
+        "student": student,
+        "method": method,
+        "primary_output": output,
+    }
+    require(entry.get("run_id") == _run_id(row),
+            "selected run ID differs from its resolved key")
+    expected = _resolved_plan(row, suite_id)
+    require(digest(expected) == digest(resolved),
+            f"selected resolved recipe differs from the pinned registry: {entry['run_id']}")
+    return expected
+
 def validate_envelope(value, *, require_current_code=False):
     require(isinstance(value, dict), "plan envelope must be an object")
     require(value.get("schema_version") == SCHEMA, "unsupported plan envelope")
